@@ -11,5 +11,5 @@ public class UpdateUserRequest {
     private String nom;
     private String prenom;
     private String username;
-    private String nomEtablissement;
+    //private String nomEtablissement;
 }

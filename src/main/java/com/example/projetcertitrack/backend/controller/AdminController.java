@@ -121,7 +121,7 @@ public class AdminController {
                     user.setNom(request.getNom());
                     user.setPrenom(request.getPrenom());
                     user.setUsername(request.getUsername());
-                    user.setNomEtablissement(request.getNomEtablissement());
+                    //user.setNomEtablissement(request.getNomEtablissement());
 
                     User updatedUser = userRepository.save(user);
                     return ResponseEntity.ok(mapToDTO(updatedUser));
