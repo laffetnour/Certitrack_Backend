@@ -3,9 +3,9 @@ package com.example.projetcertitrack.backend.controller;
 import com.example.projetcertitrack.backend.dto.CreateUserRequest;
 import com.example.projetcertitrack.backend.dto.UpdateUserRequest;
 import com.example.projetcertitrack.backend.dto.UserReponse;
-import com.example.projetcertitrack.backend.dto.UserReponse;
+import com.example.projetcertitrack.backend.entity.Etablissement;
 import com.example.projetcertitrack.backend.entity.Role;
-import com.example.projetcertitrack.backend.entity.User;
+import com.example.projetcertitrack.backend.entity.Utilisateur;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -27,54 +27,38 @@ public class AdminController {
     private final PasswordEncoder passwordEncoder;
 
     // Obtenir le nom d'établissement de l'admin connecté
-    private String getNomEtablissement() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String username = auth.getName();
+    private Etablissement getEtablissementAdmin() {
 
-        User admin = userRepository.findByUsername(username)
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        Utilisateur admin = userRepository.findByEmailProfessionnel(email)
                 .orElseThrow(() -> new RuntimeException("Admin non trouvé"));
 
-        // Vérifier si l'établissement existe
-        if (admin.getNomEtablissement() == null || admin.getNomEtablissement().isEmpty()) {
-            throw new RuntimeException("Établissement non défini pour cet admin");
+        if (admin.getEtablissements() == null || admin.getEtablissements().isEmpty()) {
+            throw new RuntimeException("Aucun établissement associé à cet admin");
         }
 
-        return admin.getNomEtablissement();
+        return admin.getEtablissements().get(0);
     }
 
-    // GET - Liste des candidats du même établissement
-    /*@GetMapping("/candidats")
-    public ResponseEntity<List<UserReponse>> getCandidats() {
-        try {
-            String nomEtab = getNomEtablissement();
-            List<User> candidats = userRepository.findByRoleAndNomEtablissement("CANDIDAT", nomEtab);
-
-            List<UserReponse> dtos = candidats.stream()
-                    .map(this::mapToDTO)
-                    .collect(Collectors.toList());
-            return ResponseEntity.ok(dtos);
-        } catch (Exception e) {
-            // En cas d'erreur, retourner tous les candidats (pour le débogage)
-            List<User> candidats = userRepository.findByRole("CANDIDAT");
-            List<UserReponse> dtos = candidats.stream()
-                    .map(this::mapToDTO)
-                    .collect(Collectors.toList());
-            return ResponseEntity.ok(dtos);
-        }
-    }*/
 
     @GetMapping("/candidats")
     public ResponseEntity<List<UserReponse>> getCandidats() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        /*Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
 
-        User admin = userRepository.findByUsername(username)
+        Utilisateur admin = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("Admin non trouvé"));
 
-        String nomEtab = admin.getNomEtablissement();
+        String nomEtab = admin.getNomEtablissement();*/
 
-        // Utiliser Role.CANDIDAT au lieu de "CANDIDAT"
-        List<User> candidats = userRepository.findByRoleAndNomEtablissement(Role.CANDIDAT, nomEtab);
+
+
+        Etablissement etab = getEtablissementAdmin();
+
+        List<Utilisateur> candidats = userRepository
+                .findByRoleAndEtablissements_IdEtab(Role.Candidat, etab.getIdEtab());
 
         List<UserReponse> dtos = candidats.stream()
                 .map(this::mapToDTO)
@@ -97,19 +81,20 @@ public class AdminController {
     // POST - Ajouter un candidat
     @PostMapping("/candidats")
     public ResponseEntity<UserReponse> createCandidat(@RequestBody CreateUserRequest request) {
-        String nomEtab = getNomEtablissement();
+        Etablissement etab = getEtablissementAdmin();
 
-        User user = User.builder()
+        Utilisateur user = Utilisateur.builder()
                 .nom(request.getNom())
                 .prenom(request.getPrenom())
-                .username(request.getUsername())
-                .password(passwordEncoder.encode(request.getPassword()))
-                .nomEtablissement(nomEtab)
-                .role(Role.CANDIDAT)
-                .enabled(true)
+                .emailProfessionnel(request.getUsername())
+                .motDePasse(passwordEncoder.encode(request.getPassword()))
+                //.nomEtablissement(nomEtab)
+                .role(Role.Candidat)
+                .statut(true)
+                .etablissements(List.of(etab))
                 .build();
 
-        User savedUser = userRepository.save(user);
+        Utilisateur savedUser = userRepository.save(user);
         return ResponseEntity.ok(mapToDTO(savedUser));
     }
 
@@ -120,10 +105,9 @@ public class AdminController {
                 .map(user -> {
                     user.setNom(request.getNom());
                     user.setPrenom(request.getPrenom());
-                    user.setUsername(request.getUsername());
-                    //user.setNomEtablissement(request.getNomEtablissement());
+                    user.setEmailProfessionnel(request.getUsername());
 
-                    User updatedUser = userRepository.save(user);
+                    Utilisateur updatedUser = userRepository.save(user);
                     return ResponseEntity.ok(mapToDTO(updatedUser));
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -134,8 +118,8 @@ public class AdminController {
     public ResponseEntity<UserReponse> toggleStatus(@PathVariable Long id) {
         return userRepository.findById(id)
                 .map(user -> {
-                    user.setEnabled(!user.isEnabled());
-                    User updatedUser = userRepository.save(user);
+                    user.setStatut(!user.isStatut());
+                    Utilisateur updatedUser = userRepository.save(user);
                     return ResponseEntity.ok(mapToDTO(updatedUser));
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -144,8 +128,8 @@ public class AdminController {
     // PUT - Activer plusieurs candidats
     @PutMapping("/candidats/activate-multiple")
     public ResponseEntity<String> activateMultiple(@RequestBody List<Long> ids) {
-        List<User> users = userRepository.findAllById(ids);
-        users.forEach(user -> user.setEnabled(true));
+        List<Utilisateur> users = userRepository.findAllById(ids);
+        users.forEach(user -> user.setStatut(true));
         userRepository.saveAll(users);
         return ResponseEntity.ok(users.size() + " candidats activés");
     }
@@ -153,8 +137,8 @@ public class AdminController {
     // PUT - Désactiver plusieurs candidats
     @PutMapping("/candidats/deactivate-multiple")
     public ResponseEntity<String> deactivateMultiple(@RequestBody List<Long> ids) {
-        List<User> users = userRepository.findAllById(ids);
-        users.forEach(user -> user.setEnabled(false));
+        List<Utilisateur> users = userRepository.findAllById(ids);
+        users.forEach(user -> user.setStatut(false));
         userRepository.saveAll(users);
         return ResponseEntity.ok(users.size() + " candidats désactivés");
     }
@@ -170,15 +154,15 @@ public class AdminController {
     }
 
     // Mapper
-    private UserReponse mapToDTO(User user) {
+    private UserReponse mapToDTO(Utilisateur user) {
         return UserReponse.builder()
-                .id(user.getId())
+                .id(user.getIdUtilisateur())
                 .nom(user.getNom())
                 .prenom(user.getPrenom())
-                .username(user.getUsername())
-                .nomEtablissement(user.getNomEtablissement())
+                .username(user.getEmailProfessionnel())
+                //.nomEtablissement(user.getNomEtablissement())
                 .role(user.getRole())
-                .enabled(user.isEnabled())
+                .enabled(user.isStatut())
                 .build();
     }
 }

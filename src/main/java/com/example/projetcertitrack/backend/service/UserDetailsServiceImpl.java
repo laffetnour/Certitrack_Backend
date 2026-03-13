@@ -14,13 +14,13 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
 
-        var user = repository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        var user = repository.findByEmailProfessionnel(username)
+                .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé avec : " + username));
 
         return org.springframework.security.core.userdetails.User
-                .withUsername(user.getUsername())
-                .password(user.getPassword())
-                .disabled(!user.isEnabled())
+                .withUsername(user.getEmailProfessionnel())
+                .password(user.getMotDePasse())
+                .disabled(!user.isStatut())
                 //.authorities("USER")
                 .authorities("ROLE_" + user.getRole().name())
                 .build();

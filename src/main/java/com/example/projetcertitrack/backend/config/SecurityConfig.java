@@ -35,34 +35,6 @@ public class SecurityConfig {
     }
 
 
-    /*@Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-                .csrf(csrf -> csrf.disable())
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .anyRequest().authenticated()
-                )
-                .formLogin(form -> form.disable())
-                .httpBasic(httpBasic -> {})
-                .exceptionHandling(exception -> exception
-                        .authenticationEntryPoint((request, response, authException) -> {
-                            response.setContentType("application/json");
-
-                            // Vérifier le type d'exception
-                            String exceptionClass = authException.getClass().getName();
-                            if (exceptionClass.contains("Disabled") || exceptionClass.contains("DisabledException")) {
-                                response.setStatus(403);
-                                response.getWriter().write("{\"code\": \"ACCOUNT_DISABLED\", \"message\": \"Votre compte n'est pas encore validé. Veuillez attendre la validation de l'administrateur.\"}");
-                            } else {
-                                response.setStatus(401);
-                                response.getWriter().write("{\"message\": \"Nom d'utilisateur ou mot de passe incorrect\"}");
-                            }
-                        })
-                );
-        return http.build();
-    }*/
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -71,7 +43,9 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/admin/**").hasRole("ADMINISTRATEUR")
+                        .requestMatchers("/api/etablissements/**").permitAll()
+
+                        .requestMatchers("/api/admin/**").hasRole("adminEtab")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session ->

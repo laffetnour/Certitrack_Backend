@@ -3,14 +3,16 @@ package com.example.projetcertitrack.backend.controller;
 
 import com.example.projetcertitrack.backend.config.JwtService;
 import com.example.projetcertitrack.backend.dto.*;
-import com.example.projetcertitrack.backend.entity.Role;
-import com.example.projetcertitrack.backend.entity.User;
+import com.example.projetcertitrack.backend.entity.*;
+import com.example.projetcertitrack.backend.repository.EtablissementRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 @RestController
@@ -23,46 +25,43 @@ public class AuthController {
     private final UserRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final EtablissementRepository etablissementRepository;
 
     // SIGNUP
     @PostMapping("/signup")
     public String register(@RequestBody RegisterRequest request) {
-        User user = User.builder()
+        Etablissement etab = etablissementRepository
+                .findById(request.getEtablissementId())
+                .orElseThrow(() -> new RuntimeException("Etablissement introuvable"));
+
+        // création du typeContact
+        typeContact type = new typeContact();
+        type.setNumTel(request.getNumTel());
+        type.setEmailPersonnel(request.getEmailPersonnel());
+
+        // création du contact
+        Contact contact = new Contact();
+        contact.setType(type);
+
+        Utilisateur user = Utilisateur.builder()
                 .nom(request.getNom())
                 .prenom(request.getPrenom())
-                .username(request.getUsername())
-                .password(passwordEncoder.encode(request.getPassword()))
-                .nomEtablissement(request.getNomEtablissement())
-                .role(Role.CANDIDAT)
-                .enabled(false)
+                .emailProfessionnel(request.getUsername())
+                .motDePasse(passwordEncoder.encode(request.getPassword()))
+                .role(Role.Candidat)
+                .statut(false)
+                .etablissements(List.of(etab))
                 .build();
+
+        // liaison contact -> utilisateur
+        contact.setUtilisateur(user);
+
+        // ajouter contact à l'utilisateur
+        user.setContacts(List.of(contact));
         repository.save(user);
         return "Inscription réussie !";
     }
 
-    // LOGIN
-    /*@PostMapping("/login")
-    public LoginResponse login(@RequestBody LoginRequest request) {
-        User user = repository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        if (!user.isEnabled()) {
-            throw new DisabledException("Compte non validé");
-        }
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getUsername(),
-                        request.getPassword()
-                )
-        );
-        String role = user.getRole() != null ? user.getRole().name() : "CANDIDAT";
-
-        return LoginResponse.builder()
-                .username(user.getUsername())
-                .role(role)
-                .enabled(user.isEnabled()) // Important
-
-                .build();
-    }*/
 
     @PostMapping("/login")
     public LoginResponse login(@RequestBody LoginRequest request) {
@@ -74,17 +73,19 @@ public class AuthController {
                 )
         );
 
-        User user = repository.findByUsername(request.getUsername())
+        Utilisateur user = repository.findByEmailProfessionnel(request.getUsername())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-        //String token = jwtService.generateToken(user.getUsername());
-        String token = jwtService.generateToken(user.getUsername(), user.getRole().name());
+        String token = jwtService.generateToken(
+                user.getEmailProfessionnel(),
+                user.getRole().name()
+        );
 
         return LoginResponse.builder()
                 .token(token)
-                .username(user.getUsername())
+                .username(user.getEmailProfessionnel())
                 .role(user.getRole().name())
-                .enabled(user.isEnabled())
+                .enabled(user.isStatut())
                 .build();
     }
     }

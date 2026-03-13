@@ -8,5 +8,8 @@ public class RegisterRequest {
     private String prenom;
     private String username; // email
     private String password;
-    private String nomEtablissement;
+    private Long etablissementId;
+
+    private String numTel;
+    private String emailPersonnel;
 }

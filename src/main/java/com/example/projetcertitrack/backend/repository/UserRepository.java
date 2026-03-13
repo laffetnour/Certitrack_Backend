@@ -1,14 +1,17 @@
 package com.example.projetcertitrack.backend.repository;
 
 
-import com.example.projetcertitrack.backend.entity.User;
-import org.springframework.context.annotation.Role;
+import com.example.projetcertitrack.backend.entity.Role;
+import com.example.projetcertitrack.backend.entity.Utilisateur;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface UserRepository extends JpaRepository<User, Long> {
-    Optional<User> findByUsername(String username);
-    List<User> findByRoleAndNomEtablissement(com.example.projetcertitrack.backend.entity.Role role, String nomEtablissement);
+public interface UserRepository extends JpaRepository<Utilisateur, Long> {
+    //Optional<Utilisateur> findByUtilisateur(String username);
+    //List<Utilisateur> findByRoleAndNomEtablissement(com.example.projetcertitrack.backend.entity.Role role, String nomEtablissement);
+    Optional<Utilisateur> findByEmailProfessionnel(String emailProfessionnel);
+    List<Utilisateur> findByRoleAndEtablissements_Nom(Role role, String nomEtablissement);
+    List<Utilisateur> findByRoleAndEtablissements_IdEtab(Role role, Long idEtablissement);
 }
