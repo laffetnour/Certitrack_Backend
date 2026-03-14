@@ -83,12 +83,14 @@ public class AdminController {
     public ResponseEntity<UserReponse> createCandidat(@RequestBody CreateUserRequest request) {
         Etablissement etab = getEtablissementAdmin();
 
+
         Utilisateur user = Utilisateur.builder()
                 .nom(request.getNom())
                 .prenom(request.getPrenom())
                 .emailProfessionnel(request.getUsername())
                 .motDePasse(passwordEncoder.encode(request.getPassword()))
                 //.nomEtablissement(nomEtab)
+                .dateNais(request.getDateNais())
                 .role(Role.Candidat)
                 .statut(true)
                 .etablissements(List.of(etab))
@@ -99,7 +101,7 @@ public class AdminController {
     }
 
     // PUT - Modifier un candidat
-    @PutMapping("/candidats/{id}")
+    /*@PutMapping("/candidats/{id}")
     public ResponseEntity<UserReponse> updateCandidat(@PathVariable Long id, @RequestBody UpdateUserRequest request) {
         return userRepository.findById(id)
                 .map(user -> {
@@ -107,6 +109,20 @@ public class AdminController {
                     user.setPrenom(request.getPrenom());
                     user.setEmailProfessionnel(request.getUsername());
 
+                    Utilisateur updatedUser = userRepository.save(user);
+                    return ResponseEntity.ok(mapToDTO(updatedUser));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }*/
+
+    @PutMapping("/candidats/{id}")
+    public ResponseEntity<UserReponse> updateCandidat(@PathVariable Long id, @RequestBody UpdateUserRequest request) {
+        return userRepository.findById(id)
+                .map(user -> {
+                    user.setNom(request.getNom());
+                    user.setPrenom(request.getPrenom());
+                    user.setEmailProfessionnel(request.getUsername()); // Correction
+                    user.setDateNais(request.getDateNais()); // Si vous l'ajoutez au DTO Update
                     Utilisateur updatedUser = userRepository.save(user);
                     return ResponseEntity.ok(mapToDTO(updatedUser));
                 })
@@ -154,7 +170,7 @@ public class AdminController {
     }
 
     // Mapper
-    private UserReponse mapToDTO(Utilisateur user) {
+    /*private UserReponse mapToDTO(Utilisateur user) {
         return UserReponse.builder()
                 .id(user.getIdUtilisateur())
                 .nom(user.getNom())
@@ -163,6 +179,25 @@ public class AdminController {
                 //.nomEtablissement(user.getNomEtablissement())
                 .role(user.getRole())
                 .enabled(user.isStatut())
+                .build();
+    }*/
+
+
+    private UserReponse mapToDTO(Utilisateur user) {
+        // Récupérer le nom du premier établissement s'il existe
+        String nomEtab = (user.getEtablissements() != null && !user.getEtablissements().isEmpty())
+                ? user.getEtablissements().get(0).getNom()
+                : "Aucun";
+
+        return UserReponse.builder()
+                .id(user.getIdUtilisateur()) // Correction ID
+                .nom(user.getNom())
+                .prenom(user.getPrenom())
+                .username(user.getEmailProfessionnel()) // emailProfessionnel
+                .nomEtablissement(nomEtab)
+                .role(user.getRole())
+                .statut(user.isStatut()) // Correction du nom de champ
+                .dateNais(user.getDateNais()) // Ajout de la date
                 .build();
     }
 }

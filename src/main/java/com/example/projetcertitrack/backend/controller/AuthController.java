@@ -12,6 +12,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 
@@ -48,6 +49,7 @@ public class AuthController {
                 .prenom(request.getPrenom())
                 .emailProfessionnel(request.getUsername())
                 .motDePasse(passwordEncoder.encode(request.getPassword()))
+                .dateNais(LocalDate.parse(request.getDateNais()))
                 .role(Role.Candidat)
                 .statut(false)
                 .etablissements(List.of(etab))
@@ -85,7 +87,7 @@ public class AuthController {
                 .token(token)
                 .username(user.getEmailProfessionnel())
                 .role(user.getRole().name())
-                .enabled(user.isStatut())
+                .statut(user.isStatut())
                 .build();
     }
     }

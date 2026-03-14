@@ -29,7 +29,7 @@ public class JwtFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String path = request.getRequestURI();
         if (path.startsWith("/api/auth/")) {
-            System.out.println("Auth endpoint bypassed: " + path);
+            //System.out.println("Auth endpoint bypassed: " + path);
             filterChain.doFilter(request, response);
             return;
         }

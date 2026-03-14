@@ -10,7 +10,7 @@ import lombok.Data;
 public class LoginResponse {
     private String username;
     private String role;
-    private boolean enabled;
+    private boolean statut;
     private String token;
 
 }
