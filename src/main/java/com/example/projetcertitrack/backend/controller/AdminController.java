@@ -5,7 +5,9 @@ import com.example.projetcertitrack.backend.dto.UpdateUserRequest;
 import com.example.projetcertitrack.backend.dto.UserReponse;
 import com.example.projetcertitrack.backend.entity.Etablissement;
 import com.example.projetcertitrack.backend.entity.Role;
+import com.example.projetcertitrack.backend.entity.Specialite;
 import com.example.projetcertitrack.backend.entity.Utilisateur;
+import com.example.projetcertitrack.backend.repository.SpecialiteRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -14,7 +16,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -25,6 +29,7 @@ public class AdminController {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final SpecialiteRepository specialiteRepository;
 
     // Obtenir le nom d'établissement de l'admin connecté
     private Etablissement getEtablissementAdmin() {
@@ -83,6 +88,12 @@ public class AdminController {
     public ResponseEntity<UserReponse> createCandidat(@RequestBody CreateUserRequest request) {
         Etablissement etab = getEtablissementAdmin();
 
+        //ajouter---
+        Specialite specialite = specialiteRepository
+                .findById(request.getSpecialiteId())
+                .orElseThrow(() -> new RuntimeException("Spécialité non trouvée"));
+
+
 
         Utilisateur user = Utilisateur.builder()
                 .nom(request.getNom())
@@ -93,6 +104,7 @@ public class AdminController {
                 .dateNais(request.getDateNais())
                 .role(Role.Candidat)
                 .statut(true)
+                .specialite(specialite)
                 .etablissements(List.of(etab))
                 .build();
 
@@ -199,5 +211,43 @@ public class AdminController {
                 .statut(user.isStatut()) // Correction du nom de champ
                 .dateNais(user.getDateNais()) // Ajout de la date
                 .build();
+    }
+
+    //ajouter-----
+
+    @GetMapping("/candidats/by-specialite")
+    public ResponseEntity<?> getCandidatsBySpecialite() {
+        Etablissement etab = getEtablissementAdmin();
+
+        // Récupère toutes les spécialités de l'établissement
+        List<Specialite> specialites = etab.getSpecialites();
+
+        // Map pour stocker {specialite -> liste de candidats}
+        Map<String, List<UserReponse>> result = new HashMap<>();
+
+        for (Specialite sp : specialites) {
+            List<Utilisateur> candidats = userRepository
+                    .findByRoleAndSpecialite_IdSpecialiteAndEtablissements_IdEtab(
+                            Role.Candidat,
+                            sp.getIdSpecialite(),
+                            etab.getIdEtab()
+                    );
+            List<UserReponse> dtos = candidats.stream()
+                    .map(this::mapToDTO)
+                    .collect(Collectors.toList());
+
+            result.put(sp.getNom(), dtos);
+        }
+
+        return ResponseEntity.ok(result);
+    }
+
+    //ajouter------
+
+    @GetMapping("/specialites")
+    public ResponseEntity<List<Specialite>> getSpecialites() {
+        Etablissement etab = getEtablissementAdmin();
+        List<Specialite> specialites = etab.getSpecialites();
+        return ResponseEntity.ok(specialites);
     }
 }

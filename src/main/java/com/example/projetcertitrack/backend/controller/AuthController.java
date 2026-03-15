@@ -11,6 +11,7 @@ import org.springframework.security.authentication.*;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import com.example.projetcertitrack.backend.repository.SpecialiteRepository;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -27,6 +28,7 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final EtablissementRepository etablissementRepository;
+    private final SpecialiteRepository specialiteRepository;
 
     // SIGNUP
     @PostMapping("/signup")
@@ -34,6 +36,10 @@ public class AuthController {
         Etablissement etab = etablissementRepository
                 .findById(request.getEtablissementId())
                 .orElseThrow(() -> new RuntimeException("Etablissement introuvable"));
+    //ajouter----
+        Specialite specialite = specialiteRepository
+                .findById(request.getSpecialiteId())
+                .orElseThrow(() -> new RuntimeException("Spécialité introuvable"));
 
         // création du typeContact
         typeContact type = new typeContact();
@@ -53,6 +59,7 @@ public class AuthController {
                 .role(Role.Candidat)
                 .statut(false)
                 .etablissements(List.of(etab))
+                .specialite(specialite) // AJOUT
                 .build();
 
         // liaison contact -> utilisateur
@@ -90,5 +97,5 @@ public class AuthController {
                 .statut(user.isStatut())
                 .build();
     }
-    }
+}
 

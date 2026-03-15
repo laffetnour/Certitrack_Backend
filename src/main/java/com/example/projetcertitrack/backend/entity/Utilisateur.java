@@ -50,6 +50,10 @@ public class Utilisateur {
             inverseJoinColumns = @JoinColumn(name = "etablissement_id")
     )
     private List<Etablissement> etablissements;
+//ajouter---
+    @ManyToOne
+    @JoinColumn(name = "specialite_id")
+    private Specialite specialite;
 
 
 

@@ -9,6 +9,8 @@ public class RegisterRequest {
     private String username; // email
     private String password;
     private Long etablissementId;
+    private Long specialiteId;   // AJOUT
+
     private String dateNais;
 
     private String numTel;

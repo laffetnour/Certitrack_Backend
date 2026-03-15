@@ -1,9 +1,11 @@
 package com.example.projetcertitrack.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import lombok.Data;
 
 import java.util.List;
-
+@Data
 @Entity
 public class Specialite {
 
@@ -14,5 +16,6 @@ public class Specialite {
     private  String nom;
 
     @ManyToMany(mappedBy = "specialites")
+    @JsonIgnore
     private List<Etablissement> etablissements;
 }
