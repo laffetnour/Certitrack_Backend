@@ -135,6 +135,11 @@ public class AdminController {
                     user.setPrenom(request.getPrenom());
                     user.setEmailProfessionnel(request.getUsername()); // Correction
                     user.setDateNais(request.getDateNais()); // Si vous l'ajoutez au DTO Update
+                    if (request.getSpecialiteId() != null) {
+                        Specialite spec = specialiteRepository.findById(request.getSpecialiteId())
+                                .orElseThrow(() -> new RuntimeException("Spécialité non trouvée"));
+                        user.setSpecialite(spec);
+                    }
                     Utilisateur updatedUser = userRepository.save(user);
                     return ResponseEntity.ok(mapToDTO(updatedUser));
                 })
@@ -210,6 +215,7 @@ public class AdminController {
                 .role(user.getRole())
                 .statut(user.isStatut()) // Correction du nom de champ
                 .dateNais(user.getDateNais()) // Ajout de la date
+                .specialite(user.getSpecialite())
                 .build();
     }
 

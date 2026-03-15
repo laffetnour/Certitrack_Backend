@@ -1,6 +1,7 @@
 package com.example.projetcertitrack.backend.dto;
 
 import com.example.projetcertitrack.backend.entity.Role;
+import com.example.projetcertitrack.backend.entity.Specialite;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,5 +24,7 @@ public class UserReponse {
     private boolean statut; // On garde le nom 'statut' cohérent avec l'entité
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate dateNais;
+    private Specialite specialite;
+
 
 }
