@@ -18,6 +18,8 @@ public interface UserRepository extends JpaRepository<Utilisateur, Long> {
     //ajouter--
     List<Utilisateur> findByRoleAndSpecialite_IdSpecialite(Role role, Long specialiteId);
 
+    List<Utilisateur> findByRole(Role role);
+
     List<Utilisateur> findByRoleAndSpecialite_IdSpecialiteAndEtablissements_IdEtab(
             Role role,
             Long specialiteId,

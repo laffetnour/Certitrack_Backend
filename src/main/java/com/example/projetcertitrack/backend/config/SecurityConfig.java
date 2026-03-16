@@ -47,6 +47,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/etablissements/**").permitAll()
 
                         .requestMatchers("/api/admin/**").hasRole("adminEtab")
+                        .requestMatchers("/api/super-admin/**").hasRole("superAdmin")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session ->

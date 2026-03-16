@@ -4,6 +4,6 @@ public enum Role {
     directeurEtab,
     adminEtab,
     adminTenant,
-    sperAdmin,
+    superAdmin,
     Candidat
 }
