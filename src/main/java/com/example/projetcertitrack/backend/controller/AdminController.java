@@ -256,4 +256,17 @@ public class AdminController {
         List<Specialite> specialites = etab.getSpecialites();
         return ResponseEntity.ok(specialites);
     }
+    @GetMapping("/candidats/count/{idEtab}")
+    public ResponseEntity<Long> getCandidatCount(@PathVariable Long idEtab) {
+        long count = userRepository.findByRoleAndEtablissements_IdEtab(Role.Candidat, idEtab).size();
+        return ResponseEntity.ok(count);
+    }
+
+    // Optionnel : Si tu veux aussi la liste complète pour cet établissement
+    @GetMapping("/candidats/etablissement/{idEtab}")
+    public ResponseEntity<List<Utilisateur>> getCandidatsByEtab(@PathVariable Long idEtab) {
+        List<Utilisateur> candidats = userRepository.findByRoleAndEtablissements_IdEtab(Role.Candidat, idEtab);
+        return ResponseEntity.ok(candidats);
+    }
+
 }

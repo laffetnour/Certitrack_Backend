@@ -95,6 +95,9 @@ public class AuthController {
                 .username(user.getEmailProfessionnel())
                 .role(user.getRole().name())
                 .statut(user.isStatut())
+                .nom(user.getNom())                         // AJOUT
+                .prenom(user.getPrenom())                   // AJOUT
+                .etablissements(user.getEtablissements())
                 .build();
     }
 }
