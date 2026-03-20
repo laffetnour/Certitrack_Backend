@@ -4,6 +4,7 @@ package com.example.projetcertitrack.backend.controller;
 
 import com.example.projetcertitrack.backend.dto.UserReponse;
 import com.example.projetcertitrack.backend.entity.Role;
+import com.example.projetcertitrack.backend.entity.Tenant;
 import com.example.projetcertitrack.backend.entity.Utilisateur;
 import com.example.projetcertitrack.backend.repository.EtablissementRepository;
 import com.example.projetcertitrack.backend.repository.TenantRepository;
@@ -74,6 +75,46 @@ public class SuperAdminController {
         user.setStatut(!user.isStatut());
         utilisateurRepository.save(user);
         return ResponseEntity.ok().build();
+    }
+
+
+
+    @GetMapping("/tenants")
+    public ResponseEntity<List<Tenant>> getAllTenants() {
+        return ResponseEntity.ok(tenantRepository.findAll());
+    }
+
+    @PostMapping("/tenant")
+    public ResponseEntity<Tenant> createTenant(@RequestBody Tenant tenant) {
+        // Par défaut, un nouveau tenant est actif
+        tenant.setStatut(true);
+        return ResponseEntity.ok(tenantRepository.save(tenant));
+    }
+
+    @PutMapping("/tenant/{id}")
+    public ResponseEntity<Tenant> updateTenant(@PathVariable Long id, @RequestBody Tenant tenantDetails) {
+        Tenant tenant = tenantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Tenant non trouvé"));
+
+        tenant.setNom(tenantDetails.getNom());
+        // On ne modifie pas forcément le statut ici si vous avez une méthode toggle dédiée
+
+        return ResponseEntity.ok(tenantRepository.save(tenant));
+    }
+
+    @PutMapping("/tenant/{id}/status")
+    public ResponseEntity<Void> toggleTenantStatus(@PathVariable Long id) {
+        Tenant tenant = tenantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Tenant non trouvé"));
+        tenant.setStatut(!tenant.isStatut());
+        tenantRepository.save(tenant);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/tenant/{id}")
+    public ResponseEntity<Void> deleteTenant(@PathVariable Long id) {
+        tenantRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 
     private UserReponse mapToResponse(Utilisateur user) {

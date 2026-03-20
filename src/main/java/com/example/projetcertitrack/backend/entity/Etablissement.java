@@ -1,5 +1,6 @@
 package com.example.projetcertitrack.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -37,5 +38,6 @@ public class Etablissement {
 
     @ManyToOne
     @JoinColumn(name = "tenant_id", nullable = false)
+    @JsonBackReference
     private Tenant tenant;
 }
