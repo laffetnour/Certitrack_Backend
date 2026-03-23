@@ -2,6 +2,7 @@ package com.example.projetcertitrack.backend.controller;
 
 
 
+import com.example.projetcertitrack.backend.dto.UpdateUserRequest;
 import com.example.projetcertitrack.backend.dto.UserReponse;
 import com.example.projetcertitrack.backend.entity.Role;
 import com.example.projetcertitrack.backend.entity.Tenant;
@@ -43,6 +44,47 @@ public class SuperAdminController {
         return ResponseEntity.ok(utilisateurRepository.findByRole(Role.adminTenant)
                 .stream().map(this::mapToResponse).collect(Collectors.toList()));
     }
+
+    // --- À AJOUTER POUR LA GESTION DES COMPTES ADMINS ---
+
+    // Remplacez votre méthode createUser par celle-ci
+    @PostMapping("/user")
+    public ResponseEntity<Utilisateur> createUser(@RequestBody java.util.Map<String, Object> payload) {
+        Utilisateur user = new Utilisateur();
+        user.setNom((String) payload.get("nom"));
+        user.setPrenom((String) payload.get("prenom"));
+        user.setEmailProfessionnel((String) payload.get("username"));
+        user.setMotDePasse((String) payload.get("password"));
+        user.setDateNais(java.time.LocalDate.parse((String) payload.get("dateNais")));
+        user.setRole(Role.adminTenant);
+        user.setStatut(true);
+
+        // Liaison avec le Tenant via l'ID
+        if (payload.get("tenantId") != null) {
+            Long tenantId = Long.valueOf(payload.get("tenantId").toString());
+            tenantRepository.findById(tenantId).ifPresent(user::setTenant);
+        }
+
+        return ResponseEntity.ok(utilisateurRepository.save(user));
+    }
+    @PutMapping("/user/{id}")
+    public ResponseEntity<Utilisateur> updateUser(@PathVariable Long id, @RequestBody UpdateUserRequest request) {
+        Utilisateur user = utilisateurRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        user.setNom(request.getNom());
+        user.setPrenom(request.getPrenom());
+        user.setEmailProfessionnel(request.getUsername());
+        user.setDateNais(request.getDateNais());
+
+        // Mise à jour du Tenant
+        if (request.getTenantId() != null) {
+            tenantRepository.findById(request.getTenantId()).ifPresent(user::setTenant);
+        }
+
+        return ResponseEntity.ok(utilisateurRepository.save(user));
+    }
+
 
     @DeleteMapping("/user/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
@@ -117,6 +159,7 @@ public class SuperAdminController {
         return ResponseEntity.noContent().build();
     }
 
+
     private UserReponse mapToResponse(Utilisateur user) {
         return UserReponse.builder()
                 .id(user.getIdUtilisateur())
@@ -126,6 +169,7 @@ public class SuperAdminController {
                 .role(user.getRole())
                 .statut(user.isStatut())
                 .dateNais(user.getDateNais())
+                .nomEtablissement(user.getTenant() != null ? user.getTenant().getNom() : "N/A")
                 .build();
     }
 }

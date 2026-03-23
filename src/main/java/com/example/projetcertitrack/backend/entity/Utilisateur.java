@@ -55,6 +55,12 @@ public class Utilisateur {
     @JoinColumn(name = "specialite_id")
     private Specialite specialite;
 
+    // --- À AJOUTER DANS UTILISATEUR.JAVA ---
+
+    @ManyToOne
+    @JoinColumn(name = "tenant_id") // Cette colonne sera créée dans ta table Utilisateur
+    private Tenant tenant;
+
 
 
 }

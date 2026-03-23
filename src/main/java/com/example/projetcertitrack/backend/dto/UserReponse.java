@@ -2,6 +2,7 @@ package com.example.projetcertitrack.backend.dto;
 
 import com.example.projetcertitrack.backend.entity.Role;
 import com.example.projetcertitrack.backend.entity.Specialite;
+import com.example.projetcertitrack.backend.entity.Tenant;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,6 +26,7 @@ public class UserReponse {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate dateNais;
     private Specialite specialite;
+
 
 
 }
