@@ -1,10 +1,16 @@
 package com.example.projetcertitrack.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import lombok.Data;
 
 import java.util.List;
 
 @Entity
+@Data
 public class Module {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -17,7 +23,20 @@ public class Module {
 
     @ManyToOne
     @JoinColumn(name = "categorie_id", nullable = false)
+
+    @JsonBackReference
     private categorieModule categorieModule;
+
+    @JsonProperty("nomCategorie")
+    public String getNomCategorie() {
+        return (categorieModule != null) ? categorieModule.getNom() : null;
+    }
+
+    // ASTUCE : On permet aussi de recevoir l'ID pour le POST/PUT
+    @JsonProperty("idCategorie")
+    public Long getIdCategorie() {
+        return (categorieModule != null) ? categorieModule.getId() : null;
+    }
 
     @ManyToMany
     @JoinTable(
