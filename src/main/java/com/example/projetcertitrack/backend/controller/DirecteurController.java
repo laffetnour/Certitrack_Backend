@@ -1,12 +1,15 @@
 package com.example.projetcertitrack.backend.controller;
 
 import com.example.projetcertitrack.backend.dto.*;
+import com.example.projetcertitrack.backend.entity.Etablissement;
+import com.example.projetcertitrack.backend.entity.Specialite;
 import com.example.projetcertitrack.backend.service.DirecteurService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/directeur")
@@ -86,6 +89,65 @@ public class DirecteurController {
     @PostMapping("/administrateurs/delete-multiple")
     public ResponseEntity<Void> deleteMultiple(@RequestBody List<Long> ids) {
         ids.forEach(directeurService::deleteAdmin);
+        return ResponseEntity.ok().build();
+    }
+
+
+    //ajouetr17/03 gestion des spécialitées
+
+    @GetMapping("/specialites")
+    public ResponseEntity<List<Specialite>> getSpecialites(){
+        return ResponseEntity.ok(directeurService.getSpecialites());
+    }
+
+    @PostMapping("/specialites")
+    public ResponseEntity<Specialite> addSpecialite(@RequestBody Specialite sp){
+        return ResponseEntity.ok(directeurService.addSpecialite(sp.getNom()));
+    }
+
+    @PutMapping("/specialites/{id}")
+    public ResponseEntity<Specialite> updateSpecialite(
+            @PathVariable Long id,
+            @RequestBody Specialite sp){
+        return ResponseEntity.ok(directeurService.updateSpecialite(id, sp.getNom()));
+    }
+
+    @PutMapping("/specialites/{id}/status")
+    public ResponseEntity<Specialite> toggleSpecialite(@PathVariable Long id){
+        return ResponseEntity.ok(directeurService.toggleSpecialite(id));
+    }
+
+    @DeleteMapping("/specialites/{id}")
+    public ResponseEntity<Void> deleteSpecialite(@PathVariable Long id){
+        directeurService.deleteSpecialite(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/stats")
+    public ResponseEntity<?> getStats() {
+
+        Etablissement etab = directeurService.getCurrentEtablissement();
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "etablissement", etab.getNom(),
+                        "admins", directeurService.countAdmins(etab.getIdEtab()),
+                        "candidats", directeurService.countCandidats(etab.getIdEtab()),
+                        "specialites", directeurService.countSpecialites(etab.getIdEtab())
+                )
+        );
+    }
+
+
+    @PutMapping("/specialites/activate-multiple")
+    public ResponseEntity<Void> activateMultipleSpecialites(@RequestBody List<Long> ids) {
+        ids.forEach(id -> directeurService.activateSpecialite(id));
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/specialites/deactivate-multiple")
+    public ResponseEntity<Void> deactivateMultipleSpecialites(@RequestBody List<Long> ids) {
+        ids.forEach(id -> directeurService.deactivateSpecialite(id));
         return ResponseEntity.ok().build();
     }
 }

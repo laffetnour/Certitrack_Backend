@@ -10,6 +10,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @Builder
@@ -21,6 +22,7 @@ public class UserReponse {
     private String prenom;
     private String username; // emailProfessionnel
     private String nomEtablissement;
+    private List<EtablissementDto> etablissements; // <- au lieu de String nomEtablissement
     private Role role;
     private boolean statut; // On garde le nom 'statut' cohérent avec l'entité
     @JsonFormat(pattern = "yyyy-MM-dd")

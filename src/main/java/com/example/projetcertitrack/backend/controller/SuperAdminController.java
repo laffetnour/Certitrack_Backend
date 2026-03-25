@@ -12,6 +12,7 @@ import com.example.projetcertitrack.backend.repository.TenantRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,6 +31,9 @@ public class SuperAdminController {
 
     @Autowired
     private EtablissementRepository etablissementRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @GetMapping("/admins")
     public ResponseEntity<List<UserReponse>> getAllAdmins() {
@@ -54,7 +58,7 @@ public class SuperAdminController {
         user.setNom((String) payload.get("nom"));
         user.setPrenom((String) payload.get("prenom"));
         user.setEmailProfessionnel((String) payload.get("username"));
-        user.setMotDePasse((String) payload.get("password"));
+        user.setMotDePasse(passwordEncoder.encode((String) payload.get("password")));
         user.setDateNais(java.time.LocalDate.parse((String) payload.get("dateNais")));
         user.setRole(Role.adminTenant);
         user.setStatut(true);

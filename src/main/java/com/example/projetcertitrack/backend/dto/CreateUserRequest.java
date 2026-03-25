@@ -19,4 +19,5 @@ public class CreateUserRequest {
     private LocalDate dateNais;
 
     private Long specialiteId;
+    private Long etablissementId;
 }

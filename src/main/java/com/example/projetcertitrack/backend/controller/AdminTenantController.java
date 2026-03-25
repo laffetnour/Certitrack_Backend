@@ -1,0 +1,159 @@
+package com.example.projetcertitrack.backend.controller;
+
+import com.example.projetcertitrack.backend.dto.CreateUserRequest;
+import com.example.projetcertitrack.backend.dto.EtablissementDto;
+import com.example.projetcertitrack.backend.dto.UpdateUserRequest;
+import com.example.projetcertitrack.backend.dto.UserReponse;
+import com.example.projetcertitrack.backend.entity.Etablissement;
+import com.example.projetcertitrack.backend.entity.Role;
+import com.example.projetcertitrack.backend.entity.Tenant;
+import com.example.projetcertitrack.backend.entity.Utilisateur;
+import com.example.projetcertitrack.backend.repository.EtablissementRepository;
+import com.example.projetcertitrack.backend.repository.UserRepository;
+import com.example.projetcertitrack.backend.service.AdminTenantService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/admin-tenant")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:4200")
+public class AdminTenantController {
+
+    private final AdminTenantService service;
+    private final UserRepository userRepository;
+    private final EtablissementRepository etablissementRepository;
+
+    // ✅ récupérer tenant connecté
+    private Tenant getTenantAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        Utilisateur admin = userRepository.findByEmailProfessionnel(email)
+                .orElseThrow(() -> new RuntimeException("Admin non trouvé"));
+
+        return admin.getTenant();
+    }
+
+    // ✅ mapper DTO
+   /* private UserReponse mapToDTO(Utilisateur user) {
+        String nomEtab = (user.getEtablissements() != null && !user.getEtablissements().isEmpty())
+                ? user.getEtablissements().get(0).getNom()
+                : "Aucun";
+
+        return UserReponse.builder()
+                .id(user.getIdUtilisateur())
+                .nom(user.getNom())
+                .prenom(user.getPrenom())
+                .username(user.getEmailProfessionnel())
+                .nomEtablissement(nomEtab)
+                .role(user.getRole())
+                .statut(user.isStatut())
+                .dateNais(user.getDateNais())
+                .build();
+    }*/
+
+
+    private UserReponse mapToDTO(Utilisateur user) {
+
+        List<EtablissementDto> etabs = user.getEtablissements()
+                .stream()
+                .map(e -> EtablissementDto.builder()
+                        .id(e.getIdEtab())
+                        .nom(e.getNom())
+                        .build())
+                .toList();
+
+        String nomEtab = !etabs.isEmpty() ? etabs.get(0).getNom() : "Aucun";
+
+        return UserReponse.builder()
+                .id(user.getIdUtilisateur())
+                .nom(user.getNom())
+                .prenom(user.getPrenom())
+                .username(user.getEmailProfessionnel())
+                .nomEtablissement(nomEtab)
+                .etablissements(etabs) // ✅ IMPORTANT
+                .role(user.getRole())
+                .statut(user.isStatut())
+                .dateNais(user.getDateNais())
+                .build();
+    }
+
+    // ✅ GET
+    @GetMapping("/directeurs")
+    public ResponseEntity<List<UserReponse>> getDirecteurs() {
+        Tenant tenant = getTenantAdmin();
+
+        return ResponseEntity.ok(
+                service.getDirecteurs(tenant)
+                        .stream()
+                        .map(this::mapToDTO)
+                        .toList()
+        );
+    }
+
+    // ✅ CREATE
+    @PostMapping("/directeurs")
+    public ResponseEntity<UserReponse> create(@RequestBody CreateUserRequest request) {
+        Tenant tenant = getTenantAdmin();
+        return ResponseEntity.ok(mapToDTO(service.createDirecteur(request, tenant)));
+    }
+
+    // ✅ UPDATE
+    @PutMapping("/directeurs/{id}")
+    public ResponseEntity<UserReponse> update(@PathVariable Long id,
+                                              @RequestBody UpdateUserRequest request) {
+        Tenant tenant = getTenantAdmin();
+        return ResponseEntity.ok(mapToDTO(service.updateDirecteur(id, request, tenant)));
+    }
+
+    // ✅ TOGGLE
+    @PutMapping("/directeurs/{id}/status")
+    public ResponseEntity<UserReponse> toggle(@PathVariable Long id) {
+        Tenant tenant = getTenantAdmin();
+        return ResponseEntity.ok(mapToDTO(service.toggleStatus(id, tenant)));
+    }
+
+    // ✅ DELETE
+    @DeleteMapping("/directeurs/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        Tenant tenant = getTenantAdmin();
+        service.deleteDirecteur(id, tenant);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/etablissements")
+    public ResponseEntity<List<Etablissement>> getEtablissements() {
+
+        Tenant tenant = getTenantAdmin();
+
+        List<Etablissement> list = etablissementRepository
+                .findByTenant_IdTenant(tenant.getIdTenant());
+
+        return ResponseEntity.ok(list);
+    }
+
+    @GetMapping("/stats")
+    public ResponseEntity<?> getStats() {
+
+        Tenant tenant = getTenantAdmin();
+
+        long nbEtab = etablissementRepository.countByTenant_IdTenant(tenant.getIdTenant());
+        long nbDirecteurs = userRepository.countByRoleAndTenant_IdTenant(
+                Role.directeurEtab,
+                tenant.getIdTenant()
+        );
+
+        return ResponseEntity.ok(
+                java.util.Map.of(
+                        "etablissements", nbEtab,
+                        "directeurs", nbDirecteurs
+                )
+        );
+    }
+}

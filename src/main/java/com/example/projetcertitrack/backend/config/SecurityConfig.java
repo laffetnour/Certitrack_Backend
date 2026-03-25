@@ -45,9 +45,10 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/etablissements/**").permitAll()
-
+                        .requestMatchers("/api/directeur/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("adminEtab")
                         .requestMatchers("/api/super-admin/**").hasRole("superAdmin")
+                        .requestMatchers("/api/admin-tenant/**").hasRole("adminTenant")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session ->

@@ -172,10 +172,14 @@ package com.example.projetcertitrack.backend.service;
 
 import com.example.projetcertitrack.backend.dto.*;
 import com.example.projetcertitrack.backend.entity.Role;
+import com.example.projetcertitrack.backend.entity.Specialite;
 import com.example.projetcertitrack.backend.entity.Utilisateur;
 import com.example.projetcertitrack.backend.entity.Etablissement;
+import com.example.projetcertitrack.backend.repository.EtablissementRepository;
+import com.example.projetcertitrack.backend.repository.SpecialiteRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -190,6 +194,14 @@ public class DirecteurService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+
+    //ajouter 17/03
+
+    @Autowired
+    private SpecialiteRepository specialiteRepository;
+
+    @Autowired
+    private EtablissementRepository etablissementRepository;
 
     // récupérer établissement du directeur connecté
     private Etablissement getEtablissement() {
@@ -336,4 +348,127 @@ public class DirecteurService {
 
         return mapToDTO(user);
     }
+
+
+
+    //ajouter7/03 geestion spécialité
+
+
+    public List<Specialite> getSpecialites() {
+
+        Etablissement etab = getEtablissement();
+
+        return specialiteRepository.findByEtablissements_IdEtab(etab.getIdEtab());
+    }
+
+    public Specialite addSpecialite(String nom) {
+
+        Etablissement etab = getEtablissement();
+
+        Specialite specialite = new Specialite();
+        specialite.setNom(nom);
+        specialite.setStatut(true);
+
+        specialite = specialiteRepository.save(specialite);
+
+        etab.getSpecialites().add(specialite);
+        etablissementRepository.save(etab);
+
+        return specialite;
+    }
+
+    public Specialite updateSpecialite(Long id, String nom) {
+
+        Specialite sp = specialiteRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Specialité non trouvée"));
+
+        sp.setNom(nom);
+
+        return specialiteRepository.save(sp);
+    }
+
+    //activer /désactiver
+    public Specialite toggleSpecialite(Long id){
+
+        Specialite sp = specialiteRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Specialité non trouvée"));
+
+        sp.setStatut(!sp.isStatut());
+
+        return specialiteRepository.save(sp);
+    }
+
+    public void deleteSpecialite(Long id){
+
+        Specialite sp = specialiteRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Specialité non trouvée"));
+
+        Etablissement etab = getEtablissement();
+
+        // 🔥 IMPORTANT : supprimer la relation
+        etab.getSpecialites().remove(sp);
+        etablissementRepository.save(etab);
+
+        // ensuite supprimer
+        specialiteRepository.delete(sp);
+    }
+
+    public Specialite activateSpecialite(Long id) {
+        Specialite sp = specialiteRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Spécialité non trouvée"));
+
+        if (!sp.isStatut()) {
+            sp.setStatut(true);
+        }
+
+        return specialiteRepository.save(sp);
+    }
+
+    public Specialite deactivateSpecialite(Long id) {
+        Specialite sp = specialiteRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Spécialité non trouvée"));
+
+        if (sp.isStatut()) {
+            sp.setStatut(false);
+        }
+
+        return specialiteRepository.save(sp);
+    }
+
+
+
+    // 🔹 récupérer établissement du directeur connecté
+    public Etablissement getCurrentEtablissement() {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        Utilisateur user = userRepository.findByEmailProfessionnel(email)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        return user.getEtablissements().stream().findFirst()
+                .orElseThrow(() -> new RuntimeException("Aucun établissement trouvé"));
+    }
+
+    // 🔹 nombre admins
+    public long countAdmins(Long idEtab) {
+        return userRepository
+                .findByRoleAndEtablissements_IdEtab(Role.adminEtab, idEtab)
+                .size();
+    }
+
+    // 🔹 nombre candidats
+    public long countCandidats(Long idEtab) {
+        return userRepository
+                .findByRoleAndEtablissements_IdEtab(Role.Candidat, idEtab)
+                .size();
+    }
+
+    // 🔹 nombre spécialités
+    public long countSpecialites(Long idEtab) {
+        return specialiteRepository
+                .findByEtablissements_IdEtab(idEtab)
+                .size();
+    }
+
 }
