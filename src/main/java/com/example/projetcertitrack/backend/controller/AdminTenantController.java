@@ -11,6 +11,7 @@ import com.example.projetcertitrack.backend.entity.Utilisateur;
 import com.example.projetcertitrack.backend.repository.EtablissementRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import com.example.projetcertitrack.backend.service.AdminTenantService;
+import com.example.projetcertitrack.backend.service.EtablissementService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -28,6 +29,7 @@ public class AdminTenantController {
     private final AdminTenantService service;
     private final UserRepository userRepository;
     private final EtablissementRepository etablissementRepository;
+    private final EtablissementService etablissementService;
 
     // ✅ récupérer tenant connecté
     private Tenant getTenantAdmin() {
@@ -155,5 +157,56 @@ public class AdminTenantController {
                         "directeurs", nbDirecteurs
                 )
         );
+    }
+
+    @PostMapping("/directeurs/delete-multiple")
+    public ResponseEntity<Void> deleteMultiple(@RequestBody List<Long> ids) {
+        Tenant tenant = getTenantAdmin();
+        service.deleteMultiple(ids, tenant);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/directeurs/activate")
+    public ResponseEntity<Void> activateMultiple(@RequestBody List<Long> ids) {
+        Tenant tenant = getTenantAdmin();
+        service.activateMultiple(ids, tenant);
+
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/directeurs/deactivate")
+    public ResponseEntity<Void> deactivateMultiple(@RequestBody List<Long> ids) {
+        Tenant tenant = getTenantAdmin();
+        service.deactivateMultiple(ids, tenant);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/etablissements")
+    public ResponseEntity<Etablissement> createEtablissement(@RequestBody Etablissement etab) {
+        Tenant tenant = getTenantAdmin();
+        return ResponseEntity.ok(etablissementService.create(etab, tenant));
+    }
+
+    @PutMapping("/etablissements/{id}")
+    public ResponseEntity<Etablissement> updateEtablissement(
+            @PathVariable Long id,
+            @RequestBody Etablissement etab
+    ) {
+        Tenant tenant = getTenantAdmin();
+        return ResponseEntity.ok(etablissementService.update(id, etab, tenant));
+    }
+
+
+    @DeleteMapping("/etablissements/{id}")
+    public ResponseEntity<Void> deleteEtablissement(@PathVariable Long id) {
+        Tenant tenant = getTenantAdmin();
+        etablissementService.delete(id, tenant);
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/etablissements/{id}/status")
+    public ResponseEntity<Etablissement> toggleEtablissement(@PathVariable Long id) {
+        Tenant tenant = getTenantAdmin();
+        return ResponseEntity.ok(etablissementService.toggleStatus(id, tenant));
     }
 }

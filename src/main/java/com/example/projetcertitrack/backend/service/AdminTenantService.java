@@ -78,7 +78,7 @@ public class AdminTenantService {
     }
 
     // ✅ TOGGLE
-    public Utilisateur toggleStatus(Long id, Tenant tenant) {
+    /*public Utilisateur toggleStatus(Long id, Tenant tenant) {
 
         Utilisateur user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Directeur non trouvé"));
@@ -89,6 +89,23 @@ public class AdminTenantService {
 
         user.setStatut(!user.isStatut());
         return userRepository.save(user);
+    }*/
+
+    public Utilisateur toggleStatus(Long id, Tenant tenant) {
+
+        Utilisateur user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Directeur non trouvé"));
+
+        if (!user.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
+            throw new RuntimeException("Accès refusé");
+        }
+
+        boolean newStatus = !user.isStatut();
+        user.setStatut(newStatus);
+
+        Utilisateur saved = userRepository.saveAndFlush(user); // 🔥 IMPORTANT
+
+        return saved;
     }
 
     // ✅ DELETE
@@ -102,5 +119,36 @@ public class AdminTenantService {
         }
 
         userRepository.delete(user);
+    }
+    public void deleteMultiple(List<Long> ids, Tenant tenant) {
+        List<Utilisateur> users = userRepository.findAllById(ids);
+
+        users.forEach(u -> {
+            if (!u.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
+                throw new RuntimeException("Accès refusé");
+            }
+        });
+
+        userRepository.deleteAll(users);
+    }
+
+    public void activateMultiple(List<Long> ids, Tenant tenant) {
+        List<Utilisateur> users = userRepository.findAllById(ids);
+
+        users.forEach(u -> {
+            u.setStatut(true);
+        });
+
+        userRepository.saveAllAndFlush(users);
+    }
+
+    public void deactivateMultiple(List<Long> ids, Tenant tenant) {
+        List<Utilisateur> users = userRepository.findAllById(ids);
+
+        users.forEach(u -> {
+            u.setStatut(false);
+        });
+
+        userRepository.saveAllAndFlush(users);
     }
 }
