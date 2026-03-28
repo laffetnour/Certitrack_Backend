@@ -125,8 +125,8 @@ public class AdminTenantController {
 
     @GetMapping("/stats")
     public ResponseEntity<?> getStats() {
-
         Tenant tenant = getTenantAdmin();
+        System.out.println("ID Tenant détecté : " + tenant.getIdTenant()); // Vérifiez dans votre console Java
 
         long nbEtab = etablissementRepository.countByTenant_IdTenant(tenant.getIdTenant());
         long nbDirecteurs = userRepository.countByRoleAndTenant_IdTenant(
@@ -134,12 +134,13 @@ public class AdminTenantController {
                 tenant.getIdTenant()
         );
 
-        return ResponseEntity.ok(
-                java.util.Map.of(
-                        "etablissements", nbEtab,
-                        "directeurs", nbDirecteurs
-                )
-        );
+        // Si nbEtab est 0, vérifiez manuellement en SQL :
+        // SELECT COUNT(*) FROM etablissement WHERE tenant_id = [L'ID AFFICHÉ CI-DESSUS]
+
+        return ResponseEntity.ok(java.util.Map.of(
+                "etablissements", nbEtab,
+                "directeurs", nbDirecteurs
+        ));
     }
 
     @PostMapping("/directeurs/delete-multiple")
