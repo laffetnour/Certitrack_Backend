@@ -163,6 +163,33 @@ public class SuperAdminController {
         return ResponseEntity.noContent().build();
     }
 
+    // --- ACTIONS GROUPÉES POUR LES TENANTS ---
+
+    // Activation groupée des tenants
+    @PutMapping("/tenants/activate-bulk")
+    public ResponseEntity<Void> activateTenants(@RequestBody List<Long> ids) {
+        List<Tenant> tenants = tenantRepository.findAllById(ids);
+        tenants.forEach(t -> t.setStatut(true));
+        tenantRepository.saveAll(tenants);
+        return ResponseEntity.ok().build();
+    }
+
+    // Désactivation groupée des tenants
+    @PutMapping("/tenants/deactivate-bulk")
+    public ResponseEntity<Void> deactivateTenants(@RequestBody List<Long> ids) {
+        List<Tenant> tenants = tenantRepository.findAllById(ids);
+        tenants.forEach(t -> t.setStatut(false));
+        tenantRepository.saveAll(tenants);
+        return ResponseEntity.ok().build();
+    }
+
+    // Suppression groupée des tenants
+    @PostMapping("/tenants/delete-bulk")
+    public ResponseEntity<Void> deleteTenants(@RequestBody List<Long> ids) {
+        tenantRepository.deleteAllById(ids);
+        return ResponseEntity.ok().build();
+    }
+
 
     private UserReponse mapToResponse(Utilisateur user) {
         return UserReponse.builder()
@@ -175,5 +202,84 @@ public class SuperAdminController {
                 .dateNais(user.getDateNais())
                 .nomEtablissement(user.getTenant() != null ? user.getTenant().getNom() : "N/A")
                 .build();
+    }
+
+    @GetMapping("/tenant-admins/filter")
+    public ResponseEntity<List<UserReponse>> getTenantAdminsFiltered(
+            @RequestParam(required = false) Boolean statut,
+            @RequestParam(required = false) Long tenantId) {
+
+        List<Utilisateur> admins = utilisateurRepository.findByRole(Role.adminTenant);
+
+        if (statut != null) {
+            admins = admins.stream().filter(a -> a.isStatut() == statut).collect(Collectors.toList());
+        }
+
+        if (tenantId != null) {
+            admins = admins.stream()
+                    .filter(a -> a.getTenant() != null && a.getTenant().getIdTenant().equals(tenantId))
+                    .collect(Collectors.toList());
+        }
+
+        List<UserReponse> response = admins.stream().map(this::mapToResponse).collect(Collectors.toList());
+        return ResponseEntity.ok(response);
+    }
+
+
+    @GetMapping("/tenant-admins/filter-tenant-status")
+    public ResponseEntity<List<UserReponse>> getAdminsByTenantStatus(
+            @RequestParam(required = false) Boolean tenantStatut,
+            @RequestParam(required = false) Boolean adminStatut,
+            @RequestParam(required = false) Long tenantId) {
+
+        List<Utilisateur> admins = utilisateurRepository.findByRole(Role.adminTenant);
+
+        // Filtrer par statut du tenant
+        if (tenantStatut != null) {
+            admins = admins.stream()
+                    .filter(a -> a.getTenant() != null && a.getTenant().isStatut() == tenantStatut)
+                    .collect(Collectors.toList());
+        }
+
+        // Filtrer par statut de l’admin
+        if (adminStatut != null) {
+            admins = admins.stream().filter(a -> a.isStatut() == adminStatut).collect(Collectors.toList());
+        }
+
+        // Filtrer par tenant spécifique
+        if (tenantId != null) {
+            admins = admins.stream()
+                    .filter(a -> a.getTenant() != null && a.getTenant().getIdTenant().equals(tenantId))
+                    .collect(Collectors.toList());
+        }
+
+        List<UserReponse> response = admins.stream().map(this::mapToResponse).collect(Collectors.toList());
+        return ResponseEntity.ok(response);
+    }
+
+
+    // Activation groupée
+    @PutMapping("/users/activate-bulk")
+    public ResponseEntity<Void> activateUsers(@RequestBody List<Long> ids) {
+        List<Utilisateur> users = utilisateurRepository.findAllById(ids);
+        users.forEach(u -> u.setStatut(true));
+        utilisateurRepository.saveAll(users);
+        return ResponseEntity.ok().build();
+    }
+
+    // Désactivation groupée
+    @PutMapping("/users/deactivate-bulk")
+    public ResponseEntity<Void> deactivateUsers(@RequestBody List<Long> ids) {
+        List<Utilisateur> users = utilisateurRepository.findAllById(ids);
+        users.forEach(u -> u.setStatut(false));
+        utilisateurRepository.saveAll(users);
+        return ResponseEntity.ok().build();
+    }
+
+    // Suppression groupée
+    @PostMapping("/users/delete-bulk")
+    public ResponseEntity<Void> deleteUsers(@RequestBody List<Long> ids) {
+        utilisateurRepository.deleteAllById(ids);
+        return ResponseEntity.ok().build();
     }
 }
