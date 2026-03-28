@@ -23,15 +23,7 @@ public class EtablissementController {
         return repository.findAll();
     }
 
-    //ajouter---
-    /*@GetMapping("/{id}/specialites")
-    public List<Specialite> getSpecialitesByEtablissement(@PathVariable Long id) {
 
-        Etablissement etab = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Etablissement introuvable"));
-
-        return etab.getSpecialites();
-    }*/
     @GetMapping("/{id}/specialites")
     public List<Specialite> getSpecialitesByEtablissement(@PathVariable Long id) {
 

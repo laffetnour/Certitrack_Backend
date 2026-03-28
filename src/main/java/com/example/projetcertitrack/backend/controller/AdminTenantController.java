@@ -24,6 +24,7 @@ import java.util.List;
 @RequestMapping("/api/admin-tenant")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "http://localhost:4200")
+
 public class AdminTenantController {
 
     private final AdminTenantService service;
@@ -41,24 +42,6 @@ public class AdminTenantController {
 
         return admin.getTenant();
     }
-
-    // ✅ mapper DTO
-   /* private UserReponse mapToDTO(Utilisateur user) {
-        String nomEtab = (user.getEtablissements() != null && !user.getEtablissements().isEmpty())
-                ? user.getEtablissements().get(0).getNom()
-                : "Aucun";
-
-        return UserReponse.builder()
-                .id(user.getIdUtilisateur())
-                .nom(user.getNom())
-                .prenom(user.getPrenom())
-                .username(user.getEmailProfessionnel())
-                .nomEtablissement(nomEtab)
-                .role(user.getRole())
-                .statut(user.isStatut())
-                .dateNais(user.getDateNais())
-                .build();
-    }*/
 
 
     private UserReponse mapToDTO(Utilisateur user) {
@@ -208,5 +191,20 @@ public class AdminTenantController {
     public ResponseEntity<Etablissement> toggleEtablissement(@PathVariable Long id) {
         Tenant tenant = getTenantAdmin();
         return ResponseEntity.ok(etablissementService.toggleStatus(id, tenant));
+    }
+
+    @PostMapping("/etablissements/activate")
+    public ResponseEntity<Void> activateMultipleEtab(@RequestBody List<Long> ids) {
+        Tenant tenant = getTenantAdmin();
+        etablissementService.activateMultiple(ids, tenant);
+        return ResponseEntity.ok().build();
+    }
+
+    // ✅ DÉSACTIVER PLUSIEURS ÉTABLISSEMENTS
+    @PostMapping("/etablissements/deactivate")
+    public ResponseEntity<Void> deactivateMultipleEtab(@RequestBody List<Long> ids) {
+        Tenant tenant = getTenantAdmin();
+        etablissementService.deactivateMultiple(ids, tenant);
+        return ResponseEntity.ok().build();
     }
 }
