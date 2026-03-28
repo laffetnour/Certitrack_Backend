@@ -38,6 +38,22 @@ public class ModuleController {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    // Dans ModuleController.java
+    @PutMapping("/{id}/toggle-status") // On change Patch en Put
+    public ResponseEntity<Module> toggleStatus(@PathVariable Long id) {
+        return ResponseEntity.ok(service.toggleStatus(id));
+    }
+
+    @PutMapping("/activate")
+    public void activateModules(@RequestBody List<Long> ids) {
+        service.activateModules(ids);
+    }
+
+    @PutMapping("/deactivate")
+    public void deactivateModules(@RequestBody List<Long> ids) {
+        service.deactivateModules(ids);
+    }
 }
 
 

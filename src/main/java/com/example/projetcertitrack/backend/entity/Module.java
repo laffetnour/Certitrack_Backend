@@ -38,7 +38,9 @@ public class Module {
         return (categorieModule != null) ? categorieModule.getId() : null;
     }
 
-    @ManyToMany
+    //@ManyToMany
+    //@ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})//*******
+    @ManyToMany(cascade = CascadeType.ALL)//***
     @JoinTable(
             name = "module_motcle",
             joinColumns = @JoinColumn(name = "module_id"),

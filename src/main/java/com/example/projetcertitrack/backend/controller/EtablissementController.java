@@ -19,10 +19,12 @@ public class EtablissementController {
     private final SpecialiteRepository specialiteRepository;
 
     @GetMapping
-    public List<Etablissement> getAll() {
+    /*public List<Etablissement> getAll() {
         return repository.findAll();
+    }*/
+    public List<Etablissement> getAll() {
+        return repository.findActiveEtablissementsWithActiveTenant();
     }
-
 
     @GetMapping("/{id}/specialites")
     public List<Specialite> getSpecialitesByEtablissement(@PathVariable Long id) {

@@ -24,6 +24,14 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             throw new DisabledException("USER_DISABLED");
         }
 
+//************
+        boolean isSuperAdmin = user.getRole().name().equals("superAdmin");
+
+        // ✅ TENANT (avec exception)
+        if (!isSuperAdmin && user.getTenant() != null && !user.getTenant().isStatut()) {
+            throw new DisabledException("TENANT_DISABLED");
+        }
+
         // 2. Logique spécifique aux établissements
         // On NE bloque PAS l'Admin Tenant et le Super Admin, même si leurs établissements sont "false"
         boolean isHighLevelAdmin = user.getRole().name().equals("adminTenant") ||
