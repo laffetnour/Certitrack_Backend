@@ -43,7 +43,7 @@ public class Utilisateur {
     @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL)
     private List<Contact> contacts;
 
-    @ManyToMany
+    @ManyToMany (fetch = FetchType.EAGER)
     @JoinTable(
             name = "utilisateur_etablissement",
             joinColumns = @JoinColumn(name = "utilisateur_id"),

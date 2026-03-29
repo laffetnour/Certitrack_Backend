@@ -9,7 +9,9 @@ import java.util.List;
 @Repository
 public interface SpecialiteRepository extends JpaRepository<Specialite, Long> {
 
-    // récupérer les spécialités d'un établissement
+
     List<Specialite> findByEtablissements_IdEtab(Long idEtab);
+
+    long countByEtablissements_IdEtab(Long idEtab);
 
 }

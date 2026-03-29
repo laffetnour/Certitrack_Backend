@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -15,6 +16,7 @@ import java.util.Map;
 @RequestMapping("/api/directeur")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "http://localhost:4200")
+
 public class DirecteurController {
 
     private final DirecteurService directeurService;
@@ -29,23 +31,27 @@ public class DirecteurController {
         return ResponseEntity.ok(directeurService.getAdminById(id));
     }
 
-    /*@PostMapping("/administrateurs")
-    public ResponseEntity<UserReponse> createAdmin(@RequestBody CreateUserRequest request) {
-        return ResponseEntity.ok(directeurService.createAdmin(request));
-    }*/
-
-
     @PostMapping("/administrateurs")
     public ResponseEntity<?> createAdmin(@RequestBody CreateUserRequest request) {
+
+
         try {
-            return ResponseEntity.ok(directeurService.createAdmin(request));
+            // On laisse le SERVICE faire tout le travail (vérification + sauvegarde)
+            UserReponse createdAdmin = directeurService.createAdmin(request);
+            return ResponseEntity.ok(createdAdmin);
+
         } catch (RuntimeException e) {
 
-            if (e.getMessage().equals("UTILISATEUR_EXISTE")) {
-                return ResponseEntity.badRequest().body("Utilisateur existe déjà");
+
+            // Si le service a jeté l'erreur "UTILISATEUR_EXISTE"
+            if ("UTILISATEUR_EXISTE".equals(e.getMessage())) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("message", "Cet email est déjà utilisé par un autre compte."));
             }
 
-            return ResponseEntity.internalServerError().body("Erreur serveur");
+            // Pour toute autre erreur imprévue
+            return ResponseEntity.internalServerError()
+                    .body(Map.of("message", "Erreur lors de la création : " + e.getMessage()));
         }
     }
 
@@ -68,12 +74,6 @@ public class DirecteurController {
         return ResponseEntity.ok().build();
     }
 
-
-
-    //selection multiple
-
-
-
     @PutMapping("/administrateurs/activate-multiple")
     public ResponseEntity<Void> activateMultiple(@RequestBody List<Long> ids) {
         ids.forEach(directeurService::activateAdmin);
@@ -91,9 +91,6 @@ public class DirecteurController {
         ids.forEach(directeurService::deleteAdmin);
         return ResponseEntity.ok().build();
     }
-
-
-    //ajouetr17/03 gestion des spécialitées
 
     @GetMapping("/specialites")
     public ResponseEntity<List<Specialite>> getSpecialites(){
@@ -125,20 +122,24 @@ public class DirecteurController {
 
     @GetMapping("/stats")
     public ResponseEntity<?> getStats() {
+        try {
+            Etablissement etab = directeurService.getCurrentEtablissement();
 
-        Etablissement etab = directeurService.getCurrentEtablissement();
-
-        return ResponseEntity.ok(
-                Map.of(
-                        "etablissement", etab.getNom(),
-                        "admins", directeurService.countAdmins(etab.getIdEtab()),
-                        "candidats", directeurService.countCandidats(etab.getIdEtab()),
-                        "specialites", directeurService.countSpecialites(etab.getIdEtab())
-                )
-        );
+            Long idEtab = etab.getIdEtab();
+            return ResponseEntity.ok(java.util.Map.of(
+                    "etablissement", etab.getNom(),
+                    "admins", directeurService.countAdmins(idEtab),
+                    "candidats", directeurService.countCandidats(idEtab),
+                    "specialites", directeurService.countSpecialites(idEtab)
+            ));
+        } catch (Exception e) {
+            // En cas d'erreur (ex: établissement non trouvé), on renvoie des stats à zéro
+            return ResponseEntity.ok(java.util.Map.of(
+                    "etablissement", "Non assigné",
+                    "admins", 0, "candidats", 0, "specialites", 0
+            ));
+        }
     }
-
-
     @PutMapping("/specialites/activate-multiple")
     public ResponseEntity<Void> activateMultipleSpecialites(@RequestBody List<Long> ids) {
         ids.forEach(id -> directeurService.activateSpecialite(id));

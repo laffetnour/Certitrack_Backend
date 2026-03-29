@@ -27,5 +27,10 @@ public interface UserRepository extends JpaRepository<Utilisateur, Long> {
     );
     List<Utilisateur> findByRoleAndTenant_IdTenant(Role role, Long tenantId);
     long countByRoleAndTenant_IdTenant(Role role, Long tenantId);
+    // Dans UserRepository.java
+    // Dans UserRepository.java
+    long countByRoleAndEtablissements_IdEtab(Role role, Long idEtab);
+
+
 
 }

@@ -195,6 +195,7 @@ public class DirecteurService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+
     //ajouter 17/03
 
     @Autowired
@@ -204,7 +205,7 @@ public class DirecteurService {
     private EtablissementRepository etablissementRepository;
 
     // récupérer établissement du directeur connecté
-    private Etablissement getEtablissement() {
+    /*private Etablissement getEtablissement() {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
@@ -213,7 +214,7 @@ public class DirecteurService {
                 .orElseThrow(() -> new RuntimeException("Directeur non trouvé"));
 
         return directeur.getEtablissements().get(0);
-    }
+    }*/
 
     // Liste administrateurs
     public List<UserReponse> getAdmins() {
@@ -246,25 +247,32 @@ public class DirecteurService {
 
     // Créer admin
     public UserReponse createAdmin(CreateUserRequest request) {
+        String email = request.getUsername().trim().toLowerCase();
 
-        Etablissement etab = getEtablissement();
-
-        if (userRepository.existsByEmailProfessionnel(request.getUsername())) {
+        // 1. VÉRIFICATION : Est-ce que l'email existe ?
+        if (userRepository.existsByEmailProfessionnel(email)) {
             throw new RuntimeException("UTILISATEUR_EXISTE");
         }
 
+        // 2. RÉCUPÉRATION DU CONTEXTE (Etablissement du directeur connecté)
+        Etablissement etab = getCurrentEtablissement();
+
+        // 3. CONSTRUCTION
         Utilisateur admin = Utilisateur.builder()
                 .nom(request.getNom())
                 .prenom(request.getPrenom())
-                .emailProfessionnel(request.getUsername())
+                .emailProfessionnel(email)
                 .motDePasse(passwordEncoder.encode(request.getPassword()))
                 .dateNais(request.getDateNais())
                 .role(Role.adminEtab)
-                .statut(true)
+                .statut(true) // Actif par défaut
                 .etablissements(List.of(etab))
+                .tenant(etab.getTenant())
                 .build();
 
-        return mapToDTO(userRepository.save(admin));
+        // 4. SAUVEGARDE
+        Utilisateur saved = userRepository.save(admin);
+        return mapToDTO(saved);
     }
 
     // Modifier admin
@@ -304,23 +312,35 @@ public class DirecteurService {
 
     // Mapper
     private UserReponse mapToDTO(Utilisateur user) {
+        // 1. On transforme la liste d'entités Etablissement en liste de DTOs
+        List<EtablissementDto> etablissementDtos = user.getEtablissements() != null
+                ? user.getEtablissements().stream()
+                .map(etab -> EtablissementDto.builder()
+                        .id(etab.getIdEtab())
+                        .nom(etab.getNom())
+                        // .adresse(etab.getAdresse()) // ajoute les champs si nécessaire
+                        .build())
+                .collect(Collectors.toList())
+                : List.of();
 
-        String nomEtab = user.getEtablissements() != null && !user.getEtablissements().isEmpty()
-                ? user.getEtablissements().get(0).getNom()
-                : null;
+        // 2. On récupère le nom du premier établissement pour le champ simple (si tu veux le garder)
+        String premierNomEtab = !etablissementDtos.isEmpty()
+                ? etablissementDtos.get(0).getNom()
+                : "Non assigné";
 
         return UserReponse.builder()
                 .id(user.getIdUtilisateur())
                 .nom(user.getNom())
                 .prenom(user.getPrenom())
                 .username(user.getEmailProfessionnel())
-                .nomEtablissement(nomEtab)
+                .nomEtablissement(premierNomEtab) // On garde le String pour l'affichage simple
+                .etablissements(etablissementDtos) // On ajoute la liste complète pour la structure
                 .role(user.getRole())
                 .statut(user.isStatut())
                 .dateNais(user.getDateNais())
+                // .specialite(user.getSpecialite()) // Ajoute si l'utilisateur a une spécialité directe
                 .build();
     }
-
     // Activer un admin
     public UserReponse activateAdmin(Long id) {
 
@@ -450,25 +470,41 @@ public class DirecteurService {
                 .orElseThrow(() -> new RuntimeException("Aucun établissement trouvé"));
     }
 
-    // 🔹 nombre admins
+
+    // Dans DirecteurService.java
+
     public long countAdmins(Long idEtab) {
-        return userRepository
-                .findByRoleAndEtablissements_IdEtab(Role.adminEtab, idEtab)
-                .size();
+        return userRepository.countByRoleAndEtablissements_IdEtab(Role.adminEtab, idEtab);
     }
 
-    // 🔹 nombre candidats
     public long countCandidats(Long idEtab) {
-        return userRepository
-                .findByRoleAndEtablissements_IdEtab(Role.Candidat, idEtab)
-                .size();
+        return userRepository.countByRoleAndEtablissements_IdEtab(Role.Candidat, idEtab);
     }
 
-    // 🔹 nombre spécialités
+    /*public long countSpecialites(Long idEtab) {
+        return specialiteRepository.countByEtablissements_IdEtab(idEtab);
+    }*/
+
+    // Remplace ta méthode getEtablissement par celle-ci (plus robuste)
+    private Etablissement getEtablissement() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        Utilisateur directeur = userRepository.findByEmailProfessionnel(email)
+                .orElseThrow(() -> new RuntimeException("Directeur non trouvé"));
+
+        if (directeur.getEtablissements() == null || directeur.getEtablissements().isEmpty()) {
+            throw new RuntimeException("Ce directeur n'est rattaché à aucun établissement");
+        }
+
+        return directeur.getEtablissements().get(0);
+    }
+
+    // Optimisation de countSpecialites (Vérifie bien que le repository a cette méthode)
     public long countSpecialites(Long idEtab) {
-        return specialiteRepository
-                .findByEtablissements_IdEtab(idEtab)
-                .size();
+        // Assure-toi que SpecialiteRepository possède :
+        // long countByEtablissements_IdEtab(Long idEtab);
+        return specialiteRepository.countByEtablissements_IdEtab(idEtab);
     }
 
 }
