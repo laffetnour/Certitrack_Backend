@@ -10,4 +10,5 @@ public interface CategorieQuestionRepository extends JpaRepository<CategorieQues
 
     // Utilisé pour retrouver la catégorie par son nom lors de l'importation
     Optional<CategorieQuestion> findByNom(String nom);
+    boolean existsByNom(String nom);
 }

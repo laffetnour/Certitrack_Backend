@@ -22,7 +22,15 @@ public class CategorieQuestion {
     @Column(length = 500)
     private String description;
 
+    public CategorieQuestion(String nom) {
+        this.nom = nom;
+    }
+
     @ManyToMany(mappedBy = "categories")
     @JsonIgnore // Pour éviter les boucles infinies lors de la sérialisation JSON
     private List<Module> modules;
+
+    @OneToMany(mappedBy = "categorieQuestion")
+    @JsonIgnore // Pour éviter les boucles infinies lors de la sérialisation JSON
+    private List<BdQuestion> questions;
 }
