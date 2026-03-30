@@ -60,6 +60,7 @@ public class AuthController {
                 .statut(false)
                 .etablissements(List.of(etab))
                 .specialite(specialite) // AJOUT
+                .tenant(etab.getTenant())
                 .build();
 
         // liaison contact -> utilisateur

@@ -4,12 +4,12 @@ package com.example.projetcertitrack.backend.controller;
 
 import com.example.projetcertitrack.backend.dto.UpdateUserRequest;
 import com.example.projetcertitrack.backend.dto.UserReponse;
-import com.example.projetcertitrack.backend.entity.Role;
-import com.example.projetcertitrack.backend.entity.Tenant;
-import com.example.projetcertitrack.backend.entity.Utilisateur;
+import com.example.projetcertitrack.backend.entity.*;
 import com.example.projetcertitrack.backend.repository.EtablissementRepository;
+import com.example.projetcertitrack.backend.repository.InscriptionRepository;
 import com.example.projetcertitrack.backend.repository.TenantRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -34,6 +34,9 @@ public class SuperAdminController {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private InscriptionRepository inscriptionRepository;
 
     @GetMapping("/admins")
     public ResponseEntity<List<UserReponse>> getAllAdmins() {
@@ -157,11 +160,53 @@ public class SuperAdminController {
         return ResponseEntity.ok().build();
     }
 
-    @DeleteMapping("/tenant/{id}")
+   /* @DeleteMapping("/tenant/{id}")
     public ResponseEntity<Void> deleteTenant(@PathVariable Long id) {
         tenantRepository.deleteById(id);
         return ResponseEntity.noContent().build();
+    }*/
+
+    //77
+
+    @DeleteMapping("/tenant/{id}")
+    @Transactional
+    public ResponseEntity<Void> deleteTenant(@PathVariable Long id) {
+        Tenant tenant = tenantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Tenant non trouvé"));
+
+        // 1. Récupérer tous les utilisateurs liés à ce tenant
+        List<Utilisateur> utilisateurs = utilisateurRepository.findByTenant(tenant);
+
+        for (Utilisateur user : utilisateurs) {
+            // Supprimer les inscriptions si c'est un candidat
+            if (user instanceof Candidat candidat) {
+                if (candidat.getInscriptions() != null) {
+                    inscriptionRepository.deleteAll(candidat.getInscriptions());
+                }
+            }
+
+            // IMPORTANT : Rompre la relation ManyToMany avec les établissements
+            // Cela vide la table de jointure 'utilisateur_etablissement'
+            user.getEtablissements().clear();
+            utilisateurRepository.save(user); // Synchronise la table de jointure
+        }
+
+        // 2. Supprimer les utilisateurs (Admins, Directeurs, Candidats du tenant)
+        utilisateurRepository.deleteAll(utilisateurs);
+
+        // 3. Supprimer les établissements liés au tenant
+        // Le orphanRemoval = true dans l'entité Tenant aidera aussi ici
+        if (tenant.getEtablissements() != null) {
+            etablissementRepository.deleteAll(tenant.getEtablissements());
+        }
+
+        // 4. Enfin, supprimer le tenant
+        tenantRepository.delete(tenant);
+
+        return ResponseEntity.noContent().build();
     }
+
+
 
     // --- ACTIONS GROUPÉES POUR LES TENANTS ---
 
@@ -184,11 +229,24 @@ public class SuperAdminController {
     }
 
     // Suppression groupée des tenants
-    @PostMapping("/tenants/delete-bulk")
+    /*@PostMapping("/tenants/delete-bulk")
     public ResponseEntity<Void> deleteTenants(@RequestBody List<Long> ids) {
         tenantRepository.deleteAllById(ids);
         return ResponseEntity.ok().build();
+    }*/
+
+    //77
+
+    @PostMapping("/tenants/delete-bulk")
+    @Transactional
+    public ResponseEntity<Void> deleteTenants(@RequestBody List<Long> ids) {
+        for (Long id : ids) {
+            deleteTenant(id); // Réutilisez la logique de la méthode simple
+        }
+        return ResponseEntity.ok().build();
     }
+
+
 
 
     private UserReponse mapToResponse(Utilisateur user) {

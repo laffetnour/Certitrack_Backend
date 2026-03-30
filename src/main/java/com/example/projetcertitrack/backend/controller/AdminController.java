@@ -106,6 +106,7 @@ public class AdminController {
                 .statut(true)
                 .specialite(specialite)
                 .etablissements(List.of(etab))
+                .tenant(etab.getTenant())
                 .build();
 
         Utilisateur savedUser = userRepository.save(user);

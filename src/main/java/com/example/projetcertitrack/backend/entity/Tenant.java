@@ -1,5 +1,6 @@
 package com.example.projetcertitrack.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -22,7 +23,14 @@ public class Tenant {
     private String nom;
     private boolean statut;
 
-    @OneToMany(mappedBy = "tenant", cascade = CascadeType.ALL)
+    //@OneToMany(mappedBy = "tenant", cascade = CascadeType.ALL)
+    //77
+    @OneToMany(mappedBy = "tenant", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private List<Etablissement> etablissements;
+
+    //77
+    @OneToMany(mappedBy = "tenant", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore // Évite les boucles infinies lors de la sérialisation
+    private List<Utilisateur> utilisateurs;
 }

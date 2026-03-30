@@ -2,6 +2,7 @@ package com.example.projetcertitrack.backend.repository;
 
 
 import com.example.projetcertitrack.backend.entity.Role;
+import com.example.projetcertitrack.backend.entity.Tenant;
 import com.example.projetcertitrack.backend.entity.Utilisateur;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -30,6 +31,7 @@ public interface UserRepository extends JpaRepository<Utilisateur, Long> {
     // Dans UserRepository.java
     // Dans UserRepository.java
     long countByRoleAndEtablissements_IdEtab(Role role, Long idEtab);
+    List<Utilisateur> findByTenant(Tenant tenant);
 
 
 

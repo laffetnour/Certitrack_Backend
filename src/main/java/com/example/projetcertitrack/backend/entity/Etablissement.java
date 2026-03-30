@@ -42,7 +42,7 @@ public class Etablissement {
     private List<Specialite> specialites;
 
     @ManyToOne
-    @JoinColumn(name = "tenant_id", nullable = false)
+    @JoinColumn(name = "tenant_id", nullable = true)
     @JsonBackReference
     private Tenant tenant;
 
