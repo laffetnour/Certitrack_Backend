@@ -40,11 +40,20 @@ public class Module {
 
     //@ManyToMany
     //@ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})//*******
-    @ManyToMany(cascade = CascadeType.ALL)//***
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})//***
     @JoinTable(
             name = "module_motcle",
             joinColumns = @JoinColumn(name = "module_id"),
             inverseJoinColumns = @JoinColumn(name = "motcle_id")
     )
     private List<MotCle> motCles;
+
+    // Dans Module.java
+    @ManyToMany
+    @JoinTable(
+            name = "module_categorie_question",
+            joinColumns = @JoinColumn(name = "module_id"),
+            inverseJoinColumns = @JoinColumn(name = "categorie_id")
+    )
+    private List<CategorieQuestion> categories;
 }
