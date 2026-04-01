@@ -32,7 +32,7 @@ public class AdminTenantController {
     private final EtablissementRepository etablissementRepository;
     private final EtablissementService etablissementService;
 
-    // ✅ récupérer tenant connecté
+
     private Tenant getTenantAdmin() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
@@ -69,7 +69,7 @@ public class AdminTenantController {
                 .build();
     }
 
-    // ✅ GET
+
     @GetMapping("/directeurs")
     public ResponseEntity<List<UserReponse>> getDirecteurs() {
         Tenant tenant = getTenantAdmin();
@@ -82,14 +82,14 @@ public class AdminTenantController {
         );
     }
 
-    // ✅ CREATE
+
     @PostMapping("/directeurs")
     public ResponseEntity<UserReponse> create(@RequestBody CreateUserRequest request) {
         Tenant tenant = getTenantAdmin();
         return ResponseEntity.ok(mapToDTO(service.createDirecteur(request, tenant)));
     }
 
-    // ✅ UPDATE
+
     @PutMapping("/directeurs/{id}")
     public ResponseEntity<UserReponse> update(@PathVariable Long id,
                                               @RequestBody UpdateUserRequest request) {
@@ -97,14 +97,14 @@ public class AdminTenantController {
         return ResponseEntity.ok(mapToDTO(service.updateDirecteur(id, request, tenant)));
     }
 
-    // ✅ TOGGLE
+
     @PutMapping("/directeurs/{id}/status")
     public ResponseEntity<UserReponse> toggle(@PathVariable Long id) {
         Tenant tenant = getTenantAdmin();
         return ResponseEntity.ok(mapToDTO(service.toggleStatus(id, tenant)));
     }
 
-    // ✅ DELETE
+
     @DeleteMapping("/directeurs/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         Tenant tenant = getTenantAdmin();
@@ -134,8 +134,7 @@ public class AdminTenantController {
                 tenant.getIdTenant()
         );
 
-        // Si nbEtab est 0, vérifiez manuellement en SQL :
-        // SELECT COUNT(*) FROM etablissement WHERE tenant_id = [L'ID AFFICHÉ CI-DESSUS]
+
 
         return ResponseEntity.ok(java.util.Map.of(
                 "etablissements", nbEtab,
@@ -201,7 +200,7 @@ public class AdminTenantController {
         return ResponseEntity.ok().build();
     }
 
-    // ✅ DÉSACTIVER PLUSIEURS ÉTABLISSEMENTS
+
     @PostMapping("/etablissements/deactivate")
     public ResponseEntity<Void> deactivateMultipleEtab(@RequestBody List<Long> ids) {
         Tenant tenant = getTenantAdmin();

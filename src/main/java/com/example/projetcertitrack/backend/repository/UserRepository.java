@@ -10,13 +10,12 @@ import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<Utilisateur, Long> {
-    //Optional<Utilisateur> findByUtilisateur(String username);
-    //List<Utilisateur> findByRoleAndNomEtablissement(com.example.projetcertitrack.backend.entity.Role role, String nomEtablissement);
+
     Optional<Utilisateur> findByEmailProfessionnel(String emailProfessionnel);
     List<Utilisateur> findByRoleAndEtablissements_Nom(Role role, String nomEtablissement);
     List<Utilisateur> findByRoleAndEtablissements_IdEtab(Role role, Long idEtablissement);
     boolean existsByEmailProfessionnel(String emailProfessionnel);
-    //ajouter--
+
     List<Utilisateur> findByRoleAndSpecialite_IdSpecialite(Role role, Long specialiteId);
 
     List<Utilisateur> findByRole(Role role);
@@ -28,8 +27,7 @@ public interface UserRepository extends JpaRepository<Utilisateur, Long> {
     );
     List<Utilisateur> findByRoleAndTenant_IdTenant(Role role, Long tenantId);
     long countByRoleAndTenant_IdTenant(Role role, Long tenantId);
-    // Dans UserRepository.java
-    // Dans UserRepository.java
+
     long countByRoleAndEtablissements_IdEtab(Role role, Long idEtab);
     List<Utilisateur> findByTenant(Tenant tenant);
 

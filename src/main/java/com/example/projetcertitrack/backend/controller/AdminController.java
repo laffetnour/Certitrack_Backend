@@ -31,7 +31,7 @@ public class AdminController {
     private final PasswordEncoder passwordEncoder;
     private final SpecialiteRepository specialiteRepository;
 
-    // Obtenir le nom d'établissement de l'admin connecté
+
     private Etablissement getEtablissementAdmin() {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -50,13 +50,7 @@ public class AdminController {
 
     @GetMapping("/candidats")
     public ResponseEntity<List<UserReponse>> getCandidats() {
-        /*Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String username = auth.getName();
 
-        Utilisateur admin = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Admin non trouvé"));
-
-        String nomEtab = admin.getNomEtablissement();*/
 
 
 
@@ -72,7 +66,7 @@ public class AdminController {
         return ResponseEntity.ok(dtos);
     }
 
-    // GET - Un candidat par ID
+
     @GetMapping("/candidats/{id}")
     public ResponseEntity<UserReponse> getCandidatById(@PathVariable Long id) {
         return userRepository.findById(id)
@@ -83,12 +77,12 @@ public class AdminController {
 
 
 
-    // POST - Ajouter un candidat
+
     @PostMapping("/candidats")
     public ResponseEntity<UserReponse> createCandidat(@RequestBody CreateUserRequest request) {
         Etablissement etab = getEtablissementAdmin();
 
-        //ajouter---
+
         Specialite specialite = specialiteRepository
                 .findById(request.getSpecialiteId())
                 .orElseThrow(() -> new RuntimeException("Spécialité non trouvée"));
@@ -113,20 +107,7 @@ public class AdminController {
         return ResponseEntity.ok(mapToDTO(savedUser));
     }
 
-    // PUT - Modifier un candidat
-    /*@PutMapping("/candidats/{id}")
-    public ResponseEntity<UserReponse> updateCandidat(@PathVariable Long id, @RequestBody UpdateUserRequest request) {
-        return userRepository.findById(id)
-                .map(user -> {
-                    user.setNom(request.getNom());
-                    user.setPrenom(request.getPrenom());
-                    user.setEmailProfessionnel(request.getUsername());
 
-                    Utilisateur updatedUser = userRepository.save(user);
-                    return ResponseEntity.ok(mapToDTO(updatedUser));
-                })
-                .orElse(ResponseEntity.notFound().build());
-    }*/
 
     @PutMapping("/candidats/{id}")
     public ResponseEntity<UserReponse> updateCandidat(@PathVariable Long id, @RequestBody UpdateUserRequest request) {
@@ -147,7 +128,7 @@ public class AdminController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // PUT - Activer/Désactiver un candidat
+
     @PutMapping("/candidats/{id}/status")
     public ResponseEntity<UserReponse> toggleStatus(@PathVariable Long id) {
         return userRepository.findById(id)
@@ -159,7 +140,7 @@ public class AdminController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // PUT - Activer plusieurs candidats
+
     @PutMapping("/candidats/activate-multiple")
     public ResponseEntity<String> activateMultiple(@RequestBody List<Long> ids) {
         List<Utilisateur> users = userRepository.findAllById(ids);
@@ -168,7 +149,7 @@ public class AdminController {
         return ResponseEntity.ok(users.size() + " candidats activés");
     }
 
-    // PUT - Désactiver plusieurs candidats
+
     @PutMapping("/candidats/deactivate-multiple")
     public ResponseEntity<String> deactivateMultiple(@RequestBody List<Long> ids) {
         List<Utilisateur> users = userRepository.findAllById(ids);
@@ -177,7 +158,7 @@ public class AdminController {
         return ResponseEntity.ok(users.size() + " candidats désactivés");
     }
 
-    // DELETE - Supprimer un candidat
+
     @DeleteMapping("/candidats/{id}")
     public ResponseEntity<Void> deleteCandidat(@PathVariable Long id) {
         if (userRepository.existsById(id)) {
@@ -187,49 +168,38 @@ public class AdminController {
         return ResponseEntity.notFound().build();
     }
 
-    // Mapper
-    /*private UserReponse mapToDTO(Utilisateur user) {
-        return UserReponse.builder()
-                .id(user.getIdUtilisateur())
-                .nom(user.getNom())
-                .prenom(user.getPrenom())
-                .username(user.getEmailProfessionnel())
-                //.nomEtablissement(user.getNomEtablissement())
-                .role(user.getRole())
-                .enabled(user.isStatut())
-                .build();
-    }*/
+
 
 
     private UserReponse mapToDTO(Utilisateur user) {
-        // Récupérer le nom du premier établissement s'il existe
+
         String nomEtab = (user.getEtablissements() != null && !user.getEtablissements().isEmpty())
                 ? user.getEtablissements().get(0).getNom()
                 : "Aucun";
 
         return UserReponse.builder()
-                .id(user.getIdUtilisateur()) // Correction ID
+                .id(user.getIdUtilisateur())
                 .nom(user.getNom())
                 .prenom(user.getPrenom())
-                .username(user.getEmailProfessionnel()) // emailProfessionnel
+                .username(user.getEmailProfessionnel())
                 .nomEtablissement(nomEtab)
                 .role(user.getRole())
-                .statut(user.isStatut()) // Correction du nom de champ
-                .dateNais(user.getDateNais()) // Ajout de la date
+                .statut(user.isStatut())
+                .dateNais(user.getDateNais())
                 .specialite(user.getSpecialite())
                 .build();
     }
 
-    //ajouter-----
+
 
     @GetMapping("/candidats/by-specialite")
     public ResponseEntity<?> getCandidatsBySpecialite() {
         Etablissement etab = getEtablissementAdmin();
 
-        // Récupère toutes les spécialités de l'établissement
+
         List<Specialite> specialites = etab.getSpecialites();
 
-        // Map pour stocker {specialite -> liste de candidats}
+
         Map<String, List<UserReponse>> result = new HashMap<>();
 
         for (Specialite sp : specialites) {
@@ -249,7 +219,7 @@ public class AdminController {
         return ResponseEntity.ok(result);
     }
 
-    //ajouter------
+
 
     @GetMapping("/specialites")
     public ResponseEntity<List<Specialite>> getSpecialites() {
@@ -263,7 +233,7 @@ public class AdminController {
         return ResponseEntity.ok(count);
     }
 
-    // Optionnel : Si tu veux aussi la liste complète pour cet établissement
+
     @GetMapping("/candidats/etablissement/{idEtab}")
     public ResponseEntity<List<Utilisateur>> getCandidatsByEtab(@PathVariable Long idEtab) {
         List<Utilisateur> candidats = userRepository.findByRoleAndEtablissements_IdEtab(Role.Candidat, idEtab);

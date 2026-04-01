@@ -50,15 +50,15 @@ public class Utilisateur {
             inverseJoinColumns = @JoinColumn(name = "etablissement_id")
     )
     private List<Etablissement> etablissements;
-//ajouter---
+
     @ManyToOne
     @JoinColumn(name = "specialite_id")
     private Specialite specialite;
 
-    // --- À AJOUTER DANS UTILISATEUR.JAVA ---
+
 
     @ManyToOne
-    @JoinColumn(name = "tenant_id") // Cette colonne sera créée dans ta table Utilisateur
+    @JoinColumn(name = "tenant_id")
     private Tenant tenant;
 
 

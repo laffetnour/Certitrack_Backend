@@ -20,11 +20,11 @@ public class UserReponse {
     private Long id;
     private String nom;
     private String prenom;
-    private String username; // emailProfessionnel
+    private String username;
     private String nomEtablissement;
-    private List<EtablissementDto> etablissements; // <- au lieu de String nomEtablissement
+    private List<EtablissementDto> etablissements;
     private Role role;
-    private boolean statut; // On garde le nom 'statut' cohérent avec l'entité
+    private boolean statut;
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate dateNais;
     private Specialite specialite;

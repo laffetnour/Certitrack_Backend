@@ -14,7 +14,7 @@ public class Specialite {
     private Long idSpecialite;
 
     private  String nom;
-    private boolean statut = true; // ACTIF / INACTIF
+    private boolean statut = true;
 
     @ManyToMany(mappedBy = "specialites")
     @JsonIgnore

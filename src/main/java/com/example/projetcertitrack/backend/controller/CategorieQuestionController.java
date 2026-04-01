@@ -16,13 +16,13 @@ public class CategorieQuestionController {
 
     private final CategorieQuestionRepository repository;
 
-    // Récupérer toutes les catégories pour le filtre Angular
+
     @GetMapping("/all")
     public List<CategorieQuestion> getAll() {
         return repository.findAll();
     }
 
-    // Ajouter une catégorie manuellement via l'interface
+
     @PostMapping("/add")
     public ResponseEntity<?> add(@RequestBody CategorieQuestion cat) {
         if(repository.existsByNom(cat.getNom())) {
@@ -31,7 +31,7 @@ public class CategorieQuestionController {
         return ResponseEntity.ok(repository.save(cat));
     }
 
-    // Supprimer une catégorie
+
     @DeleteMapping("/delete/{id}")
     public void delete(@PathVariable Long id) {
         repository.deleteById(id);

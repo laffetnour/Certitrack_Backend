@@ -27,10 +27,10 @@ public class CategorieQuestion {
     }
 
     @ManyToMany(mappedBy = "categories")
-    @JsonIgnore // Pour éviter les boucles infinies lors de la sérialisation JSON
+    @JsonIgnore
     private List<Module> modules;
 
     @OneToMany(mappedBy = "categorieQuestion")
-    @JsonIgnore // Pour éviter les boucles infinies lors de la sérialisation JSON
+    @JsonIgnore
     private List<BdQuestion> questions;
 }

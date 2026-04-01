@@ -32,15 +32,14 @@ public class Module {
         return (categorieModule != null) ? categorieModule.getNom() : null;
     }
 
-    // ASTUCE : On permet aussi de recevoir l'ID pour le POST/PUT
+
     @JsonProperty("idCategorie")
     public Long getIdCategorie() {
         return (categorieModule != null) ? categorieModule.getId() : null;
     }
 
-    //@ManyToMany
-    //@ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})//*******
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})//***
+
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "module_motcle",
             joinColumns = @JoinColumn(name = "module_id"),
@@ -48,7 +47,7 @@ public class Module {
     )
     private List<MotCle> motCles;
 
-    // Dans Module.java
+
     @ManyToMany
     @JoinTable(
             name = "module_categorie_question",

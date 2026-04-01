@@ -36,20 +36,20 @@ public class DirecteurController {
 
 
         try {
-            // On laisse le SERVICE faire tout le travail (vérification + sauvegarde)
+
             UserReponse createdAdmin = directeurService.createAdmin(request);
             return ResponseEntity.ok(createdAdmin);
 
         } catch (RuntimeException e) {
 
 
-            // Si le service a jeté l'erreur "UTILISATEUR_EXISTE"
+
             if ("UTILISATEUR_EXISTE".equals(e.getMessage())) {
                 return ResponseEntity.badRequest()
                         .body(Map.of("message", "Cet email est déjà utilisé par un autre compte."));
             }
 
-            // Pour toute autre erreur imprévue
+
             return ResponseEntity.internalServerError()
                     .body(Map.of("message", "Erreur lors de la création : " + e.getMessage()));
         }

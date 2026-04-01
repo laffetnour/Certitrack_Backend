@@ -47,14 +47,14 @@ public class SuperAdminController {
 
     @GetMapping("/tenants-admins")
     public ResponseEntity<List<UserReponse>> getTenantAdmins() {
-        // Récupère les adminTenant (Anciennement Super Admin)
+
         return ResponseEntity.ok(utilisateurRepository.findByRole(Role.adminTenant)
                 .stream().map(this::mapToResponse).collect(Collectors.toList()));
     }
 
-    // --- À AJOUTER POUR LA GESTION DES COMPTES ADMINS ---
 
-    // Remplacez votre méthode createUser par celle-ci
+
+
     @PostMapping("/user")
     public ResponseEntity<Utilisateur> createUser(@RequestBody java.util.Map<String, Object> payload) {
         Utilisateur user = new Utilisateur();
@@ -66,7 +66,7 @@ public class SuperAdminController {
         user.setRole(Role.adminTenant);
         user.setStatut(true);
 
-        // Liaison avec le Tenant via l'ID
+
         if (payload.get("tenantId") != null) {
             Long tenantId = Long.valueOf(payload.get("tenantId").toString());
             tenantRepository.findById(tenantId).ifPresent(user::setTenant);
@@ -84,7 +84,7 @@ public class SuperAdminController {
         user.setEmailProfessionnel(request.getUsername());
         user.setDateNais(request.getDateNais());
 
-        // Mise à jour du Tenant
+
         if (request.getTenantId() != null) {
             tenantRepository.findById(request.getTenantId()).ifPresent(user::setTenant);
         }
@@ -103,13 +103,13 @@ public class SuperAdminController {
     public ResponseEntity<java.util.Map<String, Long>> getDashboardStats() {
         java.util.Map<String, Long> stats = new java.util.HashMap<>();
 
-        // 1. Total des entités "Tenant" (et non les admins)
+
         long totalTenants = tenantRepository.count();
 
-        // 2. Total des "Établissements"
+
         long totalEtablissements = etablissementRepository.count();
 
-        // 3. Total des utilisateurs avec le rôle Admin Établissement
+
         long totalAdminsEtab = utilisateurRepository.findByRole(Role.adminEtab).size();
 
         stats.put("tenants", totalTenants);
@@ -135,7 +135,7 @@ public class SuperAdminController {
 
     @PostMapping("/tenant")
     public ResponseEntity<Tenant> createTenant(@RequestBody Tenant tenant) {
-        // Par défaut, un nouveau tenant est actif
+
         tenant.setStatut(true);
         return ResponseEntity.ok(tenantRepository.save(tenant));
     }
@@ -146,7 +146,7 @@ public class SuperAdminController {
                 .orElseThrow(() -> new RuntimeException("Tenant non trouvé"));
 
         tenant.setNom(tenantDetails.getNom());
-        // On ne modifie pas forcément le statut ici si vous avez une méthode toggle dédiée
+
 
         return ResponseEntity.ok(tenantRepository.save(tenant));
     }
@@ -160,13 +160,7 @@ public class SuperAdminController {
         return ResponseEntity.ok().build();
     }
 
-   /* @DeleteMapping("/tenant/{id}")
-    public ResponseEntity<Void> deleteTenant(@PathVariable Long id) {
-        tenantRepository.deleteById(id);
-        return ResponseEntity.noContent().build();
-    }*/
 
-    //77
 
     @DeleteMapping("/tenant/{id}")
     @Transactional
@@ -174,33 +168,31 @@ public class SuperAdminController {
         Tenant tenant = tenantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Tenant non trouvé"));
 
-        // 1. Récupérer tous les utilisateurs liés à ce tenant
+
         List<Utilisateur> utilisateurs = utilisateurRepository.findByTenant(tenant);
 
         for (Utilisateur user : utilisateurs) {
-            // Supprimer les inscriptions si c'est un candidat
+
             if (user instanceof Candidat candidat) {
                 if (candidat.getInscriptions() != null) {
                     inscriptionRepository.deleteAll(candidat.getInscriptions());
                 }
             }
 
-            // IMPORTANT : Rompre la relation ManyToMany avec les établissements
-            // Cela vide la table de jointure 'utilisateur_etablissement'
+
             user.getEtablissements().clear();
             utilisateurRepository.save(user); // Synchronise la table de jointure
         }
 
-        // 2. Supprimer les utilisateurs (Admins, Directeurs, Candidats du tenant)
+
         utilisateurRepository.deleteAll(utilisateurs);
 
-        // 3. Supprimer les établissements liés au tenant
-        // Le orphanRemoval = true dans l'entité Tenant aidera aussi ici
+
         if (tenant.getEtablissements() != null) {
             etablissementRepository.deleteAll(tenant.getEtablissements());
         }
 
-        // 4. Enfin, supprimer le tenant
+
         tenantRepository.delete(tenant);
 
         return ResponseEntity.noContent().build();
@@ -208,9 +200,7 @@ public class SuperAdminController {
 
 
 
-    // --- ACTIONS GROUPÉES POUR LES TENANTS ---
 
-    // Activation groupée des tenants
     @PutMapping("/tenants/activate-bulk")
     public ResponseEntity<Void> activateTenants(@RequestBody List<Long> ids) {
         List<Tenant> tenants = tenantRepository.findAllById(ids);
@@ -219,7 +209,7 @@ public class SuperAdminController {
         return ResponseEntity.ok().build();
     }
 
-    // Désactivation groupée des tenants
+
     @PutMapping("/tenants/deactivate-bulk")
     public ResponseEntity<Void> deactivateTenants(@RequestBody List<Long> ids) {
         List<Tenant> tenants = tenantRepository.findAllById(ids);
@@ -228,20 +218,13 @@ public class SuperAdminController {
         return ResponseEntity.ok().build();
     }
 
-    // Suppression groupée des tenants
-    /*@PostMapping("/tenants/delete-bulk")
-    public ResponseEntity<Void> deleteTenants(@RequestBody List<Long> ids) {
-        tenantRepository.deleteAllById(ids);
-        return ResponseEntity.ok().build();
-    }*/
 
-    //77
 
     @PostMapping("/tenants/delete-bulk")
     @Transactional
     public ResponseEntity<Void> deleteTenants(@RequestBody List<Long> ids) {
         for (Long id : ids) {
-            deleteTenant(id); // Réutilisez la logique de la méthode simple
+            deleteTenant(id);
         }
         return ResponseEntity.ok().build();
     }
@@ -292,19 +275,19 @@ public class SuperAdminController {
 
         List<Utilisateur> admins = utilisateurRepository.findByRole(Role.adminTenant);
 
-        // Filtrer par statut du tenant
+
         if (tenantStatut != null) {
             admins = admins.stream()
                     .filter(a -> a.getTenant() != null && a.getTenant().isStatut() == tenantStatut)
                     .collect(Collectors.toList());
         }
 
-        // Filtrer par statut de l’admin
+
         if (adminStatut != null) {
             admins = admins.stream().filter(a -> a.isStatut() == adminStatut).collect(Collectors.toList());
         }
 
-        // Filtrer par tenant spécifique
+
         if (tenantId != null) {
             admins = admins.stream()
                     .filter(a -> a.getTenant() != null && a.getTenant().getIdTenant().equals(tenantId))
@@ -316,7 +299,7 @@ public class SuperAdminController {
     }
 
 
-    // Activation groupée
+
     @PutMapping("/users/activate-bulk")
     public ResponseEntity<Void> activateUsers(@RequestBody List<Long> ids) {
         List<Utilisateur> users = utilisateurRepository.findAllById(ids);
@@ -325,7 +308,7 @@ public class SuperAdminController {
         return ResponseEntity.ok().build();
     }
 
-    // Désactivation groupée
+
     @PutMapping("/users/deactivate-bulk")
     public ResponseEntity<Void> deactivateUsers(@RequestBody List<Long> ids) {
         List<Utilisateur> users = utilisateurRepository.findAllById(ids);
@@ -334,7 +317,7 @@ public class SuperAdminController {
         return ResponseEntity.ok().build();
     }
 
-    // Suppression groupée
+
     @PostMapping("/users/delete-bulk")
     public ResponseEntity<Void> deleteUsers(@RequestBody List<Long> ids) {
         utilisateurRepository.deleteAllById(ids);

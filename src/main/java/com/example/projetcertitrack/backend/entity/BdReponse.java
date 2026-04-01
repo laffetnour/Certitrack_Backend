@@ -20,13 +20,13 @@ public class BdReponse {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String texte;
 
-    private String image; // Nom du fichier image ou URL
+    private String image;
 
     @Column(nullable = false)
     private Float score;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_question", nullable = false)
     @JsonBackReference
-    @ToString.Exclude // Évite les erreurs de récursion dans les logs
+    @ToString.Exclude
     private BdQuestion question;
 }

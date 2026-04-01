@@ -6,10 +6,10 @@ import lombok.Data;
 public class RegisterRequest {
     private String nom;
     private String prenom;
-    private String username; // email
+    private String username;
     private String password;
     private Long etablissementId;
-    private Long specialiteId;   // AJOUT
+    private Long specialiteId;
 
     private String dateNais;
 

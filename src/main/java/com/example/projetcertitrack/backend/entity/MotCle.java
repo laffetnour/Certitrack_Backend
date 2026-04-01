@@ -15,6 +15,6 @@ public class MotCle {
 
     private String description;
     @ManyToMany(mappedBy = "motCles")
-    @JsonIgnore//*****
+    @JsonIgnore
     private List<Module> modules;
 }

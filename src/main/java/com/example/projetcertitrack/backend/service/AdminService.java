@@ -15,7 +15,7 @@ public class AdminService {
 
 
     public long countCandidatsByEtablissement(Long idEtablissement) {
-        // On filtre par le rôle CANDIDAT et l'ID de l'établissement
+
         List<Utilisateur> candidats = userRepository.findByRoleAndEtablissements_IdEtab(Role.Candidat, idEtablissement);
         return candidats.size();
     }

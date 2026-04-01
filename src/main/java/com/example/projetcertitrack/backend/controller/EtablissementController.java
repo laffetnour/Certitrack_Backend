@@ -19,9 +19,7 @@ public class EtablissementController {
     private final SpecialiteRepository specialiteRepository;
 
     @GetMapping
-    /*public List<Etablissement> getAll() {
-        return repository.findAll();
-    }*/
+
     public List<Etablissement> getAll() {
         return repository.findActiveEtablissementsWithActiveTenant();
     }

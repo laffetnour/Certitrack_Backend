@@ -14,7 +14,6 @@ public class UpdateUserRequest {
     private String prenom;
     private String username;
     private LocalDate dateNais;
-    //private String nomEtablissement;
     private Long specialiteId;
     private Long tenantId;
 }

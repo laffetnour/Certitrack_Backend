@@ -90,7 +90,7 @@ public class EtablissementService {
         for (Etablissement e : list) {
             if (e.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
                 e.setStatut(false);
-                // Optionnel : Désactiver aussi les directeurs rattachés ici si besoin
+
             }
         }
         repository.saveAll(list);

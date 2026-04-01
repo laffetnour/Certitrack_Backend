@@ -7,6 +7,6 @@ import java.util.List;
 
 @Repository
 public interface BdReponseRepository extends JpaRepository<BdReponse, Long> {
-    // Récupérer toutes les réponses d'une question spécifique
+
     List<BdReponse> findByQuestionIdQuestion(Long idQuestion);
 }

@@ -42,7 +42,7 @@ public class ModuleController {
         return ResponseEntity.noContent().build();
     }
 
-    // Dans ModuleController.java
+
     @PutMapping("/{id}/toggle-status") // On change Patch en Put
     public ResponseEntity<Module> toggleStatus(@PathVariable Long id) {
         return ResponseEntity.ok(service.toggleStatus(id));
@@ -57,19 +57,7 @@ public class ModuleController {
     public void deactivateModules(@RequestBody List<Long> ids) {
         service.deactivateModules(ids);
     }
-   /* @PostMapping("/import")
-    public ResponseEntity<String> uploadCSV(@RequestParam("file") MultipartFile file) {
-        if (file.isEmpty()) {
-            return ResponseEntity.badRequest().body("Le fichier est vide");
-        }
-        try {
-            service.importModulesCSV(file);
-            return ResponseEntity.ok("Importation terminée avec succès");
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Erreur lors de l'import : " + e.getMessage());
-        }
-    }*/
+
 
     @PostMapping("/import")
     public ResponseEntity<ImportResponse> importCSV(@RequestParam("file") MultipartFile file) {
@@ -77,11 +65,11 @@ public class ModuleController {
             return ResponseEntity.badRequest().body(new ImportResponse(0, 0, List.of()));
         }
         try {
-            // Appelle le service qui retourne l'objet avec successCount, errorCount et ignoredLines
+
             ImportResponse response = service.importModulesCSV(file);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
-            // En cas d'erreur fatale (fichier corrompu, etc.)
+
             return ResponseEntity.internalServerError().build();
         }
     }

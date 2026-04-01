@@ -30,23 +30,23 @@ public class AuthController {
     private final EtablissementRepository etablissementRepository;
     private final SpecialiteRepository specialiteRepository;
 
-    // SIGNUP
+
     @PostMapping("/signup")
     public String register(@RequestBody RegisterRequest request) {
         Etablissement etab = etablissementRepository
                 .findById(request.getEtablissementId())
                 .orElseThrow(() -> new RuntimeException("Etablissement introuvable"));
-    //ajouter----
+
         Specialite specialite = specialiteRepository
                 .findById(request.getSpecialiteId())
                 .orElseThrow(() -> new RuntimeException("Spécialité introuvable"));
 
-        // création du typeContact
+
         typeContact type = new typeContact();
         type.setNumTel(request.getNumTel());
         type.setEmailPersonnel(request.getEmailPersonnel());
 
-        // création du contact
+
         Contact contact = new Contact();
         contact.setType(type);
 
@@ -59,14 +59,14 @@ public class AuthController {
                 .role(Role.Candidat)
                 .statut(false)
                 .etablissements(List.of(etab))
-                .specialite(specialite) // AJOUT
+                .specialite(specialite)
                 .tenant(etab.getTenant())
                 .build();
 
-        // liaison contact -> utilisateur
+
         contact.setUtilisateur(user);
 
-        // ajouter contact à l'utilisateur
+
         user.setContacts(List.of(contact));
         repository.save(user);
         return "Inscription réussie !";
@@ -96,8 +96,8 @@ public class AuthController {
                 .username(user.getEmailProfessionnel())
                 .role(user.getRole().name())
                 .statut(user.isStatut())
-                .nom(user.getNom())                         // AJOUT
-                .prenom(user.getPrenom())                   // AJOUT
+                .nom(user.getNom())
+                .prenom(user.getPrenom())
                 .etablissements(user.getEtablissements())
                 .build();
     }

@@ -21,7 +21,7 @@ public class AdminTenantService {
     private final EtablissementRepository etablissementRepository;
     private final PasswordEncoder passwordEncoder;
 
-    // ✅ CREATE
+
     public Utilisateur createDirecteur(CreateUserRequest request, Tenant tenant) {
 
         if (userRepository.existsByEmailProfessionnel(request.getUsername())) {
@@ -31,7 +31,7 @@ public class AdminTenantService {
         Etablissement etab = etablissementRepository.findById(request.getEtablissementId())
                 .orElseThrow(() -> new RuntimeException("Etablissement non trouvé"));
 
-        // 🔒 sécurité multi-tenant
+
         if (!etab.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
             throw new RuntimeException("Accès interdit à cet établissement");
         }
@@ -51,7 +51,7 @@ public class AdminTenantService {
         return userRepository.save(directeur);
     }
 
-    // ✅ GET
+
     public List<Utilisateur> getDirecteurs(Tenant tenant) {
         return userRepository.findByRoleAndTenant_IdTenant(
                 Role.directeurEtab,
@@ -59,7 +59,7 @@ public class AdminTenantService {
         );
     }
 
-    // ✅ UPDATE
+
     public Utilisateur updateDirecteur(Long id, UpdateUserRequest request, Tenant tenant) {
 
         Utilisateur user = userRepository.findById(id)
@@ -77,19 +77,7 @@ public class AdminTenantService {
         return userRepository.save(user);
     }
 
-    // ✅ TOGGLE
-    /*public Utilisateur toggleStatus(Long id, Tenant tenant) {
 
-        Utilisateur user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Directeur non trouvé"));
-
-        if (!user.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
-            throw new RuntimeException("Accès refusé");
-        }
-
-        user.setStatut(!user.isStatut());
-        return userRepository.save(user);
-    }*/
 
     public Utilisateur toggleStatus(Long id, Tenant tenant) {
 
@@ -108,7 +96,7 @@ public class AdminTenantService {
         return saved;
     }
 
-    // ✅ DELETE
+
     public void deleteDirecteur(Long id, Tenant tenant) {
 
         Utilisateur user = userRepository.findById(id)

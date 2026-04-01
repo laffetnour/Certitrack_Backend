@@ -40,11 +40,11 @@ public class BdQuestionService {
             for (QuestionImportDTO dto : csvToBean.parse()) {
                 currentLine++;
                 try {
-                    // 1. GESTION CATEGORIE (Création si inexistante)
+
                     CategorieQuestion cat = catRepo.findByNom(dto.getCategorie().trim())
                             .orElseGet(() -> catRepo.save(new CategorieQuestion(dto.getCategorie().trim())));
 
-                    // 2. UPSERT (Recherche par texte + catégorie)
+
                     BdQuestion question = questionRepo.findByTexteAndCategorieQuestion(dto.getTexte().trim(), cat)
                             .orElse(new BdQuestion());
 
@@ -54,14 +54,14 @@ public class BdQuestionService {
                     question.setType(typeQuestion.valueOf(dto.getType()));
                     question.setCategorieQuestion(cat);
 
-                    // 3. RÉINITIALISATION DES RÉPONSES POUR L'UPDATE
+
                     if (question.getReponses() != null) {
                         question.getReponses().clear();
                     } else {
                         question.setReponses(new ArrayList<>());
                     }
 
-                    // 4. PARSING DES RÉPONSES
+
                     if (dto.getReponses() != null && !dto.getReponses().isEmpty()) {
                         String[] items = dto.getReponses().split(";");
                         for (String item : items) {

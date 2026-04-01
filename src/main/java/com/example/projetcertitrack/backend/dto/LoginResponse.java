@@ -15,8 +15,8 @@ public class LoginResponse {
     private String role;
     private boolean statut;
     private String token;
-    private String nom;            // AJOUT
-    private String prenom;         // AJOUT
-    private List<Etablissement> etablissements; // AJOUT
+    private String nom;
+    private String prenom;
+    private List<Etablissement> etablissements;
 
 }

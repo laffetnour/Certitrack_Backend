@@ -7,7 +7,7 @@ import java.util.Optional;
 
 @Repository
 public interface CategorieModuleRepository extends JpaRepository<categorieModule, Long> {
-    // Optionnel : trouver une catégorie par son nom
+
     boolean existsByNom(String nom);
     Optional<categorieModule> findByNom(String nom);
 }
