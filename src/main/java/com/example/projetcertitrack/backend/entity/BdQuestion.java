@@ -1,6 +1,7 @@
 package com.example.projetcertitrack.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.ArrayList;
@@ -38,6 +39,7 @@ public class BdQuestion {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_categorie_question", nullable = false)
+    @JsonProperty("categorieQuestion")
     private CategorieQuestion categorieQuestion;
 
 

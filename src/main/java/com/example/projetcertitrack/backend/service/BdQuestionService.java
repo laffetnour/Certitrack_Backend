@@ -112,7 +112,7 @@ public class BdQuestionService {
         return questionRepo.save(q);
     }*/
 
-    @Transactional
+    /*@Transactional
     public BdQuestion save(BdQuestion q) {
         // 1. Recharger la vraie catégorie depuis la DB
         if (q.getCategorieQuestion() == null || q.getCategorieQuestion().getId() == null) {
@@ -130,6 +130,27 @@ public class BdQuestionService {
         }
 
         return questionRepo.save(q);
+    }*/
+    // Dans ton BdQuestionService.java
+    @Transactional
+    public BdQuestion save(BdQuestion q) {
+        // 1. Gérer la catégorie (déjà correct normalement)
+        if (q.getCategorieQuestion() != null && q.getCategorieQuestion().getId() != null) {
+            CategorieQuestion cat = catRepo.findById(q.getCategorieQuestion().getId())
+                    .orElseThrow(() -> new RuntimeException("Catégorie non trouvée"));
+            q.setCategorieQuestion(cat);
+        }
+
+        // 2. RÉPARER LE LIEN DES RÉPONSES (L'étape manquante)
+        if (q.getReponses() != null && !q.getReponses().isEmpty()) {
+            for (BdReponse reponse : q.getReponses()) {
+                // On lie manuellement chaque réponse à l'objet question 'q'
+                reponse.setQuestion(q);
+            }
+        }
+
+        // 3. Sauvegarder
+        return questionRepo.save(q); // Grâce au CascadeType.ALL, les réponses suivront avec le bon ID
     }
 
     public BdQuestion update(Long id, BdQuestion q) {
