@@ -91,4 +91,91 @@ public class BdQuestionService {
     public List<BdQuestion> getAllQuestions() {
         return questionRepo.findAllOptimized();
     }
+
+
+    //*****
+
+    /*public BdQuestion save(BdQuestion q) {
+
+        // ✅ Vérification
+        if (q.getCategorieQuestion() == null) {
+            throw new RuntimeException("Catégorie obligatoire");
+        }
+
+        // ✅ Lier les réponses à la question
+        if (q.getReponses() != null) {
+            q.getReponses().forEach(r -> {
+                r.setQuestion(q); // 🔥 IMPORTANT
+            });
+        }
+
+        return questionRepo.save(q);
+    }*/
+
+    @Transactional
+    public BdQuestion save(BdQuestion q) {
+        // 1. Recharger la vraie catégorie depuis la DB
+        if (q.getCategorieQuestion() == null || q.getCategorieQuestion().getId() == null) {
+            throw new RuntimeException("ID Catégorie obligatoire");
+        }
+
+        CategorieQuestion cat = catRepo.findById(q.getCategorieQuestion().getId())
+                .orElseThrow(() -> new RuntimeException("Catégorie introuvable"));
+
+        q.setCategorieQuestion(cat); // On remplace l'objet incomplet par le complet
+
+        // 2. Lier les réponses à la question (indispensable pour le cascade)
+        if (q.getReponses() != null) {
+            q.getReponses().forEach(r -> r.setQuestion(q));
+        }
+
+        return questionRepo.save(q);
+    }
+
+    public BdQuestion update(Long id, BdQuestion q) {
+        BdQuestion existing = questionRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Question non trouvée"));
+
+        existing.setTexte(q.getTexte());
+        existing.setImage(q.getImage());
+        existing.setDifficultee(q.getDifficultee());
+        existing.setType(q.getType());
+        existing.setCategorieQuestion(q.getCategorieQuestion());
+
+        existing.getReponses().clear();
+        if (q.getReponses() != null) {
+            q.getReponses().forEach(r -> {
+                r.setQuestion(existing);
+                existing.getReponses().add(r);
+            });
+        }
+
+        return questionRepo.save(existing);
+    }
+
+    public void delete(Long id) {
+        questionRepo.deleteById(id);
+    }
+
+    public void toggleStatus(Long id) {
+        BdQuestion q = questionRepo.findById(id).orElseThrow();
+        q.setDesactivee(!q.isDesactivee());
+        questionRepo.save(q);
+    }
+
+    public void activateBulk(List<Long> ids) {
+        List<BdQuestion> list = questionRepo.findAllById(ids);
+        list.forEach(q -> q.setDesactivee(false));
+        questionRepo.saveAll(list);
+    }
+
+    public void deactivateBulk(List<Long> ids) {
+        List<BdQuestion> list = questionRepo.findAllById(ids);
+        list.forEach(q -> q.setDesactivee(true));
+        questionRepo.saveAll(list);
+    }
+
+    public void deleteBulk(List<Long> ids) {
+        questionRepo.deleteAllById(ids);
+    }
 }

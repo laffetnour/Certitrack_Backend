@@ -12,7 +12,9 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/super-admin/questions")
+@CrossOrigin(origins = "http://localhost:4200") // 🔥 Ajoute ceci
 @RequiredArgsConstructor
+
 public class BdQuestionController {
 
     private final BdQuestionService service;
@@ -28,5 +30,60 @@ public class BdQuestionController {
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
         }
+    }
+
+
+
+    //****
+
+    // Ajouter question
+    @PostMapping
+    public ResponseEntity<BdQuestion> create(@RequestBody BdQuestion question) {
+        System.out.println("SAVE CALLED");
+        System.out.println("QUESTION RECEIVED: " + question);
+        return ResponseEntity.ok(service.save(question));
+    }
+
+
+
+    // Modifier question
+    @PutMapping("/{id}")
+    public ResponseEntity<BdQuestion> update(@PathVariable Long id, @RequestBody BdQuestion question) {
+        return ResponseEntity.ok(service.update(id, question));
+    }
+
+    // Supprimer
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // Activer / désactiver
+    @PutMapping("/{id}/toggle-status")
+    public ResponseEntity<Void> toggleStatus(@PathVariable Long id) {
+        service.toggleStatus(id);
+        return ResponseEntity.ok().build();
+    }
+
+    // BULK ACTIVER
+    @PutMapping("/activate")
+    public ResponseEntity<Void> activateBulk(@RequestBody List<Long> ids) {
+        service.activateBulk(ids);
+        return ResponseEntity.ok().build();
+    }
+
+    // BULK DESACTIVER
+    @PutMapping("/deactivate")
+    public ResponseEntity<Void> deactivateBulk(@RequestBody List<Long> ids) {
+        service.deactivateBulk(ids);
+        return ResponseEntity.ok().build();
+    }
+
+    // BULK DELETE
+    @PostMapping("/delete-bulk")
+    public ResponseEntity<Void> deleteBulk(@RequestBody List<Long> ids) {
+        service.deleteBulk(ids);
+        return ResponseEntity.ok().build();
     }
 }
