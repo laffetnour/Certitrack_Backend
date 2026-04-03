@@ -1,6 +1,7 @@
 package com.example.projetcertitrack.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -30,7 +31,9 @@ public class CategorieQuestion {
     @JsonIgnore
     private List<Module> modules;
 
-    @OneToMany(mappedBy = "categorieQuestion")
-    @JsonIgnore
+    //@OneToMany(mappedBy = "categorieQuestion")
+    //@JsonIgnore
+    @OneToMany(mappedBy = "categorieQuestion", fetch = FetchType.LAZY)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private List<BdQuestion> questions;
 }

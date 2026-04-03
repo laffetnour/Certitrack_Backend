@@ -3,6 +3,7 @@ package com.example.projetcertitrack.backend.service;
 
 import com.example.projetcertitrack.backend.entity.categorieModule;
 import com.example.projetcertitrack.backend.repository.CategorieModuleRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -35,6 +36,14 @@ public class CategorieModuleService {
     }
 
     public void delete(Long id) {
+        categorieModule category = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Catégorie non trouvée"));
+
+        if (category.getModules() != null && !category.getModules().isEmpty()) {
+
+            throw new IllegalStateException("Cette catégorie contient encore des modules. Supprimez-les d'abord.");
+        }
+
         repository.deleteById(id);
     }
 }

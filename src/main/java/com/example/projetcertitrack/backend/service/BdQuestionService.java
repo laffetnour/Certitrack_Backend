@@ -93,45 +93,7 @@ public class BdQuestionService {
     }
 
 
-    //*****
 
-    /*public BdQuestion save(BdQuestion q) {
-
-        // ✅ Vérification
-        if (q.getCategorieQuestion() == null) {
-            throw new RuntimeException("Catégorie obligatoire");
-        }
-
-        // ✅ Lier les réponses à la question
-        if (q.getReponses() != null) {
-            q.getReponses().forEach(r -> {
-                r.setQuestion(q); // 🔥 IMPORTANT
-            });
-        }
-
-        return questionRepo.save(q);
-    }*/
-
-    /*@Transactional
-    public BdQuestion save(BdQuestion q) {
-        // 1. Recharger la vraie catégorie depuis la DB
-        if (q.getCategorieQuestion() == null || q.getCategorieQuestion().getId() == null) {
-            throw new RuntimeException("ID Catégorie obligatoire");
-        }
-
-        CategorieQuestion cat = catRepo.findById(q.getCategorieQuestion().getId())
-                .orElseThrow(() -> new RuntimeException("Catégorie introuvable"));
-
-        q.setCategorieQuestion(cat); // On remplace l'objet incomplet par le complet
-
-        // 2. Lier les réponses à la question (indispensable pour le cascade)
-        if (q.getReponses() != null) {
-            q.getReponses().forEach(r -> r.setQuestion(q));
-        }
-
-        return questionRepo.save(q);
-    }*/
-    // Dans ton BdQuestionService.java
     @Transactional
     public BdQuestion save(BdQuestion q) {
         // 1. Gérer la catégorie (déjà correct normalement)
@@ -141,16 +103,14 @@ public class BdQuestionService {
             q.setCategorieQuestion(cat);
         }
 
-        // 2. RÉPARER LE LIEN DES RÉPONSES (L'étape manquante)
         if (q.getReponses() != null && !q.getReponses().isEmpty()) {
             for (BdReponse reponse : q.getReponses()) {
-                // On lie manuellement chaque réponse à l'objet question 'q'
+
                 reponse.setQuestion(q);
             }
         }
 
-        // 3. Sauvegarder
-        return questionRepo.save(q); // Grâce au CascadeType.ALL, les réponses suivront avec le bon ID
+        return questionRepo.save(q);
     }
 
     public BdQuestion update(Long id, BdQuestion q) {
