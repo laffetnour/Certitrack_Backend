@@ -323,4 +323,21 @@ public class SuperAdminController {
         utilisateurRepository.deleteAllById(ids);
         return ResponseEntity.ok().build();
     }
+
+    @PutMapping("/update-user")
+    public ResponseEntity<?> updateUser(@RequestBody Utilisateur userDetails) {
+        // 1. Récupérer l'utilisateur existant par son ID
+        Utilisateur user = utilisateurRepository.findById(userDetails.getIdUtilisateur())
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        // 2. Mettre à jour les champs (nom, prenom, et surtout la photo)
+        user.setNom(userDetails.getNom());
+        user.setPrenom(userDetails.getPrenom());
+        user.setPhoto(userDetails.getPhoto()); // Assure-toi que le champ 'photo' est en TEXT/LONGTEXT en BDD
+
+        // 3. Sauvegarder
+        utilisateurRepository.save(user);
+
+        return ResponseEntity.ok(user);
+    }
 }

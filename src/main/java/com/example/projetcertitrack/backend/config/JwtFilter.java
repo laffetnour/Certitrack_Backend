@@ -27,8 +27,13 @@ public class JwtFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain)
             throws ServletException, IOException {
-        String path = request.getRequestURI();
+        String path = request.getServletPath();
         if (path.startsWith("/api/auth/")) {
+            //System.out.println("Auth endpoint bypassed: " + path);
+            filterChain.doFilter(request, response);
+            return;
+        }
+        if (path.startsWith("/api/config")) {
             //System.out.println("Auth endpoint bypassed: " + path);
             filterChain.doFilter(request, response);
             return;

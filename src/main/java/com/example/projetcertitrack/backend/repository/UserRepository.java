@@ -1,6 +1,7 @@
 package com.example.projetcertitrack.backend.repository;
 
 
+import com.example.projetcertitrack.backend.entity.Configuration;
 import com.example.projetcertitrack.backend.entity.Role;
 import com.example.projetcertitrack.backend.entity.Tenant;
 import com.example.projetcertitrack.backend.entity.Utilisateur;
@@ -19,6 +20,7 @@ public interface UserRepository extends JpaRepository<Utilisateur, Long> {
     List<Utilisateur> findByRoleAndSpecialite_IdSpecialite(Role role, Long specialiteId);
 
     List<Utilisateur> findByRole(Role role);
+
 
     List<Utilisateur> findByRoleAndSpecialite_IdSpecialiteAndEtablissements_IdEtab(
             Role role,

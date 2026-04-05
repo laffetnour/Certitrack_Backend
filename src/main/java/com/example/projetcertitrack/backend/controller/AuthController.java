@@ -7,6 +7,7 @@ import com.example.projetcertitrack.backend.entity.*;
 import com.example.projetcertitrack.backend.repository.EtablissementRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -92,14 +93,34 @@ public class AuthController {
         );
 
         return LoginResponse.builder()
+                .idUtilisateur(user.getIdUtilisateur())
                 .token(token)
                 .username(user.getEmailProfessionnel())
                 .role(user.getRole().name())
                 .statut(user.isStatut())
                 .nom(user.getNom())
                 .prenom(user.getPrenom())
+                .photo(user.getPhoto())
                 .etablissements(user.getEtablissements())
                 .build();
     }
+
+    @PutMapping("/update-user")
+    public ResponseEntity<?> updateUser(@RequestBody Utilisateur userDetails) {
+        // 1. Récupérer l'utilisateur existant par son ID
+        Utilisateur user = repository.findById(userDetails.getIdUtilisateur())
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        // 2. Mettre à jour les champs (nom, prenom, et surtout la photo)
+        user.setNom(userDetails.getNom());
+        user.setPrenom(userDetails.getPrenom());
+        user.setPhoto(userDetails.getPhoto()); // Assure-toi que le champ 'photo' est en TEXT/LONGTEXT en BDD
+
+        // 3. Sauvegarder
+        repository.save(user);
+
+        return ResponseEntity.ok(user);
+    }
+
 }
 

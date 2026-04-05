@@ -1,6 +1,7 @@
 package com.example.projetcertitrack.backend.entity;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -31,6 +32,9 @@ public class Utilisateur {
     private String motDePasse;
 
     private LocalDate dateNais;
+    @Lob
+    @Column(name = "photo", columnDefinition = "LONGTEXT")
+    private String photo; // Pour stocker l'avatar en Base64
 
     @CreationTimestamp
     private LocalDateTime dateCreation;
@@ -39,6 +43,7 @@ public class Utilisateur {
     private Role role;
 
     private boolean statut = false;
+    //private String theme = "light";
 
     @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL)
     private List<Contact> contacts;
@@ -60,6 +65,10 @@ public class Utilisateur {
     @ManyToOne
     @JoinColumn(name = "tenant_id")
     private Tenant tenant;
+
+    @OneToMany(mappedBy = "user")
+    @JsonIgnore
+    private List<Configuration> configurationsGerees; // Le 0..*
 
 
 

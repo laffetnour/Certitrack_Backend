@@ -11,6 +11,7 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 public class LoginResponse {
+    private Long idUtilisateur;
     private String username;
     private String role;
     private boolean statut;
@@ -18,5 +19,6 @@ public class LoginResponse {
     private String nom;
     private String prenom;
     private List<Etablissement> etablissements;
+    private String photo;
 
 }
