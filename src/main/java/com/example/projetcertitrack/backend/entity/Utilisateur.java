@@ -2,6 +2,7 @@ package com.example.projetcertitrack.backend.entity;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -45,7 +46,8 @@ public class Utilisateur {
     private boolean statut = false;
     //private String theme = "light";
 
-    @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @JsonManagedReference
     private List<Contact> contacts;
 
     @ManyToMany (fetch = FetchType.EAGER)

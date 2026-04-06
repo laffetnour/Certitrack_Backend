@@ -101,6 +101,7 @@ public class AuthController {
                 .nom(user.getNom())
                 .prenom(user.getPrenom())
                 .photo(user.getPhoto())
+                .contacts(user.getContacts())
                 .etablissements(user.getEtablissements())
                 .build();
     }
@@ -114,10 +115,28 @@ public class AuthController {
         // 2. Mettre à jour les champs (nom, prenom, et surtout la photo)
         user.setNom(userDetails.getNom());
         user.setPrenom(userDetails.getPrenom());
-        user.setPhoto(userDetails.getPhoto()); // Assure-toi que le champ 'photo' est en TEXT/LONGTEXT en BDD
+        user.setPhoto(userDetails.getPhoto());
 
-        // 3. Sauvegarder
+        // --- LOGIQUE POUR LE CONTACT (Embeddable) ---
+        if (userDetails.getContacts() != null && !userDetails.getContacts().isEmpty()) {
+            // On récupère le premier contact envoyé par le front
+            Contact contactFront = userDetails.getContacts().get(0);
+
+            if (user.getContacts() != null && !user.getContacts().isEmpty()) {
+                // Si l'user a déjà un contact en BDD, on met à jour ses valeurs
+                Contact existingContact = user.getContacts().get(0);
+                existingContact.setType(contactFront.getType()); // Met à jour numTel et emailPersonnel
+            } else {
+                // Sinon on crée le nouveau contact et on lie l'utilisateur
+                contactFront.setUtilisateur(user);
+                user.setContacts(List.of(contactFront));
+            }
+        }
+
         repository.save(user);
+
+
+
 
         return ResponseEntity.ok(user);
     }

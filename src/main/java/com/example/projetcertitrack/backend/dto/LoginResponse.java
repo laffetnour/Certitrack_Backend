@@ -1,5 +1,6 @@
 package com.example.projetcertitrack.backend.dto;
 
+import com.example.projetcertitrack.backend.entity.Contact;
 import com.example.projetcertitrack.backend.entity.Etablissement;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,6 +20,7 @@ public class LoginResponse {
     private String nom;
     private String prenom;
     private List<Etablissement> etablissements;
+    private List<Contact> contacts;
     private String photo;
 
 }
