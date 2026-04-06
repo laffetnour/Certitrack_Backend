@@ -22,6 +22,7 @@ public class UserReponse {
     private String prenom;
     private String username;
     private String nomEtablissement;
+    private String nomTenant;
     private List<EtablissementDto> etablissements;
     private Role role;
     private boolean statut;

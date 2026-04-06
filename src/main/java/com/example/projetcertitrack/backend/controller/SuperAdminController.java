@@ -241,7 +241,7 @@ public class SuperAdminController {
                 .role(user.getRole())
                 .statut(user.isStatut())
                 .dateNais(user.getDateNais())
-                .nomEtablissement(user.getTenant() != null ? user.getTenant().getNom() : "N/A")
+                .nomTenant(user.getTenant() != null ? user.getTenant().getNom() : "N/A")
                 .build();
     }
 
