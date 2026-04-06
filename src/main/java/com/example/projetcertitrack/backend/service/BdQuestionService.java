@@ -52,6 +52,7 @@ public class BdQuestionService {
                     question.setImage(dto.getImage());
                     question.setDifficultee(Difficultee.valueOf(dto.getDifficultee().toLowerCase()));
                     question.setType(typeQuestion.valueOf(dto.getType()));
+                    question.setNature(NatureQuestion.valueOf(dto.getNature().toLowerCase()));
                     question.setCategorieQuestion(cat);
 
 
@@ -121,6 +122,7 @@ public class BdQuestionService {
         existing.setImage(q.getImage());
         existing.setDifficultee(q.getDifficultee());
         existing.setType(q.getType());
+        existing.setNature(q.getNature());
         existing.setCategorieQuestion(q.getCategorieQuestion());
 
         existing.getReponses().clear();

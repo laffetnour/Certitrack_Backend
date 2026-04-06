@@ -37,6 +37,9 @@ public class BdQuestion {
     @Column(nullable = false)
     private typeQuestion type;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private NatureQuestion nature;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_categorie_question", nullable = false)

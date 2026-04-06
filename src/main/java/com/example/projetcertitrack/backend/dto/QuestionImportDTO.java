@@ -8,6 +8,7 @@ public class QuestionImportDTO {
     private String image;
     private String difficultee;
     private String type;
+    private String nature; // ✅ AJOUT
     private String categorie;
     private String reponses;
 }

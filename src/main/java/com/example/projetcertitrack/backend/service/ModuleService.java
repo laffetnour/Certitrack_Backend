@@ -2,14 +2,9 @@ package com.example.projetcertitrack.backend.service;
 
 import com.example.projetcertitrack.backend.dto.CSVModuleDTO;
 import com.example.projetcertitrack.backend.dto.ImportResponse;
-import com.example.projetcertitrack.backend.entity.CategorieQuestion;
+import com.example.projetcertitrack.backend.entity.*;
 import com.example.projetcertitrack.backend.entity.Module;
-import com.example.projetcertitrack.backend.entity.MotCle;
-import com.example.projetcertitrack.backend.entity.categorieModule;
-import com.example.projetcertitrack.backend.repository.CategorieModuleRepository;
-import com.example.projetcertitrack.backend.repository.CategorieQuestionRepository;
-import com.example.projetcertitrack.backend.repository.ModuleRepository;
-import com.example.projetcertitrack.backend.repository.MotCleRepository;
+import com.example.projetcertitrack.backend.repository.*;
 import com.opencsv.bean.CsvToBean;
 import com.opencsv.bean.CsvToBeanBuilder;
 import jakarta.persistence.EntityNotFoundException;
@@ -35,6 +30,10 @@ public class ModuleService {
     private final CategorieModuleRepository catModRepo;
     private final CategorieQuestionRepository catQueRepo;
     private final MotCleRepository motCleRepo;
+
+
+
+
 
     public List<Module> getAll() { return repository.findAll(); }
 
@@ -183,4 +182,9 @@ public class ModuleService {
         }
         return response;
     }
+
+
+
+
+
 }
