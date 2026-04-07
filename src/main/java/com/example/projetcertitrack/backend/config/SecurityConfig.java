@@ -3,6 +3,7 @@ package com.example.projetcertitrack.backend.config;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.*;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.*;
 
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -48,10 +49,13 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
 
                         .requestMatchers("/api/etablissements/**").permitAll()
+                        .requestMatchers("/api/tenant-modules/**").hasRole("adminTenant")
 
 
                         .requestMatchers("/api/admin/**").hasRole("adminEtab")
-
+                        .requestMatchers(HttpMethod.GET, "/api/super-admin/modules/**").hasAnyRole("superAdmin", "adminTenant")
+                        .requestMatchers(HttpMethod.GET, "/api/super-admin/categories/**").hasAnyRole("superAdmin", "adminTenant")
+                        .requestMatchers(HttpMethod.GET, "/api/super-admin/categories-questions/**").hasAnyRole("superAdmin", "adminTenant")
                         .requestMatchers("/api/super-admin/**").hasRole("superAdmin")
                         .requestMatchers("/api/admin-tenant/**").hasRole("adminTenant")
                         .requestMatchers("/api/directeur/**").hasRole("directeurEtab")

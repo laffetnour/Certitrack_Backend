@@ -1,0 +1,53 @@
+package com.example.projetcertitrack.backend.controller;
+
+
+import com.example.projetcertitrack.backend.entity.ModuleTenant;
+import com.example.projetcertitrack.backend.service.ModuleTenantService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/tenant-modules")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:4200") // Pour Angular
+public class ModuleTenantController {
+
+    private final ModuleTenantService moduleTenantService;
+
+    @PostMapping("/add")
+    public ResponseEntity<ModuleTenant> addModule(
+            @RequestParam Long moduleId,
+            @RequestParam Long idUtilisateur) { // On reçoit l'ID de l'utilisateur
+
+        ModuleTenant created = moduleTenantService.ajouterModuleAuTenantParUser(idUtilisateur, moduleId);
+        return ResponseEntity.ok(created);
+    }
+
+    /**
+     * Récupérer tous les modules spécifiques à un tenant.
+     */
+    @GetMapping("/my-modules/{tenantId}")
+
+    public ResponseEntity<List<ModuleTenant>> getModulesByTenant(@PathVariable Long tenantId) {
+        List<ModuleTenant> modules = moduleTenantService.getModulesByUserId(tenantId);
+        return ResponseEntity.ok(modules);
+    }
+
+    /**
+     * Supprimer un module du catalogue du tenant.
+     */
+    @DeleteMapping("/{id}") // L'ID doit correspondre au @PathVariable
+    public ResponseEntity<?> deleteModuleTenant(@PathVariable("id") Long id) {
+        try {
+            moduleTenantService.deleteModuleTenant(id);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+    }
+}

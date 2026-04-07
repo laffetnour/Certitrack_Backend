@@ -1,6 +1,8 @@
 package com.example.projetcertitrack.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.example.projetcertitrack.backend.entity.Module;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -35,5 +37,6 @@ public class ModuleTenant {
     // 🔹 relation avec Module (1 Module -> 0..* ModuleTenant)
     @ManyToOne
     @JoinColumn(name = "module_id", nullable = false)
+    @JsonIgnoreProperties({"moduleTenants", "hibernateLazyInitializer", "handler"})
     private Module module;
 }

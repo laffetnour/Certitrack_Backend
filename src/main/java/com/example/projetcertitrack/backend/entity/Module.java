@@ -56,6 +56,7 @@ public class Module {
     private List<CategorieQuestion> categories;
 
     //666666666
-    @OneToMany(mappedBy = "module", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "module", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JsonIgnore
     private List<ModuleTenant> moduleTenants;
 }
