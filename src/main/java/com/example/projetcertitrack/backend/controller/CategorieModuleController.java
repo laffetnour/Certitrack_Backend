@@ -31,13 +31,31 @@ public class CategorieModuleController {
     }
 
     @PostMapping
-    public ResponseEntity<categorieModule> create(@RequestBody categorieModule categorie) {
+    /*public ResponseEntity<categorieModule> create(@RequestBody categorieModule categorie) {
         return ResponseEntity.ok(service.save(categorie));
+    }*/
+
+    public ResponseEntity<?> create(@RequestBody categorieModule categorie) {
+        try {
+            categorieModule saved = service.save(categorie);
+            return ResponseEntity.ok(saved);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        }
     }
 
-    @PutMapping("/{id}")
+    /*@PutMapping("/{id}")
     public ResponseEntity<categorieModule> update(@PathVariable Long id, @RequestBody categorieModule categorie) {
         return ResponseEntity.ok(service.update(id, categorie));
+    }*/
+    @PutMapping("/{id}")
+    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody categorieModule categorie) {
+        try {
+            categorieModule updated = service.update(id, categorie);
+            return ResponseEntity.ok(updated);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        }
     }
 
     @DeleteMapping("/{id}")

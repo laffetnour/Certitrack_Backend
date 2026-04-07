@@ -3,6 +3,7 @@ package com.example.projetcertitrack.backend.controller;
 import com.example.projetcertitrack.backend.entity.CategorieQuestion;
 import com.example.projetcertitrack.backend.repository.CategorieQuestionRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,6 +36,11 @@ public class CategorieQuestionController {
     public ResponseEntity<?> update(@PathVariable Long id, @RequestBody CategorieQuestion cat) {
         return repository.findById(id)
                 .map(existingCat -> {
+
+                    if (repository.existsByNom(cat.getNom()) && !existingCat.getNom().equals(cat.getNom())) {
+                        return ResponseEntity.status(HttpStatus.CONFLICT)
+                                .body("Cette catégorie existe déjà !");
+                    }
                     existingCat.setNom(cat.getNom());
                     existingCat.setDescription(cat.getDescription());
                     return ResponseEntity.ok(repository.save(existingCat));

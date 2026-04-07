@@ -24,12 +24,24 @@ public class CategorieModuleService {
                 .orElseThrow(() -> new RuntimeException("Catégorie non trouvée avec l'id : " + id));
     }
 
+    /*public categorieModule save(categorieModule categorie) {
+        return repository.save(categorie);
+    }*/
+
     public categorieModule save(categorieModule categorie) {
+        if (repository.existsByNom(categorie.getNom())) {
+            throw new IllegalStateException("Cette catégorie existe déjà !");
+        }
         return repository.save(categorie);
     }
 
     public categorieModule update(Long id, categorieModule details) {
         categorieModule cat = getById(id);
+
+        boolean exists = repository.existsByNom(details.getNom());
+        if (exists && !cat.getNom().equals(details.getNom())) {
+            throw new IllegalStateException("Cette catégorie existe déjà !");
+        }
         cat.setNom(details.getNom());
         cat.setDescription(details.getDescription());
         return repository.save(cat);
