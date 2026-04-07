@@ -17,10 +17,7 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -42,7 +39,37 @@ public class ModuleService {
     }
 
 
+    /*public Module save(Module module) {
+        return repository.save(module);
+    }*/
+
+    @Transactional // Indispensable pour la persistence des nouveaux mots-clés
     public Module save(Module module) {
+        // 1. Gérer les mots-clés
+        if (module.getMotCles() != null) {
+            List<MotCle> managed = module.getMotCles().stream()
+                    .map(mc -> {
+                        if (mc.getIdMotcle() != null) {
+                            return motCleRepo.findById(mc.getIdMotcle()).orElse(mc);
+                        } else {
+                            // Optionnel : vérifier si la description existe déjà pour éviter les doublons
+                            return motCleRepo.findByDescription(mc.getDescription())
+                                    .orElseGet(() -> motCleRepo.save(mc));
+                        }
+                    })
+                    .collect(Collectors.toList());
+            module.setMotCles(managed);
+        }
+
+        // 2. Gérer les catégories questions
+        if (module.getCategories() != null) {
+            List<CategorieQuestion> managedCats = module.getCategories().stream()
+                    .map(c -> catQueRepo.findById(c.getId()).orElse(null))
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+            module.setCategories(managedCats);
+        }
+
         return repository.save(module);
     }
 
@@ -51,8 +78,6 @@ public class ModuleService {
                 .orElseThrow(() -> new RuntimeException("Module non trouvé"));
 
         m.setNom(details.getNom());
-        m.setSeuilScore(details.getSeuilScore());
-        m.setDureeQCM(details.getDureeQCM());
         m.setDisponibilite(details.isDisponibilite());
         m.setCategorieModule(details.getCategorieModule());
 
@@ -61,6 +86,14 @@ public class ModuleService {
             m.getMotCles().clear();
             m.getMotCles().addAll(details.getMotCles());
         }
+
+
+        // ✅ 🔥 AJOUT IMPORTANT : catégories questions
+        if (details.getCategories() != null) {
+            m.getCategories().clear();
+            m.getCategories().addAll(details.getCategories());
+        }
+
 
         return repository.save(m);
     }
@@ -141,8 +174,6 @@ public class ModuleService {
                             .orElse(new Module());
 
                     module.setNom(dto.getNom().trim());
-                    module.setSeuilScore(dto.getSeuilScore());
-                    module.setDureeQCM(dto.getDureeQCM());
                     module.setDisponibilite(true);
 
 

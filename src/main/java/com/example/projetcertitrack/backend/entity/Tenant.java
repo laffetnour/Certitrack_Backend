@@ -32,4 +32,9 @@ public class Tenant {
     @OneToMany(mappedBy = "tenant", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Utilisateur> utilisateurs;
+
+    //666666666666
+    @OneToMany(mappedBy = "tenant", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<ModuleTenant> moduleTenants;
 }

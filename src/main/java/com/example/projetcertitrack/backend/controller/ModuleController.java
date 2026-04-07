@@ -2,6 +2,8 @@ package com.example.projetcertitrack.backend.controller;
 
 import com.example.projetcertitrack.backend.dto.ImportResponse;
 import com.example.projetcertitrack.backend.entity.CategorieQuestion;
+import com.example.projetcertitrack.backend.entity.MotCle;
+import com.example.projetcertitrack.backend.repository.MotCleRepository;
 import com.example.projetcertitrack.backend.service.ModuleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,6 +22,7 @@ import java.util.List;
 @PreAuthorize("hasAuthority('superAdmin')")
 public class ModuleController {
     private final ModuleService service;
+    private final MotCleRepository motCleRepository;
 
     @PostMapping
     public ResponseEntity<Module> create(@RequestBody Module module) {
@@ -76,7 +79,10 @@ public class ModuleController {
     }
 
 
-
+    @GetMapping("/mot-cles")
+    public List<MotCle> getAllMotCles() {
+        return motCleRepository.findAll();
+    }
 
 
 }

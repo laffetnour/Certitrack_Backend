@@ -17,8 +17,7 @@ public class Module {
     private Long idModule;
 
     private String nom;
-    private Float seuilScore;
-    private  Integer dureeQCM;
+
     private boolean disponibilite;
 
     @ManyToOne
@@ -55,4 +54,8 @@ public class Module {
             inverseJoinColumns = @JoinColumn(name = "categorie_id")
     )
     private List<CategorieQuestion> categories;
+
+    //666666666
+    @OneToMany(mappedBy = "module", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ModuleTenant> moduleTenants;
 }

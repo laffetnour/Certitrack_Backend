@@ -1,0 +1,39 @@
+package com.example.projetcertitrack.backend.entity;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.util.Date;
+
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class ModuleTenant {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private boolean avecTest;
+    private boolean estActif;
+
+    @Temporal(TemporalType.DATE)
+    private Date dateAjout;
+
+    private Integer seuilScore;
+    private Integer dureeQCM;
+
+    // 🔹 relation avec Tenant (1 Tenant -> 0..* ModuleTenant)
+    @ManyToOne
+    @JoinColumn(name = "tenant_id", nullable = false)
+    @JsonBackReference
+    private Tenant tenant;
+
+    // 🔹 relation avec Module (1 Module -> 0..* ModuleTenant)
+    @ManyToOne
+    @JoinColumn(name = "module_id", nullable = false)
+    private Module module;
+}
