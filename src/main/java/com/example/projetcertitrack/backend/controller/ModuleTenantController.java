@@ -31,10 +31,10 @@ public class ModuleTenantController {
     /**
      * Récupérer tous les modules spécifiques à un tenant.
      */
-    @GetMapping("/my-modules/{tenantId}")
+    @GetMapping("/my-modules/{userId}")
 
-    public ResponseEntity<List<ModuleTenant>> getModulesByTenant(@PathVariable Long tenantId) {
-        List<ModuleTenant> modules = moduleTenantService.getModulesByUserId(tenantId);
+    public ResponseEntity<List<ModuleTenant>> getModulesByTenant(@PathVariable Long userId) {
+        List<ModuleTenant> modules = moduleTenantService.getModulesByUserId(userId);
         return ResponseEntity.ok(modules);
     }
 
