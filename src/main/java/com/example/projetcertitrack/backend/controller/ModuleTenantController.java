@@ -50,4 +50,34 @@ public class ModuleTenantController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
+
+
+    @PutMapping("/{id}/toggle")
+    public ResponseEntity<ModuleTenant> toggleModule(@PathVariable Long id) {
+        ModuleTenant mt = moduleTenantService.toggleModule(id);
+        return ResponseEntity.ok(mt);
+    }
+
+    @PutMapping("/{id}/config-test")
+    public ResponseEntity<ModuleTenant> configTest(
+            @PathVariable Long id,
+            @RequestParam boolean avecTest,
+            @RequestParam(required = false) Integer seuilScore,
+            @RequestParam(required = false) Integer dureeQCM
+    ) {
+        ModuleTenant mt = moduleTenantService.configTest(id, avecTest, seuilScore, dureeQCM);
+        return ResponseEntity.ok(mt);
+    }
+
+    @PutMapping("/bulk-toggle")
+    public ResponseEntity<?> bulkToggle(@RequestBody List<Long> ids) {
+        moduleTenantService.bulkToggle(ids);
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/bulk-status")
+    public ResponseEntity<?> bulkStatus(@RequestBody List<Long> ids, @RequestParam boolean active) {
+        moduleTenantService.bulkUpdateStatus(ids, active);
+        return ResponseEntity.ok().build();
+    }
 }

@@ -83,4 +83,95 @@ public class ModuleTenantService {
             throw new EntityNotFoundException("ID non trouvé");
         }
     }
+
+
+
+    /*@Transactional
+    public ModuleTenant toggleModule(Long id) {
+        ModuleTenant mt = moduleTenantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("ModuleTenant introuvable"));
+
+        mt.setEstActif(!mt.isEstActif());
+        ModuleTenant saved = moduleTenantRepository.save(mt);
+        moduleTenantRepository.flush(); // 🔹 assure que la BDD est à jour immédiatement
+
+        return saved;
+    }
+
+    @Transactional
+    public ModuleTenant configTest(Long id, boolean avecTest, Integer seuilScore, Integer dureeQCM) {
+
+        ModuleTenant mt = moduleTenantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("ModuleTenant introuvable"));
+
+        mt.setAvecTest(avecTest);
+
+        if (avecTest) {
+            if (seuilScore == null || dureeQCM == null) {
+                throw new RuntimeException("Seuil et durée obligatoires");
+            }
+            mt.setSeuilScore(seuilScore);
+            mt.setDureeQCM(dureeQCM);
+        } else {
+            mt.setSeuilScore(null);
+            mt.setDureeQCM(null);
+        }
+
+        return moduleTenantRepository.save(mt);
+    }*/
+
+    @Transactional
+    public void bulkToggle(List<Long> ids) {
+        List<ModuleTenant> modules = moduleTenantRepository.findAllById(ids);
+
+        for (ModuleTenant mt : modules) {
+            mt.setEstActif(!mt.isEstActif());
+        }
+
+        moduleTenantRepository.saveAll(modules);
+    }
+
+
+
+    @Transactional
+    public ModuleTenant configTest(Long id, boolean avecTest, Integer seuilScore, Integer dureeQCM) {
+        // 1. Récupération de l'entité
+        ModuleTenant mt = moduleTenantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("ModuleTenant introuvable"));
+
+        // 2. Mise à jour des champs
+        mt.setAvecTest(avecTest);
+        if (avecTest) {
+            mt.setSeuilScore(seuilScore);
+            mt.setDureeQCM(dureeQCM);
+        } else {
+            // Nettoyage si on désactive le test
+            mt.setSeuilScore(null);
+            mt.setDureeQCM(null);
+        }
+
+        // 3. Utilisation de saveAndFlush pour garantir la mise à jour en BDD avant le retour
+        return moduleTenantRepository.saveAndFlush(mt);
+    }
+
+    @Transactional
+    public ModuleTenant toggleModule(Long id) {
+        ModuleTenant mt = moduleTenantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("ModuleTenant introuvable"));
+
+        mt.setEstActif(!mt.isEstActif());
+
+        // On force la synchronisation
+        return moduleTenantRepository.saveAndFlush(mt);
+    }
+
+    @Transactional
+    public void bulkUpdateStatus(List<Long> ids, boolean status) {
+        List<ModuleTenant> modules = moduleTenantRepository.findAllById(ids);
+        for (ModuleTenant mt : modules) {
+            mt.setEstActif(status);
+        }
+        moduleTenantRepository.saveAll(modules);
+        moduleTenantRepository.flush();
+    }
 }
