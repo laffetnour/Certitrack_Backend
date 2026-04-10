@@ -3,9 +3,11 @@ package com.example.projetcertitrack.backend.entity;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.example.projetcertitrack.backend.entity.Module;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -27,7 +29,8 @@ public class ModuleTenant {
     private Date dateAjout;
 
     private Integer seuilScore;
-    private Integer dureeQCM;
+    private Integer capacite;
+
 
     // 🔹 relation avec Tenant (1 Tenant -> 0..* ModuleTenant)
     @ManyToOne
@@ -41,7 +44,7 @@ public class ModuleTenant {
     @JsonIgnoreProperties({"moduleTenants", "hibernateLazyInitializer", "handler"})
     private Module module;
 
-    @OneToMany(mappedBy = "moduleTenant", fetch = FetchType.EAGER)
-    @JsonIgnoreProperties("moduleTenant")
-    private List<SpecialiteModule> specialiteModules;
+    @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private List<SessionTest> sessions = new ArrayList<>();
 }

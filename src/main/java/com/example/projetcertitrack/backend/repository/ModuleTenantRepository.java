@@ -24,4 +24,12 @@ public interface ModuleTenantRepository extends JpaRepository<ModuleTenant, Long
     @Transactional
     @Query("DELETE FROM ModuleTenant mt WHERE mt.id = :id")
     void forceDeleteById(@Param("id") Long id);
+
+    //ajouter
+    @Query("SELECT mt FROM ModuleTenant mt WHERE mt.tenant.idTenant = :tId AND mt.estActif = true")
+    List<ModuleTenant> findActiveByTenantId(@Param("tId") Long tenantId);
+
+
+    @Query("SELECT mt FROM ModuleTenant mt WHERE mt.tenant.idTenant = :tId AND mt.estActif = true AND mt.avecTest = true")
+    List<ModuleTenant> findActiveWithTest(@Param("tId") Long tenantId);
 }

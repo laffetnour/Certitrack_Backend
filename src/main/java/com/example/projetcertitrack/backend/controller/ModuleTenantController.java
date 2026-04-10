@@ -62,10 +62,9 @@ public class ModuleTenantController {
     public ResponseEntity<ModuleTenant> configTest(
             @PathVariable Long id,
             @RequestParam boolean avecTest,
-            @RequestParam(required = false) Integer seuilScore,
-            @RequestParam(required = false) Integer dureeQCM
+            @RequestParam(required = false) Integer seuilScore
     ) {
-        ModuleTenant mt = moduleTenantService.configTest(id, avecTest, seuilScore, dureeQCM);
+        ModuleTenant mt = moduleTenantService.configTest(id, avecTest, seuilScore);
         return ResponseEntity.ok(mt);
     }
 
@@ -79,5 +78,20 @@ public class ModuleTenantController {
     public ResponseEntity<?> bulkStatus(@RequestBody List<Long> ids, @RequestParam boolean active) {
         moduleTenantService.bulkUpdateStatus(ids, active);
         return ResponseEntity.ok().build();
+    }
+
+    //PartiesQUOTAS
+
+    @GetMapping("/active/{userId}")
+    public ResponseEntity<List<ModuleTenant>> getActiveModules(@PathVariable Long userId) {
+        return ResponseEntity.ok(moduleTenantService.getActiveModulesByUserId(userId));
+    }
+
+    @PutMapping("/{id}/capacite")
+    public ResponseEntity<ModuleTenant> updateCapacite(
+            @PathVariable Long id,
+            @RequestParam Integer capacite
+    ) {
+        return ResponseEntity.ok(moduleTenantService.updateCapacite(id, capacite));
     }
 }

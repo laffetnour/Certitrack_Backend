@@ -134,23 +134,19 @@ public class ModuleTenantService {
 
 
     @Transactional
-    public ModuleTenant configTest(Long id, boolean avecTest, Integer seuilScore, Integer dureeQCM) {
-        // 1. Récupération de l'entité
+    public ModuleTenant configTest(Long id, boolean avecTest, Integer seuilScore) {
+
         ModuleTenant mt = moduleTenantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("ModuleTenant introuvable"));
 
-        // 2. Mise à jour des champs
         mt.setAvecTest(avecTest);
+
         if (avecTest) {
             mt.setSeuilScore(seuilScore);
-            mt.setDureeQCM(dureeQCM);
         } else {
-            // Nettoyage si on désactive le test
             mt.setSeuilScore(null);
-            mt.setDureeQCM(null);
         }
 
-        // 3. Utilisation de saveAndFlush pour garantir la mise à jour en BDD avant le retour
         return moduleTenantRepository.saveAndFlush(mt);
     }
 
@@ -174,4 +170,30 @@ public class ModuleTenantService {
         moduleTenantRepository.saveAll(modules);
         moduleTenantRepository.flush();
     }
+
+
+
+    //Parties QUOTAS
+    public List<ModuleTenant> getActiveModulesByUserId(Long idUtilisateur) {
+        Utilisateur user = utilisateurRepository.findById(idUtilisateur)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        Tenant tenant = user.getTenant();
+        if (tenant == null) return new ArrayList<>();
+
+        return moduleTenantRepository.findActiveByTenantId(tenant.getIdTenant());
+    }
+
+    @Transactional
+    public ModuleTenant updateCapacite(Long id, Integer capacite) {
+
+        ModuleTenant mt = moduleTenantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("ModuleTenant introuvable"));
+
+        mt.setCapacite(capacite);
+
+        return moduleTenantRepository.saveAndFlush(mt);
+    }
+
+
 }
