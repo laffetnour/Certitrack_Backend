@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Data
@@ -39,4 +40,8 @@ public class ModuleTenant {
     @JoinColumn(name = "module_id", nullable = false)
     @JsonIgnoreProperties({"moduleTenants", "hibernateLazyInitializer", "handler"})
     private Module module;
+
+    @OneToMany(mappedBy = "moduleTenant", fetch = FetchType.EAGER)
+    @JsonIgnoreProperties("moduleTenant")
+    private List<SpecialiteModule> specialiteModules;
 }

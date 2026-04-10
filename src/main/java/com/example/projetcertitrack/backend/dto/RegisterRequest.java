@@ -15,4 +15,5 @@ public class RegisterRequest {
 
     private String numTel;
     private String emailPersonnel;
+    private String verificationCode;
 }

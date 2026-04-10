@@ -17,6 +17,11 @@ import com.example.projetcertitrack.backend.repository.SpecialiteRepository;
 import java.time.LocalDate;
 import java.util.List;
 
+import java.util.HashMap;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import com.example.projetcertitrack.backend.service.EmailService;
+
 
 @RestController
 @RequestMapping("/api/auth")
@@ -30,10 +35,48 @@ public class AuthController {
     private final JwtService jwtService;
     private final EtablissementRepository etablissementRepository;
     private final SpecialiteRepository specialiteRepository;
+    private final EmailService emailService;
 
+    private final Map<String, String> verificationCodes = new HashMap<>();
+
+
+    /*@PostMapping("/send-otp")
+// On utilise Map<String, String> pour recevoir l'email proprement du front
+    public ResponseEntity<?> sendOtp(@RequestBody Map<String, String> payload) {
+        String email = payload.get("email");
+        if (email == null) return ResponseEntity.badRequest().body("Email requis");
+
+        String code = emailService.generateCode();
+        verificationCodes.put(email, code);
+        emailService.sendCodeEmail(email, code);
+
+        return ResponseEntity.ok(Map.of("message", "Code envoyé avec succès"));
+    }*/
+
+
+    @PostMapping("/send-otp")
+    public ResponseEntity<?> sendCode(@RequestBody Map<String, String> payload) {
+        String email = payload.get("email");
+
+        // 1. Force la suppression de l'ancien code s'il existe
+        verificationCodes.remove(email);
+
+        // 2. Génère et stocke le nouveau
+        String code = emailService.generateCode();
+        verificationCodes.put(email, code);
+
+        emailService.sendCodeEmail(email, code);
+        return ResponseEntity.ok(Map.of("message", "Nouveau code envoyé"));
+    }
 
     @PostMapping("/signup")
-    public String register(@RequestBody RegisterRequest request) {
+    public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
+
+        String storedCode = verificationCodes.get(request.getUsername());
+        if (storedCode == null || !storedCode.equals(request.getVerificationCode())) {
+            return ResponseEntity.badRequest().body("Code de vérification incorrect ou expiré.");
+        }
+
         Etablissement etab = etablissementRepository
                 .findById(request.getEtablissementId())
                 .orElseThrow(() -> new RuntimeException("Etablissement introuvable"));
@@ -70,7 +113,10 @@ public class AuthController {
 
         user.setContacts(List.of(contact));
         repository.save(user);
-        return "Inscription réussie !";
+        verificationCodes.remove(request.getUsername());
+
+        return ResponseEntity.ok(Map.of("message", "Inscription réussie !"));
+        //return "Inscription réussie !";
     }
 
 

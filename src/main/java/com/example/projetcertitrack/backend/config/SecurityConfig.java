@@ -58,10 +58,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/super-admin/categories-questions/**").hasAnyRole("superAdmin", "adminTenant")
                         .requestMatchers(HttpMethod.GET,"/api/tenant-modules/**").hasAnyRole("adminTenant", "directeurEtab")
 
+
                         .requestMatchers("/api/tenant-modules/**").hasRole("adminTenant")
                         .requestMatchers("/api/super-admin/**").hasRole("superAdmin")
                         .requestMatchers("/api/admin-tenant/**").hasRole("adminTenant")
                         .requestMatchers("/api/directeur/**").hasRole("directeurEtab")
+                        .requestMatchers("/api/specialite-modules/**").hasRole("directeurEtab")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session ->
