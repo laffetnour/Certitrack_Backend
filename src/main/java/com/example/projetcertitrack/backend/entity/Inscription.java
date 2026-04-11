@@ -20,4 +20,8 @@ public class Inscription {
     @ManyToOne
     @JoinColumn(name = "candidat_id", nullable = false)
     private Candidat candidat;
+
+    @ManyToOne
+    @JoinColumn(name = "session_test_id", nullable = false)
+    private SessionTest sessionTest;
 }

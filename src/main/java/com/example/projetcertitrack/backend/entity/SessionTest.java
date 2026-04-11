@@ -1,11 +1,13 @@
 package com.example.projetcertitrack.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Data
@@ -45,4 +47,8 @@ public class SessionTest {
     @JoinColumn(name = "module_tenant_id", nullable = false)
     @JsonIgnoreProperties("sessions") // On ignore juste la liste des sessions dans ModuleTenant
     private ModuleTenant moduleTenant;
+
+    @OneToMany(mappedBy = "sessionTest", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore // ou JsonManagedReference si tu veux gérer la sérialisation
+    private List<Inscription> inscriptions;
 }
