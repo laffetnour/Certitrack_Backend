@@ -64,4 +64,10 @@ public class SpecialiteModuleController {
     public List<SpecialiteModule> getAll() {
         return specialiteModuleRepository.findAll();
     }
+
+    // Dans le Backend (Controller)
+    @GetMapping("/etablissement/{idEtab}")
+    public List<SpecialiteModule> getByEtablissement(@PathVariable Long idEtab) {
+        return specialiteModuleService.getModulesByEtab(idEtab);
+    }
 }

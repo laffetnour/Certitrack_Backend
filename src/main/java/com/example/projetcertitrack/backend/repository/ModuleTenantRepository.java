@@ -32,4 +32,11 @@ public interface ModuleTenantRepository extends JpaRepository<ModuleTenant, Long
 
     @Query("SELECT mt FROM ModuleTenant mt WHERE mt.tenant.idTenant = :tId AND mt.estActif = true AND mt.avecTest = true")
     List<ModuleTenant> findActiveWithTest(@Param("tId") Long tenantId);
+
+    // Dans ModuleTenantRepository.java
+    @Query("SELECT mt FROM ModuleTenant mt " +
+            "LEFT JOIN FETCH mt.specialiteModules sm " + // On force la récupération des liaisons
+            "LEFT JOIN FETCH sm.specialite " +           // On force la récupération du nom de la spécialité
+            "WHERE mt.tenant.id = :tenantId")
+    List<ModuleTenant> findByTenantIdWithSpecs(@Param("tenantId") Long tenantId);
 }

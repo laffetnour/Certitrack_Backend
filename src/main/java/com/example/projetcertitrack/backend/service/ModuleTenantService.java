@@ -3,10 +3,7 @@ package com.example.projetcertitrack.backend.service;
 import com.example.projetcertitrack.backend.entity.ModuleTenant;
 import com.example.projetcertitrack.backend.entity.Tenant;
 import com.example.projetcertitrack.backend.entity.Utilisateur;
-import com.example.projetcertitrack.backend.repository.ModuleRepository;
-import com.example.projetcertitrack.backend.repository.ModuleTenantRepository;
-import com.example.projetcertitrack.backend.repository.TenantRepository;
-import com.example.projetcertitrack.backend.repository.UserRepository;
+import com.example.projetcertitrack.backend.repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +20,8 @@ public class ModuleTenantService {
     private final ModuleTenantRepository moduleTenantRepository;
     private final TenantRepository tenantRepository;
     private final ModuleRepository moduleRepository;
+
+    private final SpecialiteModuleRepository specialiteModuleRepository;
     private final UserRepository utilisateurRepository;
 
     @Transactional
@@ -85,39 +84,15 @@ public class ModuleTenantService {
     }
 
 
-
     /*@Transactional
-    public ModuleTenant toggleModule(Long id) {
-        ModuleTenant mt = moduleTenantRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("ModuleTenant introuvable"));
+    public void bulkToggle(List<Long> ids) {
+        List<ModuleTenant> modules = moduleTenantRepository.findAllById(ids);
 
-        mt.setEstActif(!mt.isEstActif());
-        ModuleTenant saved = moduleTenantRepository.save(mt);
-        moduleTenantRepository.flush(); // 🔹 assure que la BDD est à jour immédiatement
-
-        return saved;
-    }
-
-    @Transactional
-    public ModuleTenant configTest(Long id, boolean avecTest, Integer seuilScore, Integer dureeQCM) {
-
-        ModuleTenant mt = moduleTenantRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("ModuleTenant introuvable"));
-
-        mt.setAvecTest(avecTest);
-
-        if (avecTest) {
-            if (seuilScore == null || dureeQCM == null) {
-                throw new RuntimeException("Seuil et durée obligatoires");
-            }
-            mt.setSeuilScore(seuilScore);
-            mt.setDureeQCM(dureeQCM);
-        } else {
-            mt.setSeuilScore(null);
-            mt.setDureeQCM(null);
+        for (ModuleTenant mt : modules) {
+            mt.setEstActif(!mt.isEstActif());
         }
 
-        return moduleTenantRepository.save(mt);
+        moduleTenantRepository.saveAll(modules);
     }*/
 
     @Transactional
@@ -126,6 +101,11 @@ public class ModuleTenantService {
 
         for (ModuleTenant mt : modules) {
             mt.setEstActif(!mt.isEstActif());
+
+            // 🚀 AJOUT : On vérifie l'état après l'inversion
+            if (!mt.isEstActif()) {
+                specialiteModuleRepository.deleteByModuleTenant_Id(mt.getId());
+            }
         }
 
         moduleTenantRepository.saveAll(modules);
@@ -150,7 +130,7 @@ public class ModuleTenantService {
         return moduleTenantRepository.saveAndFlush(mt);
     }
 
-    @Transactional
+    /*@Transactional
     public ModuleTenant toggleModule(Long id) {
         ModuleTenant mt = moduleTenantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("ModuleTenant introuvable"));
@@ -159,6 +139,21 @@ public class ModuleTenantService {
 
         // On force la synchronisation
         return moduleTenantRepository.saveAndFlush(mt);
+    }*/
+
+    @Transactional
+    public ModuleTenant toggleModule(Long id) {
+        ModuleTenant mt = moduleTenantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("ModuleTenant introuvable"));
+
+        mt.setEstActif(!mt.isEstActif());
+
+        // 🚀 AJOUT : Si on désactive, on nettoie les spécialités
+        if (!mt.isEstActif()) {
+            specialiteModuleRepository.deleteByModuleTenant_Id(id);
+        }
+
+        return moduleTenantRepository.saveAndFlush(mt);
     }
 
     @Transactional
@@ -166,10 +161,25 @@ public class ModuleTenantService {
         List<ModuleTenant> modules = moduleTenantRepository.findAllById(ids);
         for (ModuleTenant mt : modules) {
             mt.setEstActif(status);
+
+            // 🚀 AJOUT : Si le nouveau statut est désactivé (false)
+            if (!status) {
+                specialiteModuleRepository.deleteByModuleTenant_Id(mt.getId());
+            }
         }
         moduleTenantRepository.saveAll(modules);
         moduleTenantRepository.flush();
     }
+
+    /*@Transactional
+    public void bulkUpdateStatus(List<Long> ids, boolean status) {
+        List<ModuleTenant> modules = moduleTenantRepository.findAllById(ids);
+        for (ModuleTenant mt : modules) {
+            mt.setEstActif(status);
+        }
+        moduleTenantRepository.saveAll(modules);
+        moduleTenantRepository.flush();
+    }*/
 
 
 

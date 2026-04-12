@@ -23,16 +23,24 @@ public interface SpecialiteModuleRepository extends JpaRepository<SpecialiteModu
             "AND sm.moduleTenant.id = :modId")
     boolean existsBySpecAndModule(@Param("specId") Long specId, @Param("modId") Long modId);
 
-    // Suppression manuelle sécurisée
-    @Query("DELETE FROM SpecialiteModule sm " +
-            "WHERE sm.specialite.idSpecialite = :specId " +
-            "AND sm.moduleTenant.id = :modId")
-    void deleteBySpecAndModule(@Param("specId") Long specId, @Param("modId") Long modId);
+    @Modifying
+    @Query("DELETE FROM SpecialiteModule sm WHERE sm.moduleTenant.id = :moduleTenantId")
+    void deleteByModuleTenant_Id(Long moduleTenantId);
 
     @Modifying
     @Transactional
     @Query("UPDATE SpecialiteModule sm SET sm.modeAffichage = :mode " +
             "WHERE sm.specialite.idSpecialite = :specId")
     void updateModeBySpecialiteId(@Param("specId") Long specId, @Param("mode") String mode);
+
+
+    @Query("SELECT sm FROM SpecialiteModule sm " +
+            "JOIN sm.specialite s " +
+            "JOIN s.etablissements e " +
+            "WHERE e.idEtab = :idEtab")
+    List<SpecialiteModule> findByEtablissementId(@Param("idEtab") Long idEtab);
+
+
+
 
 }

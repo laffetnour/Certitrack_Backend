@@ -66,6 +66,7 @@ public class AdminTenantController {
                 .role(user.getRole())
                 .statut(user.isStatut())
                 .dateNais(user.getDateNais())
+                .idTenant(user.getTenant() != null ? user.getTenant().getIdTenant() : null)
                 .build();
     }
 

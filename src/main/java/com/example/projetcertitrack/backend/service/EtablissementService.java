@@ -67,6 +67,10 @@ public class EtablissementService {
         Etablissement etab = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Etablissement non trouvé"));
 
+        if (!etab.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
+            throw new RuntimeException("Accès refusé : Cet établissement ne vous appartient pas");
+        }
+
         etab.setStatut(!etab.isStatut());
 
 

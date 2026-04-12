@@ -47,4 +47,7 @@ public class ModuleTenant {
     @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private List<SessionTest> sessions = new ArrayList<>();
+
+    @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL)
+    private List<SpecialiteModule> specialiteModules;
 }

@@ -20,6 +20,11 @@ public class SpecialiteModuleService {
     private final SpecialiteRepository specialiteRepo;
     private final ModuleTenantRepository moduleTenantRepo;
 
+
+    public List<SpecialiteModule> getModulesByEtab(Long idEtab) {
+        return repository.findByEtablissementId(idEtab);
+    }
+
     @Transactional
     public void affecterModules(List<Long> specIds, List<Long> modIds, String mode, String adminName) {
         for (Long specId : specIds) {
