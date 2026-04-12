@@ -5,10 +5,7 @@ package com.example.projetcertitrack.backend.controller;
 import com.example.projetcertitrack.backend.dto.UpdateUserRequest;
 import com.example.projetcertitrack.backend.dto.UserReponse;
 import com.example.projetcertitrack.backend.entity.*;
-import com.example.projetcertitrack.backend.repository.EtablissementRepository;
-import com.example.projetcertitrack.backend.repository.InscriptionRepository;
-import com.example.projetcertitrack.backend.repository.TenantRepository;
-import com.example.projetcertitrack.backend.repository.UserRepository;
+import com.example.projetcertitrack.backend.repository.*;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -37,6 +34,9 @@ public class SuperAdminController {
 
     @Autowired
     private InscriptionRepository inscriptionRepository;
+
+    @Autowired
+    private  SpecialiteModuleRepository specialiteModuleRepository;
 
     @GetMapping("/admins")
     public ResponseEntity<List<UserReponse>> getAllAdmins() {
@@ -162,7 +162,7 @@ public class SuperAdminController {
 
 
 
-    @DeleteMapping("/tenant/{id}")
+    /*@DeleteMapping("/tenant/{id}")
     @Transactional
     public ResponseEntity<Void> deleteTenant(@PathVariable Long id) {
         Tenant tenant = tenantRepository.findById(id)
@@ -193,6 +193,43 @@ public class SuperAdminController {
         }
 
 
+        tenantRepository.delete(tenant);
+
+        return ResponseEntity.noContent().build();
+    }*/
+
+    @DeleteMapping("/tenant/{id}")
+    @Transactional
+    public ResponseEntity<Void> deleteTenant(@PathVariable Long id) {
+        Tenant tenant = tenantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Tenant non trouvé"));
+
+        // 1. Nettoyage des établissements et leurs dépendances
+        List<Etablissement> etabs = tenant.getEtablissements();
+        if (etabs != null) {
+            for (Etablissement etab : etabs) {
+                // Nettoyage de SpecialiteModule via le Repository
+                etab.getSpecialites().forEach(spec ->
+                        specialiteModuleRepository.deleteBySpecialiteId(spec.getIdSpecialite())
+                );
+
+                // Dissociation manuelle des utilisateurs (table de jointure ManyToMany)
+                etab.getUtilisateurs().clear();
+                etablissementRepository.saveAndFlush(etab); // Force la mise à jour SQL
+            }
+            etablissementRepository.deleteAllInBatch(etabs);
+        }
+
+        // 2. Nettoyage des utilisateurs
+        List<Utilisateur> utilisateurs = utilisateurRepository.findByTenant(tenant);
+        for (Utilisateur user : utilisateurs) {
+            if (user instanceof Candidat candidat && candidat.getInscriptions() != null) {
+                inscriptionRepository.deleteAll(candidat.getInscriptions());
+            }
+        }
+        utilisateurRepository.deleteAllInBatch(utilisateurs);
+
+        // 3. Suppression finale
         tenantRepository.delete(tenant);
 
         return ResponseEntity.noContent().build();

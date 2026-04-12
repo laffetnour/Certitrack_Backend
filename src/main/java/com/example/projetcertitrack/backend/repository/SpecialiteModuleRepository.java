@@ -40,6 +40,12 @@ public interface SpecialiteModuleRepository extends JpaRepository<SpecialiteModu
             "WHERE e.idEtab = :idEtab")
     List<SpecialiteModule> findByEtablissementId(@Param("idEtab") Long idEtab);
 
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM SpecialiteModule sm WHERE sm.specialite.idSpecialite = :specId")
+    void deleteBySpecialiteId(@Param("specId") Long specId);
+
+
 
 
 
