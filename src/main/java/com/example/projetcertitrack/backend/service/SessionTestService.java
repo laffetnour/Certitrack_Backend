@@ -30,7 +30,7 @@ public class SessionTestService {
         return sessionTestRepository.findAll();
     }*/
 
-    public void updateSessionStates() {
+    /*public void updateSessionStates() {
         List<SessionTest> sessions = sessionTestRepository.findAll();
         Date today = new Date();
 
@@ -43,7 +43,7 @@ public class SessionTestService {
         }
 
         sessionTestRepository.saveAll(sessions);
-    }
+    }*/
 
    /* public List<SessionTest> getAllSessions() {
         updateSessionStates();
@@ -131,6 +131,7 @@ public class SessionTestService {
             throw new RuntimeException("Date fin doit être après date début");
         }
 
+        // Dans SessionTestService.java
         List<SessionTest> conflicts = sessionTestRepository
                 .findByModuleTenantIdAndDateDebutLessThanEqualAndDateFinGreaterThanEqual(
                         moduleTenantId,
@@ -138,7 +139,7 @@ public class SessionTestService {
                         sessionTest.getDateDebut()
                 );
 
-        if (!conflicts.isEmpty()) {
+        if (conflicts != null && !conflicts.isEmpty()) {
             throw new RuntimeException("Une session existe déjà dans cet intervalle pour ce module");
         }
 
@@ -319,7 +320,7 @@ public class SessionTestService {
         return moduleTenantRepository.findActiveWithTest(tenantId);
     }
 
-    public List<SessionTest> getSessionsByUserTenant(Long userId) {
+    /*public List<SessionTest> getSessionsByUserTenant(Long userId) {
 
         Utilisateur user = utilisateurRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
@@ -333,5 +334,53 @@ public class SessionTestService {
         updateSessionStates();
 
         return sessionTestRepository.findByTenantId(tenantId);
+    }*/
+
+   /* public List<SessionTest> getSessionsByUserTenant(Long userId) {
+        Utilisateur user = utilisateurRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        Long tenantId = user.getTenant().getIdTenant();
+
+        // On ne met à jour QUE les sessions de ce tenant spécifique
+        updateSessionStatesByTenant(tenantId);
+
+        return sessionTestRepository.findByTenantId(tenantId);
+    }
+
+    private void updateSessionStatesByTenant(Long tenantId) {
+        List<SessionTest> sessions = sessionTestRepository.findByTenantId(tenantId);
+        Date today = new Date();
+
+        for (SessionTest s : sessions) {
+            EtatSession nouvelEtat = s.getDateFin().before(today) ? EtatSession.cloturee : EtatSession.enCours;
+            if (s.getEtat() != nouvelEtat) {
+                s.setEtat(nouvelEtat);
+                sessionTestRepository.save(s); // Sauvegarde uniquement si nécessaire
+            }
+        }
+    }*/
+
+    public List<SessionTest> getSessionsByUserTenant(Long userId) {
+
+        Utilisateur user = utilisateurRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        Long tenantId = user.getTenant().getIdTenant();
+
+        // ✅ NE PAS modifier la base dans un GET
+        List<SessionTest> sessions = sessionTestRepository.findByTenantId(tenantId);
+
+        Date today = new Date();
+
+        for (SessionTest s : sessions) {
+            if (s.getDateFin().before(today)) {
+                s.setEtat(EtatSession.cloturee);
+            } else {
+                s.setEtat(EtatSession.enCours);
+            }
+        }
+
+        return sessions;
     }
 }

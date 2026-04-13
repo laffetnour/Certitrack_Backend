@@ -83,14 +83,18 @@ public class SessionTestController {
     public ResponseEntity<List<SessionTest>> getAllSessions() {
         return ResponseEntity.ok(sessionTestService.getAllSessions());
     }*/
-    @GetMapping("/my-sessions/{userId}")
+    /*@GetMapping("/my-sessions/{userId}")
     public ResponseEntity<List<SessionTest>> getMySessions(@PathVariable Long userId) {
         return ResponseEntity.ok(sessionTestService.getSessionsByUserTenant(userId));
-    }
+    }*/
 
     @GetMapping("/active-with-test/user/{userId}")
     public ResponseEntity<List<ModuleTenant>> getActiveModulesByUser(@PathVariable Long userId) {
         List<ModuleTenant> modules = sessionTestService.getActiveModulesByUserTenant(userId);
         return ResponseEntity.ok(modules);
+    }
+    @GetMapping("/my-sessions/{userId}")
+    public ResponseEntity<List<SessionTest>> getMySessions(@PathVariable Long userId) {
+        return ResponseEntity.ok(sessionTestService.getSessionsByUserTenant(userId));
     }
 }

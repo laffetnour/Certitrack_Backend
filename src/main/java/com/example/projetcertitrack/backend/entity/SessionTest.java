@@ -43,9 +43,13 @@ public class SessionTest {
     @JsonBackReference
     private ModuleTenant moduleTenant;*/
 
-    @ManyToOne
+    /*@ManyToOne
     @JoinColumn(name = "module_tenant_id", nullable = false)
     @JsonIgnoreProperties("sessions") // On ignore juste la liste des sessions dans ModuleTenant
+    private ModuleTenant moduleTenant;*/
+    @ManyToOne
+    @JoinColumn(name = "module_tenant_id", nullable = false)
+    @JsonIgnoreProperties({"sessions", "tenant"}) // Empêche de charger les listes du parent
     private ModuleTenant moduleTenant;
 
     @OneToMany(mappedBy = "sessionTest", cascade = CascadeType.ALL, orphanRemoval = true)
