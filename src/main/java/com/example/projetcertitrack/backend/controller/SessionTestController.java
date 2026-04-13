@@ -33,28 +33,59 @@ public class SessionTestController {
         return ResponseEntity.ok(sessionTestService.getSessionById(id));
     }
 
-    @PostMapping("/add/{moduleTenantId}")
+    /*@PostMapping("/add/{moduleTenantId}")
     public ResponseEntity<SessionTest> addSessionTest(
             @PathVariable Long moduleTenantId,
             @RequestBody SessionTest sessionTest) {
         return ResponseEntity.ok(sessionTestService.addSessionTest(moduleTenantId, sessionTest));
+    }*/
+    @PostMapping("/add/{moduleTenantId}/{userId}")
+    public ResponseEntity<SessionTest> addSessionTest(
+            @PathVariable Long moduleTenantId,
+            @PathVariable Long userId,
+            @RequestBody SessionTest sessionTest) {
+
+        return ResponseEntity.ok(
+                sessionTestService.addSessionTest(moduleTenantId, sessionTest, userId)
+        );
     }
 
-    @PutMapping("/update/{id}")
+    /*@PutMapping("/update/{id}")
     public ResponseEntity<SessionTest> updateSession(
             @PathVariable Long id,
             @RequestBody SessionTest sessionTest) {
         return ResponseEntity.ok(sessionTestService.updateSession(id, sessionTest));
+    }*/
+    @PutMapping("/update/{id}/{userId}")
+    public ResponseEntity<SessionTest> updateSession(
+            @PathVariable Long id,
+            @PathVariable Long userId,
+            @RequestBody SessionTest sessionTest) {
+
+        return ResponseEntity.ok(sessionTestService.updateSession(id, sessionTest, userId));
     }
 
-    @DeleteMapping("/delete/{id}")
+    /*@DeleteMapping("/delete/{id}")
     public ResponseEntity<?> deleteSession(@PathVariable Long id) {
         sessionTestService.deleteSession(id);
         return ResponseEntity.ok().build();
+    }*/
+
+    @DeleteMapping("/delete/{id}/{userId}")
+    public ResponseEntity<?> deleteSession(
+            @PathVariable Long id,
+            @PathVariable Long userId) {
+
+        sessionTestService.deleteSession(id, userId);
+        return ResponseEntity.ok().build();
     }
-    @GetMapping("/all")
+    /*@GetMapping("/all")
     public ResponseEntity<List<SessionTest>> getAllSessions() {
         return ResponseEntity.ok(sessionTestService.getAllSessions());
+    }*/
+    @GetMapping("/my-sessions/{userId}")
+    public ResponseEntity<List<SessionTest>> getMySessions(@PathVariable Long userId) {
+        return ResponseEntity.ok(sessionTestService.getSessionsByUserTenant(userId));
     }
 
     @GetMapping("/active-with-test/user/{userId}")

@@ -21,5 +21,10 @@ public interface SessionTestRepository extends JpaRepository<SessionTest, Long> 
 
     List<SessionTest> findByEtat(EtatSession etat);
 
+    //ajouter
+
+    @Query("SELECT s FROM SessionTest s WHERE s.moduleTenant.tenant.idTenant = :tenantId")
+    List<SessionTest> findByTenantId(@Param("tenantId") Long tenantId);
+
 
 }
