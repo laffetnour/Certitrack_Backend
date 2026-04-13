@@ -46,6 +46,10 @@ public interface SpecialiteModuleRepository extends JpaRepository<SpecialiteModu
     void deleteBySpecialiteId(@Param("specId") Long specId);
 
 
+    @Modifying
+    @Query("DELETE FROM SpecialiteModule sm WHERE sm.moduleTenant.id = :mtId")
+    void deleteByModuleTenantId(@Param("mtId") Long mtId);
+
 
 
 

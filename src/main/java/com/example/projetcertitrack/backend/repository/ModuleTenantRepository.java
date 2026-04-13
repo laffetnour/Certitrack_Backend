@@ -1,6 +1,7 @@
 package com.example.projetcertitrack.backend.repository;
 
 import com.example.projetcertitrack.backend.entity.ModuleTenant;
+import com.example.projetcertitrack.backend.entity.Tenant;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -39,4 +40,7 @@ public interface ModuleTenantRepository extends JpaRepository<ModuleTenant, Long
             "LEFT JOIN FETCH sm.specialite " +           // On force la récupération du nom de la spécialité
             "WHERE mt.tenant.id = :tenantId")
     List<ModuleTenant> findByTenantIdWithSpecs(@Param("tenantId") Long tenantId);
+
+
+    List<ModuleTenant> findByTenant(Tenant tenant);
 }

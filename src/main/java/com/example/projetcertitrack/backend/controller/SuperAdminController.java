@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -37,6 +38,10 @@ public class SuperAdminController {
 
     @Autowired
     private  SpecialiteModuleRepository specialiteModuleRepository;
+
+    @Autowired
+
+    private ModuleTenantRepository moduleTenantRepository;
 
     @GetMapping("/admins")
     public ResponseEntity<List<UserReponse>> getAllAdmins() {
@@ -160,81 +165,35 @@ public class SuperAdminController {
         return ResponseEntity.ok().build();
     }
 
-
-
-    /*@DeleteMapping("/tenant/{id}")
-    @Transactional
-    public ResponseEntity<Void> deleteTenant(@PathVariable Long id) {
-        Tenant tenant = tenantRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tenant non trouvé"));
-
-
-        List<Utilisateur> utilisateurs = utilisateurRepository.findByTenant(tenant);
-
-        for (Utilisateur user : utilisateurs) {
-
-            if (user instanceof Candidat candidat) {
-                if (candidat.getInscriptions() != null) {
-                    inscriptionRepository.deleteAll(candidat.getInscriptions());
-                }
-            }
-
-
-            user.getEtablissements().clear();
-            utilisateurRepository.save(user); // Synchronise la table de jointure
-        }
-
-
-        utilisateurRepository.deleteAll(utilisateurs);
-
-
-        if (tenant.getEtablissements() != null) {
-            etablissementRepository.deleteAll(tenant.getEtablissements());
-        }
-
-
-        tenantRepository.delete(tenant);
-
-        return ResponseEntity.noContent().build();
-    }*/
-
     @DeleteMapping("/tenant/{id}")
     @Transactional
-    public ResponseEntity<Void> deleteTenant(@PathVariable Long id) {
+    public ResponseEntity<?> deleteTenant(@PathVariable Long id) {
         Tenant tenant = tenantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Tenant non trouvé"));
 
-        // 1. Nettoyage des établissements et leurs dépendances
-        List<Etablissement> etabs = tenant.getEtablissements();
-        if (etabs != null) {
-            for (Etablissement etab : etabs) {
-                // Nettoyage de SpecialiteModule via le Repository
-                etab.getSpecialites().forEach(spec ->
-                        specialiteModuleRepository.deleteBySpecialiteId(spec.getIdSpecialite())
-                );
-
-                // Dissociation manuelle des utilisateurs (table de jointure ManyToMany)
-                etab.getUtilisateurs().clear();
-                etablissementRepository.saveAndFlush(etab); // Force la mise à jour SQL
-            }
-            etablissementRepository.deleteAllInBatch(etabs);
+        // 1. Vérification des établissements
+        if (tenant.getEtablissements() != null && !tenant.getEtablissements().isEmpty()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Interdit : Il y a " + tenant.getEtablissements().size() + " établissement(s) lié(s).");
         }
 
-        // 2. Nettoyage des utilisateurs
+        // 2. Vérification des modules tenant
+        List<ModuleTenant> modules = moduleTenantRepository.findByTenant(tenant);
+        if (modules != null && !modules.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT) // 409 Conflict
+                    .body("Veuillez supprimer les modules existants dans ce tenant d'abord.");
+        }
+
+        // 3. Si on arrive ici, le tenant est vraiment vide
+        // On nettoie les utilisateurs restants (Admins tenant par exemple)
         List<Utilisateur> utilisateurs = utilisateurRepository.findByTenant(tenant);
-        for (Utilisateur user : utilisateurs) {
-            if (user instanceof Candidat candidat && candidat.getInscriptions() != null) {
-                inscriptionRepository.deleteAll(candidat.getInscriptions());
-            }
+        if (!utilisateurs.isEmpty()) {
+            utilisateurRepository.deleteAllInBatch(utilisateurs);
         }
-        utilisateurRepository.deleteAllInBatch(utilisateurs);
 
-        // 3. Suppression finale
         tenantRepository.delete(tenant);
-
         return ResponseEntity.noContent().build();
     }
-
 
 
 
@@ -256,13 +215,33 @@ public class SuperAdminController {
     }
 
 
-
     @PostMapping("/tenants/delete-bulk")
-    @Transactional
-    public ResponseEntity<Void> deleteTenants(@RequestBody List<Long> ids) {
+    public ResponseEntity<?> deleteTenants(@RequestBody List<Long> ids) {
+        int supprimés = 0;
+        boolean erreurModules = false;
+        boolean erreurEtab = false;
+
         for (Long id : ids) {
-            deleteTenant(id);
+
+                // On appelle la méthode unitaire (qui elle reste @Transactional)
+                ResponseEntity<?> response = deleteTenant(id);
+
+                if (response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.OK) {
+                    supprimés++;
+                } else if (response.getStatusCode() == HttpStatus.CONFLICT) {
+                    erreurModules = true;
+                } else if (response.getStatusCode() == HttpStatus.FORBIDDEN) {
+                    erreurEtab = true;
+                }
+
         }
+        if (erreurModules) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Certains tenants ont des modules.");
+        }
+        if (erreurEtab) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Certains tenants ont des établissements.");
+        }
+
         return ResponseEntity.ok().build();
     }
 
