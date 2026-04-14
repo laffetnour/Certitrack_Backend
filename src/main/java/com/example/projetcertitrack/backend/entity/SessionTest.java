@@ -52,7 +52,7 @@ public class SessionTest {
     @JsonIgnoreProperties({"sessions", "tenant"}) // Empêche de charger les listes du parent
     private ModuleTenant moduleTenant;
 
-    @OneToMany(mappedBy = "sessionTest", cascade = CascadeType.ALL, orphanRemoval = true)
+    /*@OneToMany(mappedBy = "sessionTest", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore // ou JsonManagedReference si tu veux gérer la sérialisation
-    private List<Inscription> inscriptions;
+    private List<Inscription> inscriptions;*/
 }

@@ -64,6 +64,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin-tenant/**").hasRole("adminTenant")
                         .requestMatchers("/api/directeur/**").hasRole("directeurEtab")
                         .requestMatchers("/api/specialite-modules/**").hasRole("directeurEtab")
+                        .requestMatchers("/api/sessions-inscription/**").hasRole("adminTenant")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session ->

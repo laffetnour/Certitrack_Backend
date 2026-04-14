@@ -13,6 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 public class LoginResponse {
     private Long idUtilisateur;
+    private Long idTenant;
     private String username;
     private String role;
     private boolean statut;
