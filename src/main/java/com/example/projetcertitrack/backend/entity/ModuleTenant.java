@@ -2,6 +2,7 @@ package com.example.projetcertitrack.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.example.projetcertitrack.backend.entity.Module;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
@@ -45,7 +46,9 @@ public class ModuleTenant {
     private Module module;
 
     @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonManagedReference
+    /*@JsonManagedReference
+    private List<SessionTest> sessions = new ArrayList<>();*/
+    @JsonIgnore
     private List<SessionTest> sessions = new ArrayList<>();
 
     @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL)
