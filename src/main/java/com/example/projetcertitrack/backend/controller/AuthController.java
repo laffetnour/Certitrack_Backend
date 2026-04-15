@@ -148,7 +148,8 @@ public class AuthController {
                 .prenom(user.getPrenom())
                 .photo(user.getPhoto())
                 .contacts(user.getContacts())
-                .idTenant(user.getTenant().getIdTenant())
+                //.idTenant(user.getTenant().getIdTenant())
+                .idTenant(user.getTenant() != null ? user.getTenant().getIdTenant() : null)
                 .etablissements(user.getEtablissements())
                 .build();
     }

@@ -27,7 +27,14 @@ public class EtablissementController {
     public List<Etablissement> getAll() {
         return repository.findActiveEtablissementsWithActiveTenant();
     }*/
+
+
     private final UserRepository userRepository; // Ajoutez ceci
+
+    @GetMapping("/public/all")
+    public List<Etablissement> getAllPublic() {
+        return repository.findAll();
+    }
 
     @GetMapping
     public List<Etablissement> getAll() {
