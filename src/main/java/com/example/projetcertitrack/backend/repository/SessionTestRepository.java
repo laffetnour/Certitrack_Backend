@@ -1,8 +1,6 @@
-package com.example.projetcertitrack.backend.repository;
+/*package com.example.projetcertitrack.backend.repository;
 
 import com.example.projetcertitrack.backend.entity.EtatSession;
-import com.example.projetcertitrack.backend.entity.ModuleTenant;
-import com.example.projetcertitrack.backend.entity.SessionTest;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -27,4 +25,4 @@ public interface SessionTestRepository extends JpaRepository<SessionTest, Long> 
     List<SessionTest> findByTenantId(@Param("tenantId") Long tenantId);
 
 
-}
+}*/

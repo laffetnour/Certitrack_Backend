@@ -10,7 +10,10 @@ import java.util.List;
 @Repository
 public interface InscriptionRepository extends JpaRepository<Inscription, Long> {
     List<Inscription> findByCandidat_IdUtilisateur(Long idCandidat);
-
+/*
     // Vérifier si le candidat est déjà inscrit pour éviter les doublons
-    boolean existsByCandidat_IdUtilisateurAndSessionInscription_Id(Long idCandidat, Long sessionId);
+    boolean existsByCandidat_IdUtilisateurAndSessionInscription_Id(Long idCandidat, Long sessionId);*/
+
+    // ✅ CORRECT : on utilise "session"
+    boolean existsByCandidat_IdUtilisateurAndSession_Id(Long idCandidat, Long sessionId);
 }

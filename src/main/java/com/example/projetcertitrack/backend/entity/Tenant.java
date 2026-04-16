@@ -22,6 +22,13 @@ public class Tenant {
     private Long idTenant;
     private String nom;
     private boolean statut;
+    @Lob
+    @Column(name = "logo", columnDefinition = "LONGTEXT")
+    private String logo;
+
+    @Lob
+    @Column(name = "banniere", columnDefinition = "LONGTEXT")
+    private String banniere;
 
 
     @OneToMany(mappedBy = "tenant", cascade = CascadeType.ALL, orphanRemoval = true)

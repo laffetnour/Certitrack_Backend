@@ -28,7 +28,10 @@ public class Inscription {
     @JoinColumn(name = "candidat_id")
     private Utilisateur candidat;
 
-    @ManyToOne
+    /*@ManyToOne
     @JoinColumn(name = "session_insc_id")
-    private SessionInscription sessionInscription;
+    private SessionInscription sessionInscription;*/
+    @ManyToOne
+    @JoinColumn(name = "session_id")
+    private Session session;
 }

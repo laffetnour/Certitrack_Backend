@@ -45,11 +45,14 @@ public class ModuleTenant {
     @JsonIgnoreProperties({"moduleTenants", "hibernateLazyInitializer", "handler"})
     private Module module;
 
-    @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL, orphanRemoval = true)
-    /*@JsonManagedReference
-    private List<SessionTest> sessions = new ArrayList<>();*/
+    /*@OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL, orphanRemoval = true)
+
     @JsonIgnore
-    private List<SessionTest> sessions = new ArrayList<>();
+    private List<SessionTest> sessions = new ArrayList<>();*/
+
+    @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Session> sessions;
 
     @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL)
     private List<SpecialiteModule> specialiteModules;

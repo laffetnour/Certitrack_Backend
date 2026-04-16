@@ -1,6 +1,5 @@
-package com.example.projetcertitrack.backend.repository;
+/*package com.example.projetcertitrack.backend.repository;
 
-import com.example.projetcertitrack.backend.entity.SessionInscription;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -8,7 +7,6 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface SessionInscriptionRepository extends JpaRepository<SessionInscription, Long> {
@@ -42,4 +40,4 @@ public interface SessionInscriptionRepository extends JpaRepository<SessionInscr
             @Param("moduleTenantId") Long moduleTenantId,
             @Param("nouvelleDateDebut") LocalDateTime nouvelleDateDebut,
             @Param("currentId") Long currentId);
-}
+}*/

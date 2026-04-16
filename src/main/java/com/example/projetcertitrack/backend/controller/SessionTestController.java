@@ -1,7 +1,6 @@
-package com.example.projetcertitrack.backend.controller;
+/*package com.example.projetcertitrack.backend.controller;
 
 import com.example.projetcertitrack.backend.entity.ModuleTenant;
-import com.example.projetcertitrack.backend.entity.SessionTest;
 import com.example.projetcertitrack.backend.entity.EtatSession;
 import com.example.projetcertitrack.backend.service.SessionTestService;
 import lombok.RequiredArgsConstructor;
@@ -33,12 +32,7 @@ public class SessionTestController {
         return ResponseEntity.ok(sessionTestService.getSessionById(id));
     }
 
-    /*@PostMapping("/add/{moduleTenantId}")
-    public ResponseEntity<SessionTest> addSessionTest(
-            @PathVariable Long moduleTenantId,
-            @RequestBody SessionTest sessionTest) {
-        return ResponseEntity.ok(sessionTestService.addSessionTest(moduleTenantId, sessionTest));
-    }*/
+
     @PostMapping("/add/{moduleTenantId}/{userId}")
     public ResponseEntity<SessionTest> addSessionTest(
             @PathVariable Long moduleTenantId,
@@ -50,12 +44,7 @@ public class SessionTestController {
         );
     }
 
-    /*@PutMapping("/update/{id}")
-    public ResponseEntity<SessionTest> updateSession(
-            @PathVariable Long id,
-            @RequestBody SessionTest sessionTest) {
-        return ResponseEntity.ok(sessionTestService.updateSession(id, sessionTest));
-    }*/
+
     @PutMapping("/update/{id}/{userId}")
     public ResponseEntity<SessionTest> updateSession(
             @PathVariable Long id,
@@ -65,11 +54,7 @@ public class SessionTestController {
         return ResponseEntity.ok(sessionTestService.updateSession(id, sessionTest, userId));
     }
 
-    /*@DeleteMapping("/delete/{id}")
-    public ResponseEntity<?> deleteSession(@PathVariable Long id) {
-        sessionTestService.deleteSession(id);
-        return ResponseEntity.ok().build();
-    }*/
+
 
     @DeleteMapping("/delete/{id}/{userId}")
     public ResponseEntity<?> deleteSession(
@@ -79,14 +64,7 @@ public class SessionTestController {
         sessionTestService.deleteSession(id, userId);
         return ResponseEntity.ok().build();
     }
-    /*@GetMapping("/all")
-    public ResponseEntity<List<SessionTest>> getAllSessions() {
-        return ResponseEntity.ok(sessionTestService.getAllSessions());
-    }*/
-    /*@GetMapping("/my-sessions/{userId}")
-    public ResponseEntity<List<SessionTest>> getMySessions(@PathVariable Long userId) {
-        return ResponseEntity.ok(sessionTestService.getSessionsByUserTenant(userId));
-    }*/
+
 
     @GetMapping("/active-with-test/user/{userId}")
     public ResponseEntity<List<ModuleTenant>> getActiveModulesByUser(@PathVariable Long userId) {
@@ -97,4 +75,4 @@ public class SessionTestController {
     public ResponseEntity<List<SessionTest>> getMySessions(@PathVariable Long userId) {
         return ResponseEntity.ok(sessionTestService.getSessionsByUserTenant(userId));
     }
-}
+}*/

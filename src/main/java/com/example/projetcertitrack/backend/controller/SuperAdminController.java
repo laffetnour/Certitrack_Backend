@@ -151,6 +151,8 @@ public class SuperAdminController {
                 .orElseThrow(() -> new RuntimeException("Tenant non trouvé"));
 
         tenant.setNom(tenantDetails.getNom());
+        tenant.setLogo(tenantDetails.getLogo());
+        tenant.setBanniere(tenantDetails.getBanniere());
 
 
         return ResponseEntity.ok(tenantRepository.save(tenant));
