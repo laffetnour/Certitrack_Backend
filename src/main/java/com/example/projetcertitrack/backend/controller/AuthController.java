@@ -36,43 +36,87 @@ public class AuthController {
     private final EtablissementRepository etablissementRepository;
     private final SpecialiteRepository specialiteRepository;
     private final EmailService emailService;
-
-    private final Map<String, String> verificationCodes = new HashMap<>();
-
-
-    /*@PostMapping("/send-otp")
-// On utilise Map<String, String> pour recevoir l'email proprement du front
-    public ResponseEntity<?> sendOtp(@RequestBody Map<String, String> payload) {
-        String email = payload.get("email");
-        if (email == null) return ResponseEntity.badRequest().body("Email requis");
-
-        String code = emailService.generateCode();
-        verificationCodes.put(email, code);
-        emailService.sendCodeEmail(email, code);
-
-        return ResponseEntity.ok(Map.of("message", "Code envoyé avec succès"));
-    }*/
+    private final UserRepository userRepository;
 
 
-    @PostMapping("/send-otp")
-    public ResponseEntity<?> sendCode(@RequestBody Map<String, String> payload) {
-        String email = payload.get("email");
+    private final Map<String, RegisterRequest> pendingRegistrations = new HashMap<>();
+    private final Map<String, String> verificationTokens = new HashMap<>();
 
-        // 1. Force la suppression de l'ancien code s'il existe
-        verificationCodes.remove(email);
 
-        // 2. Génère et stocke le nouveau
-        String code = emailService.generateCode();
-        verificationCodes.put(email, code);
 
-        emailService.sendCodeEmail(email, code);
-        return ResponseEntity.ok(Map.of("message", "Nouveau code envoyé"));
+    @PostMapping("/send-verification-link")
+    public ResponseEntity<?> sendVerificationLink(@RequestBody RegisterRequest request) {
+        if (userRepository.existsByEmailProfessionnel(request.getUsername())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "EMAIL_EXISTS"));
+        }
+        String token = java.util.UUID.randomUUID().toString();
+
+        // CRUCIAL : C'est ici qu'on met l'objet dans la map
+        pendingRegistrations.put(token, request);
+        verificationTokens.put(request.getUsername(), token);
+
+        emailService.sendVerificationEmail(request.getUsername(), token);
+        return ResponseEntity.ok(Map.of("token_debug", token)); // Ajoutez ceci pour tester dans Postman
     }
 
-    @PostMapping("/signup")
+    @GetMapping("/verify")
+    public ResponseEntity<?> verifyAccount(@RequestParam("token") String token) {
+        // 1. On récupère l'objet RegisterRequest via le token
+        RegisterRequest request = pendingRegistrations.get(token);
+
+        if (request == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "Le lien est invalide ou a expiré."));
+        }
+
+        // 2. Traitement et Sauvegarde en BDD
+        Etablissement etab = etablissementRepository.findById(request.getEtablissementId())
+                .orElseThrow(() -> new RuntimeException("Etablissement introuvable"));
+
+        Specialite specialite = specialiteRepository.findById(request.getSpecialiteId())
+                .orElseThrow(() -> new RuntimeException("Spécialité introuvable"));
+
+        Utilisateur user = Utilisateur.builder()
+                .nom(request.getNom())
+                .prenom(request.getPrenom())
+                .emailProfessionnel(request.getUsername())
+                .motDePasse(passwordEncoder.encode(request.getPassword()))
+                .dateNais(LocalDate.parse(request.getDateNais()))
+                .role(Role.Candidat)
+                .statut(false) // Actif une fois vérifié
+                .etablissements(List.of(etab))
+                .specialite(specialite)
+                .tenant(etab.getTenant())
+                .build();
+
+        // Gestion du Contact
+        typeContact type = new typeContact();
+        type.setNumTel(request.getNumTel());
+        type.setEmailPersonnel(request.getEmailPersonnel());
+        Contact contact = new Contact();
+        contact.setType(type);
+        contact.setUtilisateur(user);
+        user.setContacts(List.of(contact));
+
+        // SAUVEGARDE FINALE
+        repository.save(user);
+
+        emailService.sendThankYouEmail(user.getEmailProfessionnel(), user.getNom(), user.getPrenom());
+
+        // 3. Nettoyage
+        pendingRegistrations.remove(token);
+        verificationTokens.remove(request.getUsername());
+
+        return ResponseEntity.ok(Map.of("message", "Inscription validée et compte créé !"));
+    }
+
+
+
+    /*@PostMapping("/signup")
     public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
 
-        String storedCode = verificationCodes.get(request.getUsername());
+        String storedCode = verificationLien.get(request.getUsername());
         if (storedCode == null || !storedCode.equals(request.getVerificationCode())) {
             return ResponseEntity.badRequest().body("Code de vérification incorrect ou expiré.");
         }
@@ -113,11 +157,11 @@ public class AuthController {
 
         user.setContacts(List.of(contact));
         repository.save(user);
-        verificationCodes.remove(request.getUsername());
+        verificationLien.remove(request.getUsername());
 
         return ResponseEntity.ok(Map.of("message", "Inscription réussie !"));
         //return "Inscription réussie !";
-    }
+    }*/
 
 
     @PostMapping("/login")

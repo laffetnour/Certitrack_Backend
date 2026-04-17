@@ -9,6 +9,7 @@ import com.example.projetcertitrack.backend.entity.Specialite;
 import com.example.projetcertitrack.backend.entity.Utilisateur;
 import com.example.projetcertitrack.backend.repository.SpecialiteRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
+import com.example.projetcertitrack.backend.service.EmailService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -30,6 +31,7 @@ public class AdminController {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final SpecialiteRepository specialiteRepository;
+    private final EmailService emailService;
 
 
     private Etablissement getEtablissementAdmin() {
@@ -135,6 +137,14 @@ public class AdminController {
                 .map(user -> {
                     user.setStatut(!user.isStatut());
                     Utilisateur updatedUser = userRepository.save(user);
+
+                    emailService.sendStatusUpdateEmail(
+                            updatedUser.getEmailProfessionnel(),
+                            updatedUser.getNom(),
+                            updatedUser.getPrenom(),
+                            updatedUser.isStatut()
+                    );
+
                     return ResponseEntity.ok(mapToDTO(updatedUser));
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -144,7 +154,11 @@ public class AdminController {
     @PutMapping("/candidats/activate-multiple")
     public ResponseEntity<String> activateMultiple(@RequestBody List<Long> ids) {
         List<Utilisateur> users = userRepository.findAllById(ids);
-        users.forEach(user -> user.setStatut(true));
+        users.forEach(user -> {
+            user.setStatut(true);
+            emailService.sendStatusUpdateEmail(user.getEmailProfessionnel(), user.getNom(), user.getPrenom(), true);
+        });
+
         userRepository.saveAll(users);
         return ResponseEntity.ok(users.size() + " candidats activés");
     }
@@ -153,7 +167,10 @@ public class AdminController {
     @PutMapping("/candidats/deactivate-multiple")
     public ResponseEntity<String> deactivateMultiple(@RequestBody List<Long> ids) {
         List<Utilisateur> users = userRepository.findAllById(ids);
-        users.forEach(user -> user.setStatut(false));
+        users.forEach(user ->{ user.setStatut(false);
+            emailService.sendStatusUpdateEmail(user.getEmailProfessionnel(), user.getNom(), user.getPrenom(), false);
+
+        });
         userRepository.saveAll(users);
         return ResponseEntity.ok(users.size() + " candidats désactivés");
     }
