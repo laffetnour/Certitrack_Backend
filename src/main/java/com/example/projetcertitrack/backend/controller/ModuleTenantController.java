@@ -62,9 +62,10 @@ public class ModuleTenantController {
     public ResponseEntity<ModuleTenant> configTest(
             @PathVariable Long id,
             @RequestParam boolean avecTest,
-            @RequestParam(required = false) Integer seuilScore
+            @RequestParam(required = false) Integer seuilScore,
+            @RequestParam Integer capacite
     ) {
-        ModuleTenant mt = moduleTenantService.configTest(id, avecTest, seuilScore);
+        ModuleTenant mt = moduleTenantService.configTest(id, avecTest, seuilScore,capacite);
         return ResponseEntity.ok(mt);
     }
 

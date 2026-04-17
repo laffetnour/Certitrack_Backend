@@ -5,6 +5,7 @@ import com.example.projetcertitrack.backend.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -27,13 +28,19 @@ public class SessionInscService {
 
         Date today = new Date();
 
-        for (Session s : sessions) {
-            if (s.getDateFin().before(today)) {
+
+
+        /*for (Session s : sessions) {
+
+            if (today.before(s.getDateDebut())) {
+                s.setEtat(EtatSession.planifiee);
+            } else if (today.after(s.getDateFin())) {
                 s.setEtat(EtatSession.cloturee);
             } else {
                 s.setEtat(EtatSession.enCours);
             }
-        }
+        }*/
+        sessions.forEach(Session::updateEtat);
 
         return sessions;
     }
@@ -43,13 +50,18 @@ public class SessionInscService {
         Date today = new Date();
 
         // 🔥 Ajoutez cette boucle pour calculer l'état avant de renvoyer la liste
-        for (Session s : sessions) {
-            if (s.getDateFin() != null && s.getDateFin().before(today)) {
+
+        /*for (Session s : sessions) {
+
+            if (today.before(s.getDateDebut())) {
+                s.setEtat(EtatSession.planifiee);
+            } else if (today.after(s.getDateFin())) {
                 s.setEtat(EtatSession.cloturee);
             } else {
                 s.setEtat(EtatSession.enCours);
             }
-        }
+        }*/
+        sessions.forEach(Session::updateEtat);
         return sessions;
     }
 
@@ -57,6 +69,10 @@ public class SessionInscService {
 
         ModuleTenant mt = moduleTenantRepository.findById(moduleTenantId)
                 .orElseThrow();
+
+        if (!mt.isEstActif()) {
+            throw new RuntimeException("Vous devez activer le module avant d'ajouter une session.");
+        }
 
         Utilisateur user = userRepository.findById(userId)
                 .orElseThrow();
@@ -95,6 +111,9 @@ public class SessionInscService {
 
         session.setModuleTenant(mt);
 
+
+
+
         return sessionRepository.save(session);
     }
 
@@ -117,6 +136,8 @@ public class SessionInscService {
         s.setDateFin(updated.getDateFin());
         s.setDureeMax(updated.getDureeMax());
         s.setNbreQuestionTechnique(updated.getNbreQuestionTechnique());
+
+
 
 
         return sessionRepository.save(s);

@@ -50,10 +50,13 @@ public class ModuleTenant {
     @JsonIgnore
     private List<SessionTest> sessions = new ArrayList<>();*/
 
-    @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL)
-    @JsonIgnore
+    //@OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL, orphanRemoval = true)
+    //@JsonIgnore
+    @JsonIgnoreProperties({"moduleTenant", "inscriptions"})
     private List<Session> sessions;
 
-    @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL)
+
+    @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SpecialiteModule> specialiteModules;
 }
