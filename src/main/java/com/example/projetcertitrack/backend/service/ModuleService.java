@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
 public class ModuleService {
     private final ModuleRepository repository;
     private final CategorieModuleRepository catModRepo;
-    private final CategorieQuestionRepository catQueRepo;
+    //private final CategorieQuestionRepository catQueRepo;
     private final MotCleRepository motCleRepo;
 
 
@@ -62,13 +62,13 @@ public class ModuleService {
         }
 
         // 2. Gérer les catégories questions
-        if (module.getCategories() != null) {
+        /*if (module.getCategories() != null) {
             List<CategorieQuestion> managedCats = module.getCategories().stream()
                     .map(c -> catQueRepo.findById(c.getId()).orElse(null))
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
             module.setCategories(managedCats);
-        }
+        }*/
 
         return repository.save(module);
     }
@@ -88,11 +88,11 @@ public class ModuleService {
         }
 
 
-        // ✅ 🔥 AJOUT IMPORTANT : catégories questions
+       /*
         if (details.getCategories() != null) {
             m.getCategories().clear();
             m.getCategories().addAll(details.getCategories());
-        }
+        }*/
 
 
         return repository.save(m);
@@ -106,7 +106,7 @@ public class ModuleService {
 
 
         module.getMotCles().clear();
-        module.getCategories().clear();
+        //module.getCategories().clear();
 
         repository.save(module);
         repository.delete(module);
@@ -154,7 +154,7 @@ public class ModuleService {
                 currentLine++;
                 try {
 
-                    String[] catNames = dto.getCatQuestions().split(";");
+                   /* String[] catNames = dto.getCatQuestions().split(";");
                     List<CategorieQuestion> categoriesFound = new ArrayList<>();
 
                     for (String name : catNames) {
@@ -167,7 +167,7 @@ public class ModuleService {
                     if (categoriesFound.isEmpty()) {
                         response.addIgnoredLine(currentLine);
                         continue;
-                    }
+                    }*/
 
 
                     Module module = repository.findByNom(dto.getNom().trim())
@@ -177,7 +177,7 @@ public class ModuleService {
                     module.setDisponibilite(true);
 
 
-                    module.setCategories(categoriesFound);
+                    //module.setCategories(categoriesFound);
 
 
                     categorieModule catMod = catModRepo.findByNom(dto.getCategorieNom().trim())
@@ -207,7 +207,7 @@ public class ModuleService {
                     response.setSuccessCount(response.getSuccessCount() + 1);
 
                 } catch (Exception e) {
-                    response.addIgnoredLine(currentLine);
+                    response.addIgnoredLine(currentLine- 1);
                 }
             }
         }

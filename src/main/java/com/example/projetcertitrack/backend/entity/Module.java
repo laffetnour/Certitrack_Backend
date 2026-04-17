@@ -47,15 +47,19 @@ public class Module {
     private List<MotCle> motCles;
 
 
-    @ManyToMany
+    /*@ManyToMany
     @JoinTable(
             name = "module_categorie_question",
             joinColumns = @JoinColumn(name = "module_id"),
             inverseJoinColumns = @JoinColumn(name = "categorie_id")
     )
-    private List<CategorieQuestion> categories;
+    private List<CategorieQuestion> categories;*/
 
-    //666666666
+
+    @OneToMany(mappedBy = "module", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<BdQuestion> questionsTechniques;
+
     @OneToMany(mappedBy = "module", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JsonIgnore
     private List<ModuleTenant> moduleTenants;

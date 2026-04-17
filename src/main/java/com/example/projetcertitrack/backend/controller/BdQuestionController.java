@@ -1,4 +1,4 @@
-package com.example.projetcertitrack.backend.controller;
+/*package com.example.projetcertitrack.backend.controller;
 
 import com.example.projetcertitrack.backend.dto.ImportResponse;
 import com.example.projetcertitrack.backend.entity.BdQuestion;
@@ -12,7 +12,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/super-admin/questions")
-@CrossOrigin(origins = "http://localhost:4200") // 🔥 Ajoute ceci
+@CrossOrigin(origins = "http://localhost:4200")
 @RequiredArgsConstructor
 
 public class BdQuestionController {
@@ -81,6 +81,78 @@ public class BdQuestionController {
     }
 
     // BULK DELETE
+    @PostMapping("/delete-bulk")
+    public ResponseEntity<Void> deleteBulk(@RequestBody List<Long> ids) {
+        service.deleteBulk(ids);
+        return ResponseEntity.ok().build();
+    }
+}*/
+
+
+package com.example.projetcertitrack.backend.controller;
+
+import com.example.projetcertitrack.backend.dto.ImportResponse;
+import com.example.projetcertitrack.backend.entity.BdQuestion;
+import com.example.projetcertitrack.backend.service.BdQuestionService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/super-admin/questions")
+@CrossOrigin(origins = "http://localhost:4200")
+@RequiredArgsConstructor
+public class BdQuestionController {
+
+    private final BdQuestionService service;
+
+    @GetMapping("/all")
+    public List<BdQuestion> getAll() {
+        return service.getAllQuestions();
+    }
+
+    @GetMapping("/module/{moduleId}")
+    public List<BdQuestion> getByModule(@PathVariable Long moduleId) {
+        return service.getQuestionsForModule(moduleId);
+    }
+
+
+    @PostMapping("/import")
+    public ResponseEntity<ImportResponse> importCSV(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "moduleId", required = false) Long moduleId) {
+        try {
+
+            return ResponseEntity.ok(service.importQuestions(file, moduleId));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+
+    @PostMapping
+    public ResponseEntity<BdQuestion> create(@RequestBody BdQuestion question) {
+        return ResponseEntity.ok(service.save(question));
+    }
+
+
+    @PutMapping("/{id}")
+    public ResponseEntity<BdQuestion> update(@PathVariable Long id, @RequestBody BdQuestion question) {
+        return ResponseEntity.ok(service.update(id, question));
+    }
+
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+
     @PostMapping("/delete-bulk")
     public ResponseEntity<Void> deleteBulk(@RequestBody List<Long> ids) {
         service.deleteBulk(ids);
