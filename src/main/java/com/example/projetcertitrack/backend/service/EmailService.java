@@ -4,6 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Random;
 
 @Service
@@ -12,7 +15,6 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
 
-    // On génère un token UUID sécurisé plutôt qu'un code à 6 chiffres
     public String generateVerificationToken() {
         return java.util.UUID.randomUUID().toString();
     }
@@ -29,7 +31,6 @@ public class EmailService {
         mailSender.send(message);
     }
 
-    // Dans EmailService.java
     public void sendThankYouEmail(String to, String nom, String prenom) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
@@ -77,4 +78,48 @@ public class EmailService {
         mailSender.send(message);
     }
 
+
+    public void sendInscriptionEmailAvecTest(String to, String prenom, String nomModule, Date dateLimite) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(to);
+        message.setSubject("🚨 Action requise : Test d'admission pour " + nomModule);
+
+
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+        String dateAffichee = formatter.format(dateLimite);
+
+        String lienTest = "http://localhost:4200/login" + nomModule.toLowerCase().replace(" ", "-");
+
+        String texte = String.format(
+                "Bonjour %s,\n\n" +
+                        "Vous avez effectué une inscription dans le module : %s.\n\n" +
+                        "⚠️ IMPORTANT : Vous devez impérativement passer votre test d'admission avant le : %s.\n\n" +
+                        "Voici le lien pour accéder au test : %s\n\n" +
+                        "Remarque : Le classement final se basera sur le score obtenu, votre âge et la durée de réalisation.\n\n" +
+                        "Bonne chance !\n" +
+                        "L'équipe CertiTrack.",
+                prenom, nomModule, dateAffichee, lienTest
+        );
+
+        message.setText(texte);
+        mailSender.send(message);
+    }
+
+    public void sendInscriptionEmailSansTest(String to, String prenom, String nomModule, Integer scoreSeuil) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(to);
+        message.setSubject("Confirmation d'inscription au module " + nomModule);
+
+        String texte = String.format(
+                "Bonjour %s,\n\n" +
+                        "Merci pour votre inscription dans le module : %s.\n" +
+                        "Un e-mail vous sera envoyé prochainement contenant vos coordonnées d'accès à votre compte GMetrix pour les cours et les simulateurs.\n\n" +
+                        "Remarque : Votre score de simulateur doit au minimum atteindre le score du module (%d%%).\n\n" +
+                        "L'équipe CertiTrack.",
+                prenom, nomModule, scoreSeuil
+        );
+
+        message.setText(texte);
+        mailSender.send(message);
+    }
 }

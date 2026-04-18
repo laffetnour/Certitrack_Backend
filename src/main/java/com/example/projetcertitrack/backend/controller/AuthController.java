@@ -4,6 +4,7 @@ package com.example.projetcertitrack.backend.controller;
 import com.example.projetcertitrack.backend.config.JwtService;
 import com.example.projetcertitrack.backend.dto.*;
 import com.example.projetcertitrack.backend.entity.*;
+import com.example.projetcertitrack.backend.repository.CandidatRepository;
 import com.example.projetcertitrack.backend.repository.EtablissementRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +38,7 @@ public class AuthController {
     private final SpecialiteRepository specialiteRepository;
     private final EmailService emailService;
     private final UserRepository userRepository;
+    private final CandidatRepository candidatRepository;
 
 
     private final Map<String, RegisterRequest> pendingRegistrations = new HashMap<>();
@@ -60,7 +62,7 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("token_debug", token)); // Ajoutez ceci pour tester dans Postman
     }
 
-    @GetMapping("/verify")
+    /*@GetMapping("/verify")
     public ResponseEntity<?> verifyAccount(@RequestParam("token") String token) {
         // 1. On récupère l'objet RegisterRequest via le token
         RegisterRequest request = pendingRegistrations.get(token);
@@ -109,59 +111,60 @@ public class AuthController {
         verificationTokens.remove(request.getUsername());
 
         return ResponseEntity.ok(Map.of("message", "Inscription validée et compte créé !"));
-    }
+    }*/
 
+    @GetMapping("/verify")
+    public ResponseEntity<?> verifyAccount(@RequestParam("token") String token) {
+        RegisterRequest request = pendingRegistrations.get(token);
 
-
-    /*@PostMapping("/signup")
-    public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
-
-        String storedCode = verificationLien.get(request.getUsername());
-        if (storedCode == null || !storedCode.equals(request.getVerificationCode())) {
-            return ResponseEntity.badRequest().body("Code de vérification incorrect ou expiré.");
+        if (request == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "Le lien est invalide ou a expiré."));
         }
 
-        Etablissement etab = etablissementRepository
-                .findById(request.getEtablissementId())
+        Etablissement etab = etablissementRepository.findById(request.getEtablissementId())
                 .orElseThrow(() -> new RuntimeException("Etablissement introuvable"));
 
-        Specialite specialite = specialiteRepository
-                .findById(request.getSpecialiteId())
+        Specialite specialite = specialiteRepository.findById(request.getSpecialiteId())
                 .orElseThrow(() -> new RuntimeException("Spécialité introuvable"));
+
+
+        Candidat candidat = new Candidat();
+        candidat.setNom(request.getNom());
+        candidat.setPrenom(request.getPrenom());
+        candidat.setEmailProfessionnel(request.getUsername());
+        candidat.setMotDePasse(passwordEncoder.encode(request.getPassword()));
+        candidat.setDateNais(LocalDate.parse(request.getDateNais()));
+        candidat.setRole(Role.Candidat);
+        candidat.setStatut(false);
+        candidat.setEtablissements(List.of(etab));
+        candidat.setSpecialite(specialite);
+        candidat.setTenant(etab.getTenant());
+
+
+        candidat.setNbreEpreuve(0);
 
 
         typeContact type = new typeContact();
         type.setNumTel(request.getNumTel());
         type.setEmailPersonnel(request.getEmailPersonnel());
-
-
         Contact contact = new Contact();
         contact.setType(type);
-
-        Utilisateur user = Utilisateur.builder()
-                .nom(request.getNom())
-                .prenom(request.getPrenom())
-                .emailProfessionnel(request.getUsername())
-                .motDePasse(passwordEncoder.encode(request.getPassword()))
-                .dateNais(LocalDate.parse(request.getDateNais()))
-                .role(Role.Candidat)
-                .statut(false)
-                .etablissements(List.of(etab))
-                .specialite(specialite)
-                .tenant(etab.getTenant())
-                .build();
+        contact.setUtilisateur(candidat);
+        candidat.setContacts(List.of(contact));
 
 
-        contact.setUtilisateur(user);
+        candidatRepository.save(candidat);
+
+        emailService.sendThankYouEmail(candidat.getEmailProfessionnel(), candidat.getNom(), candidat.getPrenom());
+
+        pendingRegistrations.remove(token);
+        verificationTokens.remove(request.getUsername());
+
+        return ResponseEntity.ok(Map.of("message", "Inscription validée et compte candidat créé !"));
+    }
 
 
-        user.setContacts(List.of(contact));
-        repository.save(user);
-        verificationLien.remove(request.getUsername());
-
-        return ResponseEntity.ok(Map.of("message", "Inscription réussie !"));
-        //return "Inscription réussie !";
-    }*/
 
 
     @PostMapping("/login")

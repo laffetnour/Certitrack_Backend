@@ -7,12 +7,15 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
-import java.util.Date;
+
 
 @Entity
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"candidat_id", "session_id"})
+})
 public class Inscription {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,17 +24,11 @@ public class Inscription {
     @CreationTimestamp
     private LocalDateTime dhCreation;
 
-    private Date dateApprobation;
-    private boolean approuvee;
-
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "candidat_id")
     private Utilisateur candidat;
 
-    /*@ManyToOne
-    @JoinColumn(name = "session_insc_id")
-    private SessionInscription sessionInscription;*/
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "session_id")
     private Session session;
 }
