@@ -7,9 +7,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -67,61 +65,19 @@ public class ModuleTenantService {
         return moduleTenantRepository.findByTenantId(tenant.getIdTenant());
     }
 
-    /*@Transactional
-    public void deleteModuleTenant(Long id) {
 
-        ModuleTenant mt = moduleTenantRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("ID non trouvé"));
-
-        // 🚀 AJOUT ICI : Vérification état "en_cours" uniquement
-        boolean aUneSessionEnCours = mt.getSessions().stream()
-                .anyMatch(s -> s.getEtat() == EtatSession.enCours);
-
-        if (aUneSessionEnCours) {
-            throw new RuntimeException("Suppression impossible : une session est en cours.");
-        }
-
-
-        System.out.println("Tentative de suppression de l'ID : " + id);
-        if (moduleTenantRepository.existsById(id)) {
-            moduleTenantRepository.forceDeleteById(id);
-            System.out.println("Suppression réussie en BDD");
-            //moduleTenantRepository.flush();
-        } else {
-            System.out.println("L'ID " + id + " n'existe pas en BDD !");
-            // Forcer une erreur pour que le Frontend tombe dans le bloc 'error'
-            throw new EntityNotFoundException("ID non trouvé");
-        }
-    }*/
 
     /*@Transactional
     public void deleteModuleTenant(Long id) {
         ModuleTenant mt = moduleTenantRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Module non trouvé"));
 
-        // Vérifier "enCours" pour bloquer la suppression
-        boolean aUneSessionEnCours = mt.getSessions().stream()
-                .anyMatch(s -> s.getEtat() == EtatSession.enCours);
 
-        if (aUneSessionEnCours) {
-            throw new RuntimeException("Suppression impossible : une session est actuellement en cours pour ce module.");
-        }
 
-        // Si vous utilisez un delete custom (forceDeleteById)
-        moduleTenantRepository.forceDeleteById(id);
-    }*/
-
-    @Transactional
-    public void deleteModuleTenant(Long id) {
-        ModuleTenant mt = moduleTenantRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Module non trouvé"));
-
-        // 🚀 NOUVELLE RÈGLE : Si la liste des sessions n'est pas vide (peu importe l'état)
-        if (mt.getSessions() != null && !mt.getSessions().isEmpty()) {
+        if (hasActiveOrPlannedSession(mt)) {
             throw new RuntimeException(
-                    "Suppression impossible : Ce module possède un historique de sessions " +
-                            "(planifiées, en cours ou clôturées). Vous ne pouvez pas le supprimer."
-            );
+                    "Suppression impossible : Ce module possède un historique de sessions \" +\n" +
+                            " \"(planifiées, en cours ou clôturées). Vous ne pouvez pas le supprimer");
         }
 
         // 3. NETTOYAGE DES SPÉCIALITÉS (La clé du problème)
@@ -139,7 +95,7 @@ public class ModuleTenantService {
         } catch (Exception e) {
             throw new RuntimeException("Erreur lors du forçage de la suppression : " + e.getMessage());
         }
-    }
+    }*/
 
 
 
@@ -168,22 +124,7 @@ public class ModuleTenantService {
 
 
 
-   /* @Transactional
-    public ModuleTenant configTest(Long id, boolean avecTest, Integer seuilScore) {
 
-        ModuleTenant mt = moduleTenantRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("ModuleTenant introuvable"));
-
-        mt.setAvecTest(avecTest);
-
-        if (avecTest) {
-            mt.setSeuilScore(seuilScore);
-        } else {
-            mt.setSeuilScore(null);
-        }
-
-        return moduleTenantRepository.saveAndFlush(mt);
-    }*/
 
     //777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777
     @Transactional
@@ -217,41 +158,44 @@ public class ModuleTenantService {
         mt.setAvecTest(avecTest);
         mt.setCapacite(capacite); // On met à jour le quota global ici
 
-        if (avecTest) {
+       /* if (avecTest) {
             mt.setSeuilScore(seuilScore);
         } else {
             // Règle : Si on passe en "Sans Test", on remet le score à null
             mt.setSeuilScore(null);
-        }
+        }*/
+        mt.setSeuilScore(seuilScore);
 
         return moduleTenantRepository.saveAndFlush(mt);
     }
 
-    /*@Transactional
-    public ModuleTenant toggleModule(Long id) {
-        ModuleTenant mt = moduleTenantRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("ModuleTenant introuvable"));
 
-        mt.setEstActif(!mt.isEstActif());
 
-        // On force la synchronisation
-        return moduleTenantRepository.saveAndFlush(mt);
-    }*/
 
     @Transactional
     public ModuleTenant toggleModule(Long id) {
         ModuleTenant mt = moduleTenantRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("ModuleTenant introuvable"));
-        boolean aUneSessionEnCours = mt.getSessions().stream()
-                .anyMatch(s -> s.getEtat() == EtatSession.enCours);
 
-        if (aUneSessionEnCours) {
-            throw new RuntimeException("Action impossible : une session est en cours.");
+        boolean nouveauStatut = !mt.isEstActif();
+
+        // 🚀 CAS désactivation : Vérifier sessions planifiées ou en cours
+        if (!nouveauStatut) {
+            if (hasActiveOrPlannedSession(mt)) {
+                // Ce message sera envoyé au Frontend
+                throw new RuntimeException("Désactivation impossible : Le module possède des sessions en cours ou planifiées.");
+            }
         }
 
-        mt.setEstActif(!mt.isEstActif());
+        // 🚀 CAS activation : Vérifier capacité
+        if (nouveauStatut) {
+            if (mt.getCapacite() == null || mt.getCapacite() <= 0) {
+                throw new RuntimeException("Veuillez définir une capacité (quota) avant d'activer ce module.");
+            }
+        }
 
-        // 🚀 AJOUT : Si on désactive, on nettoie les spécialités
+        mt.setEstActif(nouveauStatut);
+
         if (!mt.isEstActif()) {
             specialiteModuleRepository.deleteByModuleTenant_Id(id);
         }
@@ -259,38 +203,103 @@ public class ModuleTenantService {
         return moduleTenantRepository.saveAndFlush(mt);
     }
 
-    @Transactional
-    public void bulkUpdateStatus(List<Long> ids, boolean status) {
-        List<ModuleTenant> modules = moduleTenantRepository.findAllById(ids);
-        for (ModuleTenant mt : modules) {
-            boolean aUneSessionEnCours = mt.getSessions().stream()
-                    .anyMatch(s -> s.getEtat() == EtatSession.enCours);
 
-            if (aUneSessionEnCours) {
-                throw new RuntimeException("Action groupée impossible : le module '" +
-                        mt.getModule().getNom() + "' a une session en cours.");
+    /*@Transactional
+    public Map<String, Object> bulkUpdateStatus(List<Long> ids, boolean status) {
+
+        List<ModuleTenant> modules = moduleTenantRepository.findAllById(ids);
+
+        List<Long> successIds = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
+
+        for (ModuleTenant mt : modules) {
+
+            if (!status) { // ❗ seulement si désactivation
+
+                boolean hasBlockedSession = mt.getSessions().stream()
+                        .anyMatch(s -> s.getEtat() == EtatSession.enCours
+                                || s.getEtat() == EtatSession.planifiee);
+
+                if (hasBlockedSession) {
+                    errors.add("Module '" + mt.getModule().getNom() + "' ignoré (contient des session en cours ou planifiée)");
+                    continue;
+                }
             }
+
+            // ✅ autorisé
             mt.setEstActif(status);
 
-            // 🚀 AJOUT : Si le nouveau statut est désactivé (false)
             if (!status) {
                 specialiteModuleRepository.deleteByModuleTenant_Id(mt.getId());
             }
+
+            successIds.add(mt.getId());
         }
+
         moduleTenantRepository.saveAll(modules);
-        moduleTenantRepository.flush();
+
+        // 🔥 retour sans DTO
+        Map<String, Object> result = new HashMap<>();
+        result.put("successIds", successIds);
+        result.put("errors", errors);
+
+        return result;
     }
+*/
 
-    /*@Transactional
-    public void bulkUpdateStatus(List<Long> ids, boolean status) {
+
+    @Transactional
+    public Map<String, Object> bulkUpdateStatus(List<Long> ids, boolean status) {
         List<ModuleTenant> modules = moduleTenantRepository.findAllById(ids);
-        for (ModuleTenant mt : modules) {
-            mt.setEstActif(status);
-        }
-        moduleTenantRepository.saveAll(modules);
-        moduleTenantRepository.flush();
-    }*/
 
+        List<ModuleTenant> modulesToUpdate = new ArrayList<>(); // Pour ne sauvegarder que les réussites
+        List<Long> successIds = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
+
+        for (ModuleTenant mt : modules) {
+            String nomModule = mt.getModule().getNom();
+
+            // 1. Condition de blocage pour la désactivation (status == false)
+            if (!status) {
+                boolean hasBlockedSession = mt.getSessions().stream()
+                        .anyMatch(s -> s.getEtat() == EtatSession.enCours
+                                || s.getEtat() == EtatSession.planifiee);
+
+                if (hasBlockedSession) {
+                    // On ajoute l'erreur spécifique à ce module
+                    errors.add("Module '" + nomModule + "' : ignoré (contient des session en cours ou planifiée)");
+                    continue; // On passe IMMÉDIATEMENT au module suivant de la liste
+                }
+            }
+
+            // 2. Condition de blocage pour l'activation (status == true)
+            if (status && (mt.getCapacite() == null || mt.getCapacite() <= 0)) {
+                errors.add("Module '" + nomModule + "' : quota non défini.");
+                continue;
+            }
+
+            // ✅ Si on arrive ici, le module est valide pour la mise à jour
+            mt.setEstActif(status);
+
+            if (!status) {
+                // Nettoyage des spécialités si on désactive
+                specialiteModuleRepository.deleteByModuleTenant_Id(mt.getId());
+            }
+
+            modulesToUpdate.add(mt);
+            successIds.add(mt.getId());
+        }
+
+        // On ne sauvegarde QUE les modules qui ont passé les tests
+        if (!modulesToUpdate.isEmpty()) {
+            moduleTenantRepository.saveAll(modulesToUpdate);
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("successIds", successIds);
+        result.put("errors", errors); // Contient maintenant tous les messages accumulés
+        return result;
+    }
 
 
     //Parties QUOTAS
@@ -315,5 +324,108 @@ public class ModuleTenantService {
         return moduleTenantRepository.saveAndFlush(mt);
     }
 
+
+    /*@Transactional
+    public Map<String, Object> bulkDelete(List<Long> ids) {
+        // On utilise findAllById pour récupérer les objets complets avec leurs relations
+        List<ModuleTenant> modules = moduleTenantRepository.findAllById(ids);
+
+        List<Long> successIds = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
+
+        for (ModuleTenant mt : modules) {
+            // 1. On vérifie la règle métier : Pas de sessions "actives" (en cours ou planifiées)
+            if (hasActiveOrPlannedSession(mt)) {
+                errors.add("Module '" + mt.getModule().getNom()
+                        + "' non supprimé (contient des session en cours ou planifiée)");
+                continue;
+            }
+
+            try {
+                // 2. NETTOYAGE MANUEL DES LIENS (Important pour éviter les erreurs de contraintes)
+                // On supprime les spécialités liées à ce ModuleTenant
+                specialiteModuleRepository.deleteByModuleTenant_Id(mt.getId());
+
+                // Si vous avez des sessions CLOTURÉES, il faut aussi les supprimer si vous voulez
+                // supprimer le module, sinon la clé étrangère bloquera le DELETE du ModuleTenant.
+                // repositorySession.deleteByModuleTenantId(mt.getId());
+
+                // 3. SUPPRESSION FINALE
+                moduleTenantRepository.forceDeleteModuleTenantById(mt.getId());
+                successIds.add(mt.getId());
+            } catch (Exception e) {
+                errors.add("Erreur technique sur '" + mt.getModule().getNom() + "' : " + e.getMessage());
+            }
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("successIds", successIds);
+        result.put("errors", errors);
+        return result;
+    }*/
+    private boolean hasActiveOrPlannedSession(ModuleTenant mt) {
+        if (mt.getSessions() == null) return false;
+
+        return mt.getSessions().stream()
+                .anyMatch(s ->
+                        s.getEtat() == EtatSession.enCours ||
+                                s.getEtat() == EtatSession.planifiee
+                );
+    }
+
+
+
+    // 1. Modifiez la méthode de vérification pour inclure TOUTES les sessions
+    private boolean hasAnySession(ModuleTenant mt) {
+        // Si la liste existe et n'est pas vide, on bloque (clôturées incluses)
+        return mt.getSessions() != null && !mt.getSessions().isEmpty();
+    }
+
+    // 2. Mise à jour de la suppression unitaire
+    @Transactional
+    public void deleteModuleTenant(Long id) {
+        ModuleTenant mt = moduleTenantRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Module non trouvé"));
+
+        // Règle stricte : Blocage si historique présent
+        if (hasAnySession(mt)) {
+            throw new RuntimeException("Suppression impossible : Ce module possède un historique de sessions (clôturées ou autres).");
+        }
+
+        try {
+            specialiteModuleRepository.deleteByModuleTenant_Id(id);
+            moduleTenantRepository.forceDeleteModuleTenantById(id);
+        } catch (Exception e) {
+            throw new RuntimeException("Erreur technique lors de la suppression.");
+        }
+    }
+
+    // 3. Mise à jour de la suppression groupée (bulkDelete)
+    @Transactional
+    public Map<String, Object> bulkDelete(List<Long> ids) {
+        List<ModuleTenant> modules = moduleTenantRepository.findAllById(ids);
+        List<Long> successIds = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
+
+        for (ModuleTenant mt : modules) {
+            if (hasAnySession(mt)) {
+                errors.add("Module '" + mt.getModule().getNom() + "' conservé car il possède des sessions.");
+                continue;
+            }
+
+            try {
+                specialiteModuleRepository.deleteByModuleTenant_Id(mt.getId());
+                moduleTenantRepository.forceDeleteModuleTenantById(mt.getId());
+                successIds.add(mt.getId());
+            } catch (Exception e) {
+                errors.add("Erreur sur '" + mt.getModule().getNom() + "' : " + e.getMessage());
+            }
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("successIds", successIds);
+        result.put("errors", errors);
+        return result;
+    }
 
 }

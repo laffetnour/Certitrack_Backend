@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/tenant-modules")
@@ -52,10 +53,21 @@ public class ModuleTenantController {
     }
 
 
-    @PutMapping("/{id}/toggle")
+    /*@PutMapping("/{id}/toggle")
     public ResponseEntity<ModuleTenant> toggleModule(@PathVariable Long id) {
         ModuleTenant mt = moduleTenantService.toggleModule(id);
         return ResponseEntity.ok(mt);
+    }*/
+
+    @PutMapping("/{id}/toggle")
+    public ResponseEntity<?> toggleModule(@PathVariable Long id) {
+        try {
+            ModuleTenant mt = moduleTenantService.toggleModule(id);
+            return ResponseEntity.ok(mt);
+        } catch (RuntimeException e) {
+            // On renvoie le message d'erreur précis (ex: "Veuillez définir une capacité...")
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
     }
 
     @PutMapping("/{id}/config-test")
@@ -75,10 +87,27 @@ public class ModuleTenantController {
         return ResponseEntity.ok().build();
     }
 
-    @PutMapping("/bulk-status")
+    /*@PutMapping("/bulk-status")
     public ResponseEntity<?> bulkStatus(@RequestBody List<Long> ids, @RequestParam boolean active) {
         moduleTenantService.bulkUpdateStatus(ids, active);
         return ResponseEntity.ok().build();
+    }*/
+
+    @PutMapping("/bulk-status")
+    public ResponseEntity<Map<String, Object>> bulkStatus(
+            @RequestBody List<Long> ids,
+            @RequestParam boolean active) {
+
+        return ResponseEntity.ok(
+                moduleTenantService.bulkUpdateStatus(ids, active)
+        );
+    }
+
+    @PutMapping("/bulk-delete")
+    public ResponseEntity<Map<String, Object>> bulkDelete(@RequestBody List<Long> ids) {
+        return ResponseEntity.ok(
+                moduleTenantService.bulkDelete(ids)
+        );
     }
 
     //PartiesQUOTAS

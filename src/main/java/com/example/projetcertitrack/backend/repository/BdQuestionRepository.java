@@ -28,4 +28,12 @@ public interface BdQuestionRepository extends JpaRepository<BdQuestion, Long> {
 
     @Query("SELECT q FROM BdQuestion q WHERE (q.module.id = :moduleId AND q.nature = 'technique') OR (q.nature = 'comportementale')")
     List<BdQuestion> findQuestionsForModule(@Param("moduleId") Long moduleId);
+
+    //ajouter générer test
+    // ✅ TECHNIQUES (liées au module)
+    List<BdQuestion> findByModule_IdModuleAndNature(Long moduleId, NatureQuestion nature);
+
+    // 🔥 COMPORTEMENTALES (GLOBAL — sans module)
+    List<BdQuestion> findByNature(NatureQuestion nature);
+
 }

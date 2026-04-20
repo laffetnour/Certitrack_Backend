@@ -15,5 +15,8 @@ public class Candidat extends Utilisateur{
 
     @OneToMany(mappedBy = "candidat", cascade = CascadeType.ALL)
     private List<Inscription> inscriptions;
+//ajouter
+    @OneToMany(mappedBy = "candidat", cascade = CascadeType.ALL)
+    private List<Epreuve> epreuves;
 
 }
