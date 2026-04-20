@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -48,5 +49,16 @@ public class TestController {
                 epreuveService.genererEpreuve(sessionId, principal.getName());
 
         return ResponseEntity.ok(epreuve);
+    }
+
+    @PostMapping("/submit/{epreuveId}")
+    public ResponseEntity<?> submitTest(@PathVariable Long epreuveId, @RequestBody List<Long> reponseIds) {
+        // Appelle la méthode de calcul avec la logique stricte QCM et Bonus/Malus
+        Epreuve resultat = epreuveService.validerEtCalculerScore(epreuveId, reponseIds);
+
+        return ResponseEntity.ok(Map.of(
+                "scoreFinal", resultat.getScore(),
+                "message", "Test soumis avec succès"
+        ));
     }
 }

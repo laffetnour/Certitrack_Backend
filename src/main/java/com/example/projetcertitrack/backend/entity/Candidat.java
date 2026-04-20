@@ -1,5 +1,6 @@
 package com.example.projetcertitrack.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
@@ -14,9 +15,11 @@ public class Candidat extends Utilisateur{
     private Integer nbreEpreuve ;
 
     @OneToMany(mappedBy = "candidat", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<Inscription> inscriptions;
-//ajouter
+
     @OneToMany(mappedBy = "candidat", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<Epreuve> epreuves;
 
 }

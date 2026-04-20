@@ -17,123 +17,31 @@ public class EpreuveService {
     private final BdQuestionRepository questionRepository;
     private final EpreuveRepository epreuveRepository;
     private final CandidatRepository candidatRepository;
+    private final BdReponseRepository reponseRepository;
 
-    /*@Transactional
-    public Epreuve genererEpreuve(Long sessionId, String email) {
-
-        // 1. candidat
-        Candidat candidat = candidatRepository.findByEmailProfessionnel(email)
-                .orElseThrow(() -> new RuntimeException("Candidat introuvable"));
-
-        // 2. session
-        Session session = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new RuntimeException("Session introuvable"));
-
-        // 3. éviter double test
-        if (epreuveRepository.existsByCandidatAndSession(candidat, session)) {
-            throw new RuntimeException("Vous avez déjà passé ce test");
-        }
-
-        Module module = session.getModuleTenant().getModule();
-
-        // 4. QUESTIONS TECHNIQUES (par module)
-        List<BdQuestion> techniques =
-                questionRepository.findByModule_IdModuleAndNature(
-                        module.getIdModule(),
-                        NatureQuestion.technique
-                );
-
-        // 5. QUESTIONS COMPORTEMENTALES (GLOBAL)
-        List<BdQuestion> comportementales =
-                questionRepository.findByNature(NatureQuestion.comportementale);
-
-        // DEBUG utile
-        System.out.println("Techniques: " + techniques.size());
-        System.out.println("Comportementales: " + comportementales.size());
-
-        // 6. sécurité
-        if (techniques.size() < session.getNbreQuestionTechnique()) {
-            throw new RuntimeException("Pas assez de questions techniques");
-        }
-
-        if (comportementales.size() < 9) {
-            throw new RuntimeException(
-                    "Pas assez de questions comportementales. Trouvé: " + comportementales.size()
-            );
-        }
-
-        // 7. shuffle
-        Collections.shuffle(techniques);
-        Collections.shuffle(comportementales);
-
-        List<BdQuestion> selected = new ArrayList<>();
-
-        selected.addAll(
-                techniques.subList(0, session.getNbreQuestionTechnique())
-        );
-
-        selected.addAll(
-                comportementales.subList(0, 9)
-        );
-
-        Collections.shuffle(selected);
-
-        // 8. création épreuve
-        Epreuve epreuve = Epreuve.builder()
-                .candidat(candidat)
-                .session(session)
-                .dhEpreuve(new Date())
-                .duree(session.getDureeMax())
-                .score(0f)
-                .build();
-
-        // 9. questions épreuve
-        List<QuestionEpreuve> qeList = new ArrayList<>();
-
-        int i = 1;
-        for (BdQuestion q : selected) {
-            QuestionEpreuve qe = QuestionEpreuve.builder()
-                    .epreuve(epreuve)
-                    .question(q)
-                    .numQuestion(i++)
-                    .build();
-
-            qeList.add(qe);
-        }
-
-        epreuve.setQuestions(qeList);
-
-        return epreuveRepository.save(epreuve);
-    }*/
 
     @Transactional
     public Epreuve genererEpreuve(Long sessionId, String email) {
 
-        // 1. Récupérer le candidat
         Candidat candidat = candidatRepository.findByEmailProfessionnel(email)
                 .orElseThrow(() -> new RuntimeException("Candidat introuvable"));
 
-        // 2. Récupérer la session
         Session session = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("Session introuvable"));
 
-        // 3. Éviter le double test
         if (epreuveRepository.existsByCandidatAndSession(candidat, session)) {
             throw new RuntimeException("Vous avez déjà passé ce test");
         }
 
         Module module = session.getModuleTenant().getModule();
 
-        // 4. Récupérer les questions techniques (liées au module)
         List<BdQuestion> techniques = questionRepository.findByModule_IdModuleAndNature(
                 module.getIdModule(),
                 NatureQuestion.technique
         );
 
-        // 5. Récupérer les questions comportementales (globales)
         List<BdQuestion> comportementales = questionRepository.findByNature(NatureQuestion.comportementale);
 
-        // 6. Vérification des quotas
         if (techniques.size() < session.getNbreQuestionTechnique()) {
             throw new RuntimeException("Pas assez de questions techniques en base");
         }
@@ -141,7 +49,6 @@ public class EpreuveService {
             throw new RuntimeException("Pas assez de questions comportementales (9 requises)");
         }
 
-        // 7. Sélection aléatoire
         Collections.shuffle(techniques);
         Collections.shuffle(comportementales);
 
@@ -149,19 +56,17 @@ public class EpreuveService {
         selected.addAll(techniques.subList(0, session.getNbreQuestionTechnique()));
         selected.addAll(comportementales.subList(0, 9));
 
-        Collections.shuffle(selected); // Mélanger techniques et comportementales ensemble
+        Collections.shuffle(selected);
 
-        // 8. Création de l'épreuve (Liaison bidirectionnelle)
         Epreuve epreuve = Epreuve.builder()
                 .candidat(candidat)
                 .session(session)
                 .dhEpreuve(new Date())
                 .duree(session.getDureeMax())
                 .score(0f)
-                .questions(new ArrayList<>()) // Initialisation de la liste
+                .questions(new ArrayList<>())
                 .build();
 
-        // 9. Création des liens QuestionEpreuve
         int i = 1;
         for (BdQuestion q : selected) {
             QuestionEpreuve qe = QuestionEpreuve.builder()
@@ -170,9 +75,71 @@ public class EpreuveService {
                     .numQuestion(i++)
                     .build();
 
-            // Ajout à la liste de l'épreuve pour que JPA puisse les sauvegarder via CascadeType.ALL
             epreuve.getQuestions().add(qe);
         }
+
+        Epreuve savedEpreuve = epreuveRepository.save(epreuve);
+        return savedEpreuve;
+
+    }
+
+
+    @Transactional
+    public Epreuve validerEtCalculerScore(Long epreuveId, List<Long> reponseIds) {
+        Epreuve epreuve = epreuveRepository.findById(epreuveId)
+                .orElseThrow(() -> new RuntimeException("Épreuve introuvable"));
+
+        epreuve.getChoix().clear();
+
+        for (Long rId : reponseIds) {
+            BdReponse rep = reponseRepository.findById(rId)
+                    .orElseThrow(() -> new RuntimeException("Réponse introuvable : " + rId));
+
+            epreuve.getChoix().add(Choix.builder()
+                    .epreuve(epreuve)
+                    .reponse(rep)
+                    .score(rep.getScore())
+                    .build());
+        }
+
+        float noteTechnique = 0f;
+        for (QuestionEpreuve qe : epreuve.getQuestions()) {
+            BdQuestion question = qe.getQuestion();
+
+            if (question.getNature() == NatureQuestion.technique) {
+                List<Long> bonnesReponses = question.getReponses().stream()
+                        .filter(r -> r.getScore() > 0)
+                        .map(BdReponse::getIdReponse)
+                        .sorted().toList();
+
+                List<Long> choisies = reponseIds.stream()
+                        .filter(id -> question.getReponses().stream()
+                                .anyMatch(r -> r.getIdReponse().equals(id)))
+                        .sorted().toList();
+
+                if (!bonnesReponses.isEmpty() && bonnesReponses.equals(choisies)) {
+                    noteTechnique += (question.getNote() != null) ? question.getNote() : 1.0f;
+                }
+            }
+        }
+
+        float pointsEngagement = (float) epreuve.getChoix().stream()
+                .filter(c -> c.getReponse().getQuestion().getNature() == NatureQuestion.comportementale)
+                .mapToDouble(Choix::getScore)
+                .sum();
+
+        float se = (pointsEngagement / 9f) * 10f;
+
+        int impact = 0;
+        if (se <= 9.0f && se>4.5f) {
+            impact = 5;
+        } else if (se > 1.5f && se <= 4.5f) {
+            impact = 1;
+        } else if (se < 1.5f) {
+            impact = -2;
+        }
+
+        epreuve.setScore(noteTechnique + impact);
 
         return epreuveRepository.save(epreuve);
     }

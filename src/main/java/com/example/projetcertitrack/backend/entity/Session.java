@@ -62,9 +62,10 @@ public class Session {
     @JsonIgnore
     private List<Inscription> inscriptions;
 
-    //ajouter
+
 
     @OneToMany(mappedBy = "session", cascade = CascadeType.ALL)
+    @JsonIgnore
     private List<Epreuve> epreuves;
 }
 
