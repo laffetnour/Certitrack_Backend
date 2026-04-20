@@ -3,10 +3,8 @@ package com.example.projetcertitrack.backend.controller;
 import com.example.projetcertitrack.backend.dto.CreateUserRequest;
 import com.example.projetcertitrack.backend.dto.UpdateUserRequest;
 import com.example.projetcertitrack.backend.dto.UserReponse;
-import com.example.projetcertitrack.backend.entity.Etablissement;
-import com.example.projetcertitrack.backend.entity.Role;
-import com.example.projetcertitrack.backend.entity.Specialite;
-import com.example.projetcertitrack.backend.entity.Utilisateur;
+import com.example.projetcertitrack.backend.entity.*;
+import com.example.projetcertitrack.backend.repository.CandidatRepository;
 import com.example.projetcertitrack.backend.repository.SpecialiteRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import com.example.projetcertitrack.backend.service.EmailService;
@@ -32,6 +30,7 @@ public class AdminController {
     private final PasswordEncoder passwordEncoder;
     private final SpecialiteRepository specialiteRepository;
     private final EmailService emailService;
+    private final CandidatRepository candidatRepository;
 
 
     private Etablissement getEtablissementAdmin() {
@@ -80,7 +79,7 @@ public class AdminController {
 
 
 
-    @PostMapping("/candidats")
+    /*@PostMapping("/candidats")
     public ResponseEntity<UserReponse> createCandidat(@RequestBody CreateUserRequest request) {
         Etablissement etab = getEtablissementAdmin();
 
@@ -107,6 +106,35 @@ public class AdminController {
 
         Utilisateur savedUser = userRepository.save(user);
         return ResponseEntity.ok(mapToDTO(savedUser));
+    }*/
+
+
+
+    @PostMapping("/candidats")
+    public ResponseEntity<UserReponse> createCandidat(@RequestBody CreateUserRequest request) {
+        Etablissement etab = getEtablissementAdmin();
+
+        Specialite specialite = specialiteRepository
+                .findById(request.getSpecialiteId())
+                .orElseThrow(() -> new RuntimeException("Spécialité non trouvée"));
+
+        Candidat candidat = new Candidat();
+
+
+        candidat.setNom(request.getNom());
+        candidat.setPrenom(request.getPrenom());
+        candidat.setEmailProfessionnel(request.getUsername());
+        candidat.setMotDePasse(passwordEncoder.encode(request.getPassword()));
+        candidat.setDateNais(request.getDateNais());
+        candidat.setRole(Role.Candidat);
+        candidat.setStatut(true);
+        candidat.setSpecialite(specialite);
+        candidat.setEtablissements(List.of(etab));
+        candidat.setTenant(etab.getTenant());
+
+        Candidat savedCandidat = candidatRepository.save(candidat);
+
+        return ResponseEntity.ok(mapToDTO(savedCandidat));
     }
 
 

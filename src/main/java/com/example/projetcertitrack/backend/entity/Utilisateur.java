@@ -47,7 +47,7 @@ public class Utilisateur {
     //private String theme = "light";
 
     @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    @JsonManagedReference
+    //@JsonManagedReference
     private List<Contact> contacts;
 
     @ManyToMany (fetch = FetchType.EAGER)
