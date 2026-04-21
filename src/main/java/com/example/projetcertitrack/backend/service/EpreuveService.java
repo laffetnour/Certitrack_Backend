@@ -130,12 +130,24 @@ public class EpreuveService {
 
         float se = (pointsEngagement / 9f) * 10f;
 
+
+
         int impact = 0;
-        if (se <= 9.0f && se>4.5f) {
+
+        if (se >= 8.0f) {
+            // 8 à 10
             impact = 5;
-        } else if (se > 1.5f && se <= 4.5f) {
+        } else if (se >= 6.0f) {
+            // 6 à <8
+            impact = 3;
+        } else if (se >= 4.0f) {
+            // 4 à <6
             impact = 1;
-        } else if (se < 1.5f) {
+        } else if (se >= 2.0f) {
+            // 2 à <4
+            impact = 0;
+        } else {
+            // < 2
             impact = -2;
         }
 
