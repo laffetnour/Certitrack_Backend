@@ -63,4 +63,8 @@ public class InscriptionService {
             );
         }
     }
+
+    public long compterInscriptionsCandidat(Long idCandidat) {
+        return inscriptionRepo.countByCandidatIdUtilisateur(idCandidat);
+    }
 }

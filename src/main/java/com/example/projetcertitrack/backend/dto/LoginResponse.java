@@ -24,4 +24,7 @@ public class LoginResponse {
     private List<Contact> contacts;
     private String photo;
 
+    private String tenantLogo;
+    private String tenantBanniere;
+
 }

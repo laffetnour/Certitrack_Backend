@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import com.example.projetcertitrack.backend.repository.SpecialiteRepository;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import java.util.HashMap;
@@ -196,6 +197,8 @@ public class AuthController {
                 .photo(user.getPhoto())
                 .contacts(user.getContacts())
                 //.idTenant(user.getTenant().getIdTenant())
+                .tenantLogo(user.getTenant() != null ? user.getTenant().getLogo() : null)
+                .tenantBanniere(user.getTenant() != null ? user.getTenant().getBanniere() : null)
                 .idTenant(user.getTenant() != null ? user.getTenant().getIdTenant() : null)
                 .etablissements(user.getEtablissements())
                 .build();
@@ -203,28 +206,25 @@ public class AuthController {
 
     @PutMapping("/update-user")
     public ResponseEntity<?> updateUser(@RequestBody Utilisateur userDetails) {
-        // 1. Récupérer l'utilisateur existant par son ID
         Utilisateur user = repository.findById(userDetails.getIdUtilisateur())
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
-        // 2. Mettre à jour les champs (nom, prenom, et surtout la photo)
         user.setNom(userDetails.getNom());
         user.setPrenom(userDetails.getPrenom());
         user.setPhoto(userDetails.getPhoto());
 
-        // --- LOGIQUE POUR LE CONTACT (Embeddable) ---
         if (userDetails.getContacts() != null && !userDetails.getContacts().isEmpty()) {
-            // On récupère le premier contact envoyé par le front
+
             Contact contactFront = userDetails.getContacts().get(0);
 
             if (user.getContacts() != null && !user.getContacts().isEmpty()) {
-                // Si l'user a déjà un contact en BDD, on met à jour ses valeurs
+
                 Contact existingContact = user.getContacts().get(0);
-                existingContact.setType(contactFront.getType()); // Met à jour numTel et emailPersonnel
+                existingContact.setType(contactFront.getType());
             } else {
-                // Sinon on crée le nouveau contact et on lie l'utilisateur
+
                 contactFront.setUtilisateur(user);
-                user.setContacts(List.of(contactFront));
+                user.setContacts(new ArrayList<>(List.of(contactFront)));
             }
         }
 

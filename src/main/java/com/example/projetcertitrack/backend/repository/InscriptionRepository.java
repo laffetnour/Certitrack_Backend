@@ -13,4 +13,5 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
     boolean existsByCandidatAndSession(Candidat candidat, Session session);
     // Dans InscriptionRepository.java
     List<Inscription> findByCandidat_IdUtilisateur(Long userId);
+    long countByCandidatIdUtilisateur(Long idCandidat);
 }

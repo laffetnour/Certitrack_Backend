@@ -44,5 +44,10 @@ public class InscriptionController {
         }
     }
 
+    @GetMapping("/count/{idCandidat}")
+    public ResponseEntity<Long> getCount(@PathVariable Long idCandidat) {
+        long count = inscriptionService.compterInscriptionsCandidat(idCandidat);
+        return ResponseEntity.ok(count);
+    }
 
 }
