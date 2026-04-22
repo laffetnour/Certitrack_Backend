@@ -20,5 +20,10 @@ public interface SessionRepository extends JpaRepository<Session, Long> {
     List<Session> findByModuleTenantIdAndDateDebutLessThanEqualAndDateFinGreaterThanEqual(
             Long moduleTenantId, Date dateFin, Date dateDebut);
 
+    List<Session> findByEtatAndModuleTenant_Tenant_IdTenant(
+            EtatSession etat,
+            Long tenantId
+    );
+
 
 }

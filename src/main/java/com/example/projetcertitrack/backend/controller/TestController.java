@@ -51,10 +51,21 @@ public class TestController {
         return ResponseEntity.ok(epreuve);
     }
 
-    @PostMapping("/submit/{epreuveId}")
+    /*@PostMapping("/submit/{epreuveId}")
     public ResponseEntity<?> submitTest(@PathVariable Long epreuveId, @RequestBody List<Long> reponseIds) {
         // Appelle la méthode de calcul avec la logique stricte QCM et Bonus/Malus
         Epreuve resultat = epreuveService.validerEtCalculerScore(epreuveId, reponseIds);
+
+        return ResponseEntity.ok(Map.of(
+                "scoreFinal", resultat.getScore(),
+                "message", "Test soumis avec succès"
+        ));
+    }*/
+
+    @PostMapping("/submit/{epreuveId}")
+    public ResponseEntity<?> submitTest(@PathVariable Long epreuveId, @RequestBody List<Long> reponseIds,@RequestParam int dureeSecondes) {
+        // Appelle la méthode de calcul avec la logique stricte QCM et Bonus/Malus
+        Epreuve resultat = epreuveService.validerEtCalculerScore(epreuveId, reponseIds, dureeSecondes);
 
         return ResponseEntity.ok(Map.of(
                 "scoreFinal", resultat.getScore(),

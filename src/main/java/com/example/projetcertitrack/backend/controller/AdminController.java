@@ -1,23 +1,29 @@
 package com.example.projetcertitrack.backend.controller;
 
 import com.example.projetcertitrack.backend.dto.CreateUserRequest;
+import com.example.projetcertitrack.backend.dto.ResultatSessionDTO;
 import com.example.projetcertitrack.backend.dto.UpdateUserRequest;
 import com.example.projetcertitrack.backend.dto.UserReponse;
 import com.example.projetcertitrack.backend.entity.*;
 import com.example.projetcertitrack.backend.repository.CandidatRepository;
+import com.example.projetcertitrack.backend.repository.SessionRepository;
 import com.example.projetcertitrack.backend.repository.SpecialiteRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import com.example.projetcertitrack.backend.service.EmailService;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.Hibernate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.Period;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @RestController
@@ -31,6 +37,7 @@ public class AdminController {
     private final SpecialiteRepository specialiteRepository;
     private final EmailService emailService;
     private final CandidatRepository candidatRepository;
+    private final SessionRepository sessionRepository;
 
 
     private Etablissement getEtablissementAdmin() {
@@ -283,6 +290,83 @@ public class AdminController {
     public ResponseEntity<List<Utilisateur>> getCandidatsByEtab(@PathVariable Long idEtab) {
         List<Utilisateur> candidats = userRepository.findByRoleAndEtablissements_IdEtab(Role.Candidat, idEtab);
         return ResponseEntity.ok(candidats);
+    }
+    @GetMapping("/sessions/cloturees")
+    public ResponseEntity<?> getSessionsCloturees() {
+
+        Etablissement etab = getEtablissementAdmin();
+
+        List<Session> sessions = sessionRepository
+                .findByEtatAndModuleTenant_Tenant_IdTenant(
+                        EtatSession.cloturee,
+                        etab.getTenant().getIdTenant()
+                );
+
+        return ResponseEntity.ok(sessions);
+    }
+
+    @GetMapping("/sessions/{sessionId}/resultats")
+    public ResponseEntity<?> getResultatsSession(@PathVariable Long sessionId) {
+
+        Etablissement etab = getEtablissementAdmin();
+
+        Session session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Session introuvable"));
+
+        boolean avecTest = session.getModuleTenant().isAvecTest();
+
+        List<ResultatSessionDTO> resultats = session.getInscriptions().stream()
+                .map(inscription -> {
+
+                    Utilisateur user = inscription.getCandidat();
+
+                    // filtrer par établissement
+                    if (user.getEtablissements().stream()
+                            .noneMatch(e -> e.getIdEtab().equals(etab.getIdEtab()))) {
+                        return null;
+                    }
+
+                    //Candidat candidat = (Candidat) user;
+
+
+                    Candidat candidat = (Candidat) Hibernate.unproxy(inscription.getCandidat());
+
+                    ResultatSessionDTO dto = ResultatSessionDTO.builder()
+                            .nom(candidat.getNom())
+                            .prenom(candidat.getPrenom())
+                            .email(candidat.getEmailProfessionnel())
+                            .dateNaissance(candidat.getDateNais())
+                            .build();
+                    // 🔥 AJOUT ICI
+                    dto.setDateInscription(inscription.getDhCreation());
+
+                    // calcul âge
+                    if (candidat.getDateNais() != null) {
+                        dto.setAge(
+                                Period.between(candidat.getDateNais(), LocalDate.now()).getYears()
+                        );
+                    }
+
+                    if (avecTest) {
+                        Epreuve epreuve = session.getEpreuves().stream()
+                                .filter(e -> e.getCandidat().getIdUtilisateur()
+                                        .equals(candidat.getIdUtilisateur()))
+                                .findFirst()
+                                .orElse(null);
+
+                        if (epreuve != null) {
+                            dto.setScore(epreuve.getScore());
+                            dto.setDuree(epreuve.getDuree());
+                            dto.setStatus(epreuve.getStatus().name());
+                        }
+                    }
+
+                    return dto;
+                })
+                .filter(Objects::nonNull)
+                .toList();
+
+        return ResponseEntity.ok(resultats);
     }
 
 }

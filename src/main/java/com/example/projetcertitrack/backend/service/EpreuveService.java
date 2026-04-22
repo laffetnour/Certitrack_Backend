@@ -6,6 +6,7 @@ import com.example.projetcertitrack.backend.repository.*;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.*;
 
@@ -85,9 +86,11 @@ public class EpreuveService {
 
 
     @Transactional
-    public Epreuve validerEtCalculerScore(Long epreuveId, List<Long> reponseIds) {
+    public Epreuve validerEtCalculerScore(Long epreuveId, List<Long> reponseIds,@RequestParam int dureeSecondes) {
         Epreuve epreuve = epreuveRepository.findById(epreuveId)
                 .orElseThrow(() -> new RuntimeException("Épreuve introuvable"));
+
+        epreuve.setDuree(dureeSecondes );
 
         epreuve.getChoix().clear();
 
@@ -151,7 +154,17 @@ public class EpreuveService {
             impact = -2;
         }
 
-        epreuve.setScore(noteTechnique + impact);
+        //epreuve.setScore(noteTechnique + impact);
+        float scoreFinal = noteTechnique + impact;
+        epreuve.setScore(scoreFinal);
+
+        // seuil = 7.5
+        if (scoreFinal >= 7.5f) {
+            epreuve.setStatus(StatusEpreuve.PASSED);
+        } else {
+            epreuve.setStatus(StatusEpreuve.FAILED);
+        }
+
 
         return epreuveRepository.save(epreuve);
     }

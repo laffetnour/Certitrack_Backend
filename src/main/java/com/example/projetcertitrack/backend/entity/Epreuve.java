@@ -25,6 +25,8 @@ public class Epreuve {
     private Date dhEpreuve;
     private Float score;
     private Integer duree;
+    @Enumerated(EnumType.STRING)
+    private StatusEpreuve status;
 
     // 🔹 candidat (1..1)
     @ManyToOne
