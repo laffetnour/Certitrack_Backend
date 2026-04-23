@@ -54,65 +54,12 @@ public class AuthController {
                     .body(Map.of("message", "EMAIL_EXISTS"));
         }
         String token = java.util.UUID.randomUUID().toString();
-
-        // CRUCIAL : C'est ici qu'on met l'objet dans la map
         pendingRegistrations.put(token, request);
         verificationTokens.put(request.getUsername(), token);
 
         emailService.sendVerificationEmail(request.getUsername(), token);
-        return ResponseEntity.ok(Map.of("token_debug", token)); // Ajoutez ceci pour tester dans Postman
+        return ResponseEntity.ok(Map.of("token_debug", token));
     }
-
-    /*@GetMapping("/verify")
-    public ResponseEntity<?> verifyAccount(@RequestParam("token") String token) {
-        // 1. On récupère l'objet RegisterRequest via le token
-        RegisterRequest request = pendingRegistrations.get(token);
-
-        if (request == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", "Le lien est invalide ou a expiré."));
-        }
-
-        // 2. Traitement et Sauvegarde en BDD
-        Etablissement etab = etablissementRepository.findById(request.getEtablissementId())
-                .orElseThrow(() -> new RuntimeException("Etablissement introuvable"));
-
-        Specialite specialite = specialiteRepository.findById(request.getSpecialiteId())
-                .orElseThrow(() -> new RuntimeException("Spécialité introuvable"));
-
-        Utilisateur user = Utilisateur.builder()
-                .nom(request.getNom())
-                .prenom(request.getPrenom())
-                .emailProfessionnel(request.getUsername())
-                .motDePasse(passwordEncoder.encode(request.getPassword()))
-                .dateNais(LocalDate.parse(request.getDateNais()))
-                .role(Role.Candidat)
-                .statut(false) // Actif une fois vérifié
-                .etablissements(List.of(etab))
-                .specialite(specialite)
-                .tenant(etab.getTenant())
-                .build();
-
-        // Gestion du Contact
-        typeContact type = new typeContact();
-        type.setNumTel(request.getNumTel());
-        type.setEmailPersonnel(request.getEmailPersonnel());
-        Contact contact = new Contact();
-        contact.setType(type);
-        contact.setUtilisateur(user);
-        user.setContacts(List.of(contact));
-
-        // SAUVEGARDE FINALE
-        repository.save(user);
-
-        emailService.sendThankYouEmail(user.getEmailProfessionnel(), user.getNom(), user.getPrenom());
-
-        // 3. Nettoyage
-        pendingRegistrations.remove(token);
-        verificationTokens.remove(request.getUsername());
-
-        return ResponseEntity.ok(Map.of("message", "Inscription validée et compte créé !"));
-    }*/
 
     @GetMapping("/verify")
     public ResponseEntity<?> verifyAccount(@RequestParam("token") String token) {
@@ -141,6 +88,7 @@ public class AuthController {
         candidat.setEtablissements(List.of(etab));
         candidat.setSpecialite(specialite);
         candidat.setTenant(etab.getTenant());
+        candidat.setIdentifiantSpecifique(request.getIdentifiantSpecifique());
 
 
         candidat.setNbreEpreuve(0);
@@ -154,6 +102,12 @@ public class AuthController {
         contact.setUtilisateur(candidat);
         candidat.setContacts(List.of(contact));
 
+
+        /*if (request.getIdentifiantSpecifique() != null &&
+                candidatRepository.existsByIdentifiantSpecifique(request.getIdentifiantSpecifique())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "Cet identifiant (CIN/ID) est déjà utilisé par un autre compte."));
+        }*/
 
         candidatRepository.save(candidat);
 

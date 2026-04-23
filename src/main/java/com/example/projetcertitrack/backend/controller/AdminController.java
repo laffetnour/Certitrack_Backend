@@ -59,9 +59,6 @@ public class AdminController {
     @GetMapping("/candidats")
     public ResponseEntity<List<UserReponse>> getCandidats() {
 
-
-
-
         Etablissement etab = getEtablissementAdmin();
 
         List<Utilisateur> candidats = userRepository
@@ -138,6 +135,8 @@ public class AdminController {
         candidat.setSpecialite(specialite);
         candidat.setEtablissements(List.of(etab));
         candidat.setTenant(etab.getTenant());
+        candidat.setIdentifiantSpecifique(request.getIdentifiantSpecifique());
+        candidat.setNbreEpreuve(0);
 
         Candidat savedCandidat = candidatRepository.save(candidat);
 
@@ -146,21 +145,26 @@ public class AdminController {
 
 
 
+
     @PutMapping("/candidats/{id}")
     public ResponseEntity<UserReponse> updateCandidat(@PathVariable Long id, @RequestBody UpdateUserRequest request) {
-        return userRepository.findById(id)
-                .map(user -> {
-                    user.setNom(request.getNom());
-                    user.setPrenom(request.getPrenom());
-                    user.setEmailProfessionnel(request.getUsername()); // Correction
-                    user.setDateNais(request.getDateNais()); // Si vous l'ajoutez au DTO Update
+        return candidatRepository.findById(id) // Utilisez candidatRepository pour accéder au champ spécifique
+                .map(candidat -> {
+                    candidat.setNom(request.getNom());
+                    candidat.setPrenom(request.getPrenom());
+                    candidat.setEmailProfessionnel(request.getUsername());
+                    candidat.setDateNais(request.getDateNais());
+                    candidat.setIdentifiantSpecifique(request.getIdentifiantSpecifique());
+                    candidat.setNbreEpreuve(request.getNbreEpreuve());
+                    candidat.setStatut(true);
+
                     if (request.getSpecialiteId() != null) {
                         Specialite spec = specialiteRepository.findById(request.getSpecialiteId())
                                 .orElseThrow(() -> new RuntimeException("Spécialité non trouvée"));
-                        user.setSpecialite(spec);
+                        candidat.setSpecialite(spec);
                     }
-                    Utilisateur updatedUser = userRepository.save(user);
-                    return ResponseEntity.ok(mapToDTO(updatedUser));
+                    Candidat updated = candidatRepository.save(candidat);
+                    return ResponseEntity.ok(mapToDTO(updated));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -223,7 +227,7 @@ public class AdminController {
 
 
 
-    private UserReponse mapToDTO(Utilisateur user) {
+    /*private UserReponse mapToDTO(Utilisateur user) {
 
         String nomEtab = (user.getEtablissements() != null && !user.getEtablissements().isEmpty())
                 ? user.getEtablissements().get(0).getNom()
@@ -239,10 +243,36 @@ public class AdminController {
                 .statut(user.isStatut())
                 .dateNais(user.getDateNais())
                 .specialite(user.getSpecialite())
+
                 .build();
+    }*/
+
+
+    private UserReponse mapToDTO(Utilisateur user) {
+        UserReponse dto = new UserReponse();
+        dto.setId(user.getIdUtilisateur());
+        dto.setNom(user.getNom());
+        dto.setPrenom(user.getPrenom());
+        dto.setUsername(user.getEmailProfessionnel());
+        dto.setStatut(user.isStatut());
+        dto.setDateNais(user.getDateNais());
+
+        // Vérification si l'utilisateur est un Candidat
+        if (user instanceof Candidat) {
+            Candidat candidat = (Candidat) user;
+            dto.setIdentifiantSpecifique(candidat.getIdentifiantSpecifique());
+        }
+
+        if (user.getSpecialite() != null) {
+            dto.setSpecialite(user.getSpecialite());
+        }
+
+        if (user.getEtablissements() != null && !user.getEtablissements().isEmpty()) {
+            dto.setNomEtablissement(user.getEtablissements().get(0).getNom());
+        }
+
+        return dto;
     }
-
-
 
     @GetMapping("/candidats/by-specialite")
     public ResponseEntity<?> getCandidatsBySpecialite() {

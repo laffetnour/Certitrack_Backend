@@ -22,6 +22,14 @@ public class Tenant {
     private Long idTenant;
     private String nom;
     private boolean statut;
+    private String typeIdentifiant; // "UNIQUE", "CIN", "EMAIL", "AUTRE"
+    private String labelIdentifiant; // Le nom affiché (ex: "Matricule", "Code Interne")
+
+    // Pour l'option "AUTRE"
+    private Integer longueurIdentifiant;
+    private String formatIdentifiant;// "NUMERIC", "ALPHA", "ALPHANUMERIC"
+
+
     @Lob
     @Column(name = "logo", columnDefinition = "LONGTEXT")
     private String logo;

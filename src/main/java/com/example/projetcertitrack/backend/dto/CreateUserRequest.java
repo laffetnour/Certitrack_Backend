@@ -18,6 +18,7 @@ public class CreateUserRequest {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate dateNais;
 
+    private String identifiantSpecifique;
     private Long specialiteId;
     private Long etablissementId;
 }

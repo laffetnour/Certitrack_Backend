@@ -30,6 +30,7 @@ public class UserReponse {
     private LocalDate dateNais;
     private Specialite specialite;
     private Long idTenant;
+    private String identifiantSpecifique;
 
 
 

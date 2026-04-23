@@ -10,4 +10,5 @@ import java.util.Optional;
 public interface CandidatRepository extends JpaRepository<Candidat, Long> {
     @Query("SELECT c FROM Candidat c WHERE LOWER(c.emailProfessionnel) = LOWER(:email)")
     Optional<Candidat> findByEmailProfessionnel(@Param("email") String email);
+    //boolean existsByIdentifiantSpecifique(String identifiantSpecifique);
 }

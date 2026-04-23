@@ -154,6 +154,11 @@ public class SuperAdminController {
         tenant.setLogo(tenantDetails.getLogo());
         tenant.setBanniere(tenantDetails.getBanniere());
 
+        tenant.setTypeIdentifiant(tenantDetails.getTypeIdentifiant());
+        tenant.setLabelIdentifiant(tenantDetails.getLabelIdentifiant());
+        tenant.setLongueurIdentifiant(tenantDetails.getLongueurIdentifiant());
+        tenant.setFormatIdentifiant(tenantDetails.getFormatIdentifiant());
+
 
         return ResponseEntity.ok(tenantRepository.save(tenant));
     }
