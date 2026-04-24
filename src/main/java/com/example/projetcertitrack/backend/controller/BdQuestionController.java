@@ -153,9 +153,35 @@ public class BdQuestionController {
     }
 
 
-    @PostMapping("/delete-bulk")
+    /*@PostMapping("/delete-bulk")
     public ResponseEntity<Void> deleteBulk(@RequestBody List<Long> ids) {
         service.deleteBulk(ids);
+        return ResponseEntity.ok().build();
+    }*/
+    @PostMapping("/delete-bulk")
+    public ResponseEntity<List<String>> deleteBulk(@RequestBody List<Long> ids) {
+        List<String> result = service.deleteBulk(ids);
+        return ResponseEntity.ok(result);
+    }
+
+    //ajouter
+    // Toggle
+    @PutMapping("/{id}/toggle-status")
+    public ResponseEntity<BdQuestion> toggleStatus(@PathVariable Long id) {
+        return ResponseEntity.ok(service.toggleStatus(id));
+    }
+
+    // Bulk activate
+    @PutMapping("/activate")
+    public ResponseEntity<Void> activateBulk(@RequestBody List<Long> ids) {
+        service.activateBulk(ids);
+        return ResponseEntity.ok().build();
+    }
+
+    // Bulk deactivate
+    @PutMapping("/deactivate")
+    public ResponseEntity<Void> deactivateBulk(@RequestBody List<Long> ids) {
+        service.deactivateBulk(ids);
         return ResponseEntity.ok().build();
     }
 }

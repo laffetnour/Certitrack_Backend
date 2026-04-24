@@ -31,9 +31,13 @@ public interface BdQuestionRepository extends JpaRepository<BdQuestion, Long> {
 
     //ajouter générer test
     // ✅ TECHNIQUES (liées au module)
-    List<BdQuestion> findByModule_IdModuleAndNature(Long moduleId, NatureQuestion nature);
+    /*List<BdQuestion> findByModule_IdModuleAndNature(Long moduleId, NatureQuestion nature);
 
     // 🔥 COMPORTEMENTALES (GLOBAL — sans module)
-    List<BdQuestion> findByNature(NatureQuestion nature);
+    List<BdQuestion> findByNature(NatureQuestion nature);*/
+
+    List<BdQuestion> findByModule_IdModuleAndNatureAndStatutTrue(Long moduleId, NatureQuestion nature);
+
+    List<BdQuestion> findByNatureAndStatutTrue(NatureQuestion nature);
 
 }

@@ -36,12 +36,20 @@ public class EpreuveService {
 
         Module module = session.getModuleTenant().getModule();
 
-        List<BdQuestion> techniques = questionRepository.findByModule_IdModuleAndNature(
+       /* List<BdQuestion> techniques = questionRepository.findByModule_IdModuleAndNature(
                 module.getIdModule(),
                 NatureQuestion.technique
         );
 
-        List<BdQuestion> comportementales = questionRepository.findByNature(NatureQuestion.comportementale);
+        List<BdQuestion> comportementales = questionRepository.findByNature(NatureQuestion.comportementale);*/
+
+        List<BdQuestion> techniques = questionRepository
+                .findByModule_IdModuleAndNatureAndStatutTrue(
+                        module.getIdModule(),
+                        NatureQuestion.technique
+                );
+        List<BdQuestion> comportementales =
+                questionRepository.findByNatureAndStatutTrue(NatureQuestion.comportementale);
 
         if (techniques.size() < session.getNbreQuestionTechnique()) {
             throw new RuntimeException("Pas assez de questions techniques en base");

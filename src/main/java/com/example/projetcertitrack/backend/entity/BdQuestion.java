@@ -93,6 +93,9 @@ public class BdQuestion {
     @Column(nullable = false)
     private NatureQuestion nature;
 
+    @Column(nullable = false)
+    private boolean statut = true; // true = actif, false = inactif
+
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_module", nullable = true)

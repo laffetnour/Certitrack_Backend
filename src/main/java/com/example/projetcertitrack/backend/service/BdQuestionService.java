@@ -7,6 +7,7 @@ import com.example.projetcertitrack.backend.entity.Module;
 import com.example.projetcertitrack.backend.repository.BdQuestionRepository;
 //import com.example.projetcertitrack.backend.repository.CategorieQuestionRepository;
 import com.example.projetcertitrack.backend.repository.ModuleRepository;
+import com.example.projetcertitrack.backend.repository.QuestionEpreuveRepository;
 import com.opencsv.bean.CsvToBean;
 import com.opencsv.bean.CsvToBeanBuilder;
 import lombok.RequiredArgsConstructor;
@@ -171,6 +172,7 @@ public class BdQuestionService {
 
     private final BdQuestionRepository questionRepo;
     private final ModuleRepository moduleRepo;
+    private final QuestionEpreuveRepository questionEpreuveRepository;
 
 
 
@@ -408,11 +410,65 @@ public class BdQuestionService {
         return questionRepo.save(existing);
     }
 
+    /*public void delete(Long id) {
+        questionRepo.deleteById(id);
+    }*/
+
+    /*public void deleteBulk(List<Long> ids) {
+        questionRepo.deleteAllById(ids);
+    }*/
+
+//ajouter
+@Transactional
+public BdQuestion toggleStatus(Long id) {
+    BdQuestion q = questionRepo.findById(id)
+            .orElseThrow(() -> new RuntimeException("Question non trouvée"));
+
+    q.setStatut(!q.isStatut());
+    return questionRepo.save(q);
+}
+
+    @Transactional
+    public void activateBulk(List<Long> ids) {
+        List<BdQuestion> list = questionRepo.findAllById(ids);
+        list.forEach(q -> q.setStatut(true));
+        questionRepo.saveAll(list);
+    }
+
+    @Transactional
+    public void deactivateBulk(List<Long> ids) {
+        List<BdQuestion> list = questionRepo.findAllById(ids);
+        list.forEach(q -> q.setStatut(false));
+        questionRepo.saveAll(list);
+    }
+
     public void delete(Long id) {
+        boolean used = questionEpreuveRepository.existsByQuestion_IdQuestion(id);
+
+        if (used) {
+            throw new RuntimeException("Cette question est liée à des épreuves et ne peut pas être supprimée.");
+        }
+
         questionRepo.deleteById(id);
     }
 
-    public void deleteBulk(List<Long> ids) {
-        questionRepo.deleteAllById(ids);
+    public List<String> deleteBulk(List<Long> ids) {
+
+        List<String> messages = new ArrayList<>();
+
+        for (Long id : ids) {
+
+            boolean used = questionEpreuveRepository.existsByQuestion_IdQuestion(id);
+
+            if (used) {
+                messages.add("Question " + id + " liée à des épreuves");
+            } else {
+                questionRepo.deleteById(id);
+                messages.add("Question " + id + " supprimée avec succès");
+            }
+        }
+
+        return messages;
     }
+
 }

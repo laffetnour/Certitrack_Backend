@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface QuestionEpreuveRepository extends JpaRepository<QuestionEpreuve, Long> {
+    boolean existsByQuestion_IdQuestion(Long idQuestion);
 }
