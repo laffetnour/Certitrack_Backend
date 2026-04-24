@@ -9,9 +9,12 @@ import com.example.projetcertitrack.backend.repository.CandidatRepository;
 import com.example.projetcertitrack.backend.repository.SessionRepository;
 import com.example.projetcertitrack.backend.repository.SpecialiteRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
+import com.example.projetcertitrack.backend.service.CandidatService;
 import com.example.projetcertitrack.backend.service.EmailService;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Hibernate;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -33,6 +36,7 @@ import java.util.stream.Collectors;
 public class AdminController {
 
     private final UserRepository userRepository;
+    private final CandidatService candidatService;
     private final PasswordEncoder passwordEncoder;
     private final SpecialiteRepository specialiteRepository;
     private final EmailService emailService;
@@ -214,15 +218,29 @@ public class AdminController {
         return ResponseEntity.ok(users.size() + " candidats désactivés");
     }
 
-
     @DeleteMapping("/candidats/{id}")
+    public ResponseEntity<?> deleteCandidat(@PathVariable Long id) {
+        try {
+            if (userRepository.existsById(id)) {
+                userRepository.deleteById(id);
+                return ResponseEntity.ok().build();
+            }
+            return ResponseEntity.notFound().build();
+        } catch (DataIntegrityViolationException e) {
+            // ICI : On force le retour 409
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("Contrainte d'intégrité : relations existantes.");
+        }
+    }
+
+    /*@DeleteMapping("/candidats/{id}")
     public ResponseEntity<Void> deleteCandidat(@PathVariable Long id) {
         if (userRepository.existsById(id)) {
             userRepository.deleteById(id);
             return ResponseEntity.ok().build();
         }
         return ResponseEntity.notFound().build();
-    }
+    }*/
 
 
 
@@ -335,7 +353,7 @@ public class AdminController {
         return ResponseEntity.ok(sessions);
     }
 
-    @GetMapping("/sessions/{sessionId}/resultats")
+    /*@GetMapping("/sessions/{sessionId}/resultats")
     public ResponseEntity<?> getResultatsSession(@PathVariable Long sessionId) {
 
         Etablissement etab = getEtablissementAdmin();
@@ -398,5 +416,5 @@ public class AdminController {
 
         return ResponseEntity.ok(resultats);
     }
-
+*/
 }
