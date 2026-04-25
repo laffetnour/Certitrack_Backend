@@ -3,12 +3,17 @@ package com.example.projetcertitrack.backend.dto;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.List;
 
 @Data
+
 public class SessionInscDTO {
-    private Long id ;
-    private String nomSession;
-    private LocalDateTime dateDebutInsc;
-    private LocalDateTime dateFinInsc;
-    private Long moduleTenantId; // On envoie juste l'ID, pas l'objet
+    private Long id;
+    private String nomSession; // Correspondra au 'titre' dans ton entité
+    private Date dateDebutInsc;
+    private Date dateFinInsc;
+    private Integer dureeMax;
+    private Integer nbreQuestionTechnique;
+    private List<Long> modulesTenantsIds; // On remplace moduleTenantId par une liste
 }

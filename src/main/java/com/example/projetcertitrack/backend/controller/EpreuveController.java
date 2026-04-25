@@ -20,7 +20,6 @@ public class EpreuveController {
 
     @GetMapping("/candidat/epreuves/{idCandidat}")
     public List<EpreuveSimpleDTO> getEpreuvesByCandidat(@PathVariable Long idCandidat) {
-
         return epreuveRepository.findByCandidat_IdUtilisateur(idCandidat)
                 .stream()
                 .map(e -> {
@@ -31,6 +30,9 @@ public class EpreuveController {
                     dto.duree = e.getDuree();
                     dto.status = e.getStatus();
                     dto.sessionId = e.getSession().getId();
+                    if (e.getModuleTenant() != null) {
+                        dto.moduleTenantId = e.getModuleTenant().getId();
+                    }
                     return dto;
                 })
                 .toList();

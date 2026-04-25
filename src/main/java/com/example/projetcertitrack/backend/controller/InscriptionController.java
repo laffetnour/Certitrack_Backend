@@ -16,30 +16,39 @@ public class InscriptionController {
 
     private final InscriptionService inscriptionService;
 
-    @PostMapping("/session/{sessionId}")
-    public ResponseEntity<?> inscrireCandidat(@PathVariable Long sessionId, Principal principal) {
+    @PostMapping
+    public ResponseEntity<?> inscrireCandidat(@RequestBody Map<String, Long> payload, Principal principal) {
         try {
             String email = principal.getName();
 
-            inscriptionService.inscrireCandidat(email, sessionId);
-            System.out.println("ID reçu par le backend : " + sessionId);
+            // Extraction des deux IDs depuis le corps de la requête
+            Long sessionId = payload.get("sessionId");
+            Long moduleTenantId = payload.get("moduleTenantId");
+
+            if (sessionId == null || moduleTenantId == null) {
+                return ResponseEntity.badRequest().body(Map.of(
+                        "success", false,
+                        "message", "Données manquantes (sessionId ou moduleTenantId)."
+                ));
+            }
+
+            // Appel au service avec les deux paramètres
+            inscriptionService.inscrireCandidat(email, sessionId, moduleTenantId);
 
             return ResponseEntity.ok(Map.of(
                     "success", true,
-                    "message", "Votre inscription a été enregistrée avec succès. Vérifiez vos emails."
+                    "message", "Inscription au module réussie. Vérifiez vos emails."
             ));
 
         } catch (RuntimeException e) {
-
             return ResponseEntity.badRequest().body(Map.of(
                     "success", false,
                     "message", e.getMessage()
             ));
         } catch (Exception e) {
-
             return ResponseEntity.internalServerError().body(Map.of(
                     "success", false,
-                    "message", "Une erreur technique est survenue lors de l'inscription."
+                    "message", "Une erreur technique est survenue."
             ));
         }
     }

@@ -3,51 +3,57 @@ package com.example.projetcertitrack.backend.service;
 import com.example.projetcertitrack.backend.entity.*;
 import com.example.projetcertitrack.backend.repository.CandidatRepository;
 import com.example.projetcertitrack.backend.repository.InscriptionRepository;
+import com.example.projetcertitrack.backend.repository.ModuleTenantRepository;
 import com.example.projetcertitrack.backend.repository.SessionRepository;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
 
 @Service
 @RequiredArgsConstructor
+
 public class InscriptionService {
 
     private final InscriptionRepository inscriptionRepo;
     private final SessionRepository sessionRepo;
     private final CandidatRepository candidatRepo;
+    private final ModuleTenantRepository moduleTenantRepo;
     private final EmailService emailService;
 
     @Transactional
-    public void inscrireCandidat(String email, Long sessionId) {
-        List<Candidat> tous = candidatRepo.findAll();
-        System.out.println("Nombre de candidats en base : " + tous.size());
-        tous.forEach(c -> System.out.println("Candidat en base : [" + c.getEmailProfessionnel() + "]"));
-        Candidat candidat = candidatRepo.findByEmailProfessionnel(email)
-                .orElseThrow(() -> new RuntimeException("Erreur : Seuls les comptes candidats peuvent s'inscrire."));
+    public void inscrireCandidat(String email, Long sessionId, Long moduleTenantId) {
 
+        Candidat candidat = candidatRepo.findByEmailProfessionnel(email)
+                .orElseThrow(() -> new RuntimeException("Erreur : Compte introuvable."));
 
         Session session = sessionRepo.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("Session introuvable."));
 
+        ModuleTenant moduleSelectionne = moduleTenantRepo.findById(moduleTenantId)
+                .orElseThrow(() -> new RuntimeException("Module introuvable."));
 
-        if (inscriptionRepo.existsByCandidatAndSession(candidat, session)) {
-            throw new RuntimeException("Vous êtes déjà inscrit à cette session.");
+        if (!session.getModulesTenants().contains(moduleSelectionne)) {
+            throw new RuntimeException("Ce module ne fait pas partie de la session sélectionnée.");
         }
 
+        if (session.getEtat() != EtatSession.enCours) {
+            throw new RuntimeException("Les inscriptions pour cette session ne sont pas ouvertes.");
+        }
+        if (inscriptionRepo.existsByCandidatAndSessionAndModuleTenant(candidat, session, moduleSelectionne)) {
+            throw new RuntimeException("Vous êtes déjà inscrit à ce module.");
+        }
 
         Inscription inscription = new Inscription();
         inscription.setCandidat(candidat);
         inscription.setSession(session);
+        inscription.setModuleTenant(moduleSelectionne);
         inscriptionRepo.save(inscription);
 
+        String nomModule = moduleSelectionne.getModule().getNom();
 
-        ModuleTenant mt = session.getModuleTenant();
-        String nomModule = mt.getModule().getNom();
-
-        if (mt.isAvecTest()) {
+        if (moduleSelectionne.isAvecTest()) {
             emailService.sendInscriptionEmailAvecTest(
                     candidat.getEmailProfessionnel(),
                     candidat.getPrenom(),
@@ -59,7 +65,7 @@ public class InscriptionService {
                     candidat.getEmailProfessionnel(),
                     candidat.getPrenom(),
                     nomModule,
-                    mt.getSeuilScore()
+                    0
             );
         }
     }

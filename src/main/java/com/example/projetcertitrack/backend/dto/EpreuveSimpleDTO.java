@@ -11,4 +11,5 @@ public class EpreuveSimpleDTO {
     public Integer duree;
     public StatusEpreuve status;
     public Long sessionId;
+    public Long moduleTenantId;
 }

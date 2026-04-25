@@ -1,14 +1,8 @@
 
 package com.example.projetcertitrack.backend.service;
 
-import com.example.projetcertitrack.backend.entity.ModuleTenant;
-import com.example.projetcertitrack.backend.entity.SpecialiteModule;
-import com.example.projetcertitrack.backend.entity.Utilisateur;
-import com.example.projetcertitrack.backend.entity.EtatSession;
-import com.example.projetcertitrack.backend.repository.InscriptionRepository;
-import com.example.projetcertitrack.backend.repository.ModuleTenantRepository;
-import com.example.projetcertitrack.backend.repository.SpecialiteModuleRepository;
-import com.example.projetcertitrack.backend.repository.UserRepository;
+import com.example.projetcertitrack.backend.entity.*;
+import com.example.projetcertitrack.backend.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +12,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 
-@Service
+/*@Service
 @RequiredArgsConstructor
 public class ModuleCandidatService {
 
@@ -109,5 +103,105 @@ public class ModuleCandidatService {
         Utilisateur user = userRepository.findByEmailProfessionnel(email)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
         return getModulesForCandidat(user.getIdUtilisateur(), user.getSpecialite().getIdSpecialite(), user.getTenant().getIdTenant());
+    }
+}*/
+
+@Service
+@RequiredArgsConstructor
+public class ModuleCandidatService {
+
+    private final SpecialiteModuleRepository specialiteModuleRepo;
+    private final ModuleTenantRepository moduleTenantRepo;
+    private final UserRepository userRepository;
+    private final InscriptionRepository inscriptionRepo;
+    private final SessionRepository sessionRepo;
+
+    public Map<String, Object> getModulesForCandidat(Long userId, Long specialiteId, Long tenantId) {
+
+        List<SpecialiteModule> specModules = specialiteModuleRepo.findBySpecialiteId(specialiteId);
+        String mode = specModules.isEmpty() ? "FIXE" : specModules.get(0).getModeAffichage().toUpperCase();
+
+        List<Long> idsModulesInscrits = inscriptionRepo.findByCandidat_IdUtilisateur(userId).stream()
+                .map(ins -> ins.getModuleTenant().getModule().getIdModule())
+                .distinct()
+                .collect(Collectors.toList());
+
+        List<Map<String, Object>> modulesAffectes = specModules.stream()
+                .filter(sm -> !idsModulesInscrits.contains(sm.getModuleTenant().getModule().getIdModule()))
+                .map(sm -> mapModuleWithSessionInfo(sm.getModuleTenant(), idsModulesInscrits))
+                .toList();
+
+        List<Map<String, Object>> detailsInscriptions = inscriptionRepo.findByCandidat_IdUtilisateur(userId).stream()
+                .map(ins -> {
+                    ModuleTenant mt = ins.getModuleTenant(); // On utilise le module spécifique
+                    Map<String, Object> map = mapModuleWithSessionInfo(mt, idsModulesInscrits);
+                    map.put("dateInscription", ins.getDhCreation());
+                    map.put("sessionIdValide", ins.getSession().getId());
+                    return map;
+                })
+                .toList();
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("mode", mode);
+        result.put("modulesAffectes", modulesAffectes);
+        result.put("inscriptionsIds", idsModulesInscrits);
+        result.put("inscriptionsDetail", detailsInscriptions);
+
+
+        if ("OUVERTE".equalsIgnoreCase(mode)) {
+            List<ModuleTenant> tousActifs = moduleTenantRepo.findActiveByTenantId(tenantId);
+
+            List<Long> idsModulesAffectes = specModules.stream()
+                    .map(sm -> sm.getModuleTenant().getModule().getIdModule())
+                    .toList();
+
+            List<Map<String, Object>> autresModules = tousActifs.stream()
+                    .filter(mt -> !idsModulesAffectes.contains(mt.getModule().getIdModule()))
+                    .map(mt -> mapModuleWithSessionInfo(mt, idsModulesInscrits))
+                    .toList();
+
+            result.put("modulesOuverts", autresModules);
+        }
+        return result;
+    }
+
+
+
+    private Map<String, Object> mapModuleWithSessionInfo(ModuleTenant mt, List<Long> idsModulesInscrits) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("idModuleTenant", mt.getId());
+        map.put("avecTest", mt.isAvecTest());
+        map.put("seuilScore", mt.getSeuilScore());
+        map.put("module", mt.getModule());
+
+        boolean estInscrit = idsModulesInscrits.contains(mt.getModule().getIdModule());
+        map.put("isAlreadySubscribed", estInscrit);
+
+        // 🔥 Correction : On cherche en base au lieu d'utiliser mt.getSessions()
+        Session sessionActive = sessionRepo.findActiveSessionByModuleTenantId(mt.getId(), EtatSession.enCours)
+                .orElse(null);
+
+        if (sessionActive != null) {
+            map.put("sessionIdValide", sessionActive.getId());
+            map.put("hasActiveSession", true);
+        } else {
+            map.put("sessionIdValide", null);
+            map.put("hasActiveSession", false);
+        }
+        return map;
+    }
+
+    public Map<String, Object> getModulesForConnectedCandidat(String email) {
+        Utilisateur user = userRepository.findByEmailProfessionnel(email)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        // Vérification de sécurité pour la spécialité/tenant
+        if (user.getSpecialite() == null || user.getTenant() == null) {
+            throw new RuntimeException("Profil candidat incomplet (Spécialité ou Tenant manquant)");
+        }
+
+        return getModulesForCandidat(user.getIdUtilisateur(),
+                user.getSpecialite().getIdSpecialite(),
+                user.getTenant().getIdTenant());
     }
 }

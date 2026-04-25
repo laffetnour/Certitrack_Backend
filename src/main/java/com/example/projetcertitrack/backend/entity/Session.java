@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -30,7 +31,6 @@ public class Session {
     @Enumerated(EnumType.STRING)
     private EtatSession etat;
 
-    // 🔹 seulement si module avec test
     private Integer dureeMax;
     private Integer nbreQuestionTechnique;
 
@@ -53,10 +53,15 @@ public class Session {
         }
     }
 
-    @ManyToOne
-    @JoinColumn(name = "module_tenant_id")
-    @JsonIgnoreProperties({"sessions", "tenant"})
-    private ModuleTenant moduleTenant;
+
+    @ManyToMany
+    @JoinTable(
+            name = "session_module_tenants",
+            joinColumns = @JoinColumn(name = "session_id"),
+            inverseJoinColumns = @JoinColumn(name = "module_tenant_id")
+    )
+    @JsonIgnoreProperties("sessions")
+    private List<ModuleTenant> modulesTenants = new ArrayList<>();
 
     @OneToMany(mappedBy = "session", cascade = CascadeType.ALL)
     @JsonIgnore
@@ -67,5 +72,7 @@ public class Session {
     @OneToMany(mappedBy = "session", cascade = CascadeType.ALL)
     @JsonIgnore
     private List<Epreuve> epreuves;
+
+
 }
 

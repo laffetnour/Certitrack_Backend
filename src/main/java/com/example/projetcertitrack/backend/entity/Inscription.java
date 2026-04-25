@@ -14,7 +14,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"candidat_id", "session_id"})
+        // Un candidat s'inscrit à un module spécifique au sein d'une session
+        @UniqueConstraint(columnNames = {"candidat_id", "session_id", "module_tenant_id"})
 })
 public class Inscription {
     @Id
@@ -31,4 +32,9 @@ public class Inscription {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "session_id")
     private Session session;
+
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "module_tenant_id")
+    private ModuleTenant moduleTenant;;
 }

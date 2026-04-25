@@ -28,15 +28,18 @@ public class Epreuve {
     @Enumerated(EnumType.STRING)
     private StatusEpreuve status;
 
-    // 🔹 candidat (1..1)
     @ManyToOne
     @JoinColumn(name = "candidat_id", nullable = false)
     private Candidat candidat;
 
-    // 🔹 session (1..1)
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "session_id", nullable = false)
     private Session session;
+
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "module_tenant_id", nullable = false)
+    private ModuleTenant moduleTenant;
 
     // 🔹 questions (table association)
     @OneToMany(mappedBy = "epreuve", cascade = CascadeType.ALL, orphanRemoval = true)

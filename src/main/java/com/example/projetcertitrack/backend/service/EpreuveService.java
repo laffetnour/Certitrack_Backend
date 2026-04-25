@@ -19,10 +19,11 @@ public class EpreuveService {
     private final EpreuveRepository epreuveRepository;
     private final CandidatRepository candidatRepository;
     private final BdReponseRepository reponseRepository;
+    private final ModuleTenantRepository moduleTenantRepository;
 
 
     @Transactional
-    public Epreuve genererEpreuve(Long sessionId, String email) {
+    public Epreuve genererEpreuve(Long sessionId, Long moduleTenantId, String email) { // 🔥 Ajout de moduleTenantId
 
         Candidat candidat = candidatRepository.findByEmailProfessionnel(email)
                 .orElseThrow(() -> new RuntimeException("Candidat introuvable"));
@@ -30,29 +31,30 @@ public class EpreuveService {
         Session session = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("Session introuvable"));
 
-        if (epreuveRepository.existsByCandidatAndSession(candidat, session)) {
-            throw new RuntimeException("Vous avez déjà passé ce test");
+        // 🔥 Récupération du ModuleTenant spécifique choisi pour le test
+        ModuleTenant mt = moduleTenantRepository.findById(moduleTenantId)
+                .orElseThrow(() -> new RuntimeException("Module spécifique introuvable"));
+
+        // 🔥 Mise à jour de la vérification : On vérifie si l'épreuve existe pour ce module précis
+        if (epreuveRepository.existsByCandidatAndSessionAndModuleTenant(candidat, session, mt)) {
+            throw new RuntimeException("Vous avez déjà passé le test pour ce module");
         }
 
-        Module module = session.getModuleTenant().getModule();
-
-       /* List<BdQuestion> techniques = questionRepository.findByModule_IdModuleAndNature(
-                module.getIdModule(),
-                NatureQuestion.technique
-        );
-
-        List<BdQuestion> comportementales = questionRepository.findByNature(NatureQuestion.comportementale);*/
+        // On récupère le module métier
+        Module module = mt.getModule();
 
         List<BdQuestion> techniques = questionRepository
                 .findByModule_IdModuleAndNatureAndStatutTrue(
                         module.getIdModule(),
                         NatureQuestion.technique
                 );
+
         List<BdQuestion> comportementales =
                 questionRepository.findByNatureAndStatutTrue(NatureQuestion.comportementale);
 
+        // On utilise les quotas définis dans la session (ou mt si tu as des quotas par module)
         if (techniques.size() < session.getNbreQuestionTechnique()) {
-            throw new RuntimeException("Pas assez de questions techniques en base");
+            throw new RuntimeException("Pas assez de questions techniques pour le module : " + module.getNom());
         }
         if (comportementales.size() < 9) {
             throw new RuntimeException("Pas assez de questions comportementales (9 requises)");
@@ -70,7 +72,10 @@ public class EpreuveService {
         Epreuve epreuve = Epreuve.builder()
                 .candidat(candidat)
                 .session(session)
+                .moduleTenant(mt) // 🔥 On lie l'épreuve au module spécifique
                 .dhEpreuve(new Date())
+                //.duree(session.getDureeMax())
+                //.duree(session.getDureeMax())
                 .duree(session.getDureeMax())
                 .score(0f)
                 .questions(new ArrayList<>())
@@ -87,9 +92,7 @@ public class EpreuveService {
             epreuve.getQuestions().add(qe);
         }
 
-        Epreuve savedEpreuve = epreuveRepository.save(epreuve);
-        return savedEpreuve;
-
+        return epreuveRepository.save(epreuve);
     }
 
 

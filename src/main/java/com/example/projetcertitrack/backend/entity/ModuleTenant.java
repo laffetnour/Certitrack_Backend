@@ -46,15 +46,12 @@ public class ModuleTenant {
     private Module module;
 
     /*@OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL, orphanRemoval = true)
-
-    @JsonIgnore
-    private List<SessionTest> sessions = new ArrayList<>();*/
-
-    //@OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL)
-    @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL, orphanRemoval = true)
-    //@JsonIgnore
     @JsonIgnoreProperties({"moduleTenant", "inscriptions"})
-    private List<Session> sessions;
+    private List<Session> sessions;*/
+
+    @ManyToMany(mappedBy = "modulesTenants", fetch = FetchType.EAGER)
+    @JsonIgnore
+    private List<Session> sessions = new ArrayList<>();
 
 
     @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL, orphanRemoval = true)

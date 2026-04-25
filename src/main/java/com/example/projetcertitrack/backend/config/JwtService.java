@@ -21,7 +21,7 @@ public class JwtService {
                 .claim("role", role) // ✅ IMPORTANT
                 .setIssuedAt(new Date())
                 // 30 jours
-                .setExpiration(new Date(System.currentTimeMillis() + 30L * 24 * 60 * 60 * 1000))
+                .setExpiration(new Date(System.currentTimeMillis() + 90L * 24 * 60 * 60 * 1000))
                 .signWith(key)
                 .compact();
     }
