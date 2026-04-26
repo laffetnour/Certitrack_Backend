@@ -69,6 +69,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/specialite-modules/**").hasRole("directeurEtab")
                         .requestMatchers("/api/sessions-inscription/**").hasRole("adminTenant")
                         .requestMatchers("/api/session/**").hasRole("adminTenant")
+                        .requestMatchers("/api/admin/gmetrix/**").hasRole("adminEtab")
+
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session ->

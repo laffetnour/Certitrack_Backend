@@ -11,6 +11,7 @@ import com.example.projetcertitrack.backend.repository.SpecialiteRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import com.example.projetcertitrack.backend.service.CandidatService;
 import com.example.projetcertitrack.backend.service.EmailService;
+import com.example.projetcertitrack.backend.service.ResultatService;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Hibernate;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -22,12 +23,18 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -42,6 +49,7 @@ public class AdminController {
     private final EmailService emailService;
     private final CandidatRepository candidatRepository;
     private final SessionRepository sessionRepository;
+    private final ResultatService resultatService;
 
 
     private Etablissement getEtablissementAdmin() {
@@ -417,4 +425,101 @@ public class AdminController {
         return ResponseEntity.ok(resultats);
     }
 */
+
+   /* @GetMapping("/resultats")
+    public ResponseEntity<?> getResultats(
+            @RequestParam(required = false) Long sessionId,
+            @RequestParam(required = false) String dateDebut,
+            @RequestParam(required = false) String dateFin
+    ) {
+
+        Etablissement etab = getEtablissementAdmin();
+
+        LocalDateTime d1 = (dateDebut != null)
+                ? LocalDate.parse(dateDebut).atStartOfDay()
+                : null;
+
+        LocalDateTime d2 = (dateFin != null)
+                ? LocalDate.parse(dateFin).atTime(23, 59)
+                : null;
+
+        List<ResultatSessionDTO> result =
+                resultatService.getResultatsAdmin(
+                        etab.getTenant().getIdTenant(),
+                        sessionId,
+                        d1,
+                        d2,
+                        etab.getIdEtab()
+                );
+
+        return ResponseEntity.ok(result);
+    }*/
+
+    @GetMapping("/resultats")
+    public ResponseEntity<?> getResultats(
+            @RequestParam(required = false) String sessionId, // 1. On le prend en String pour gérer le "null"
+            @RequestParam(required = false) String dateDebut,
+            @RequestParam(required = false) String dateFin
+    ) {
+        Etablissement etab = getEtablissementAdmin();
+
+        // Conversion sécurisée du sessionId
+        Long sId = (sessionId != null && !sessionId.equals("null") && !sessionId.isEmpty())
+                ? Long.valueOf(sessionId)
+                : null;
+
+        // Conversion sécurisée des dates
+        LocalDateTime d1 = null;
+        if (dateDebut != null && dateDebut.length() == 10) { // On vérifie la longueur yyyy-MM-dd
+            d1 = LocalDate.parse(dateDebut).atStartOfDay();
+        }
+
+        LocalDateTime d2 = null;
+        if (dateFin != null && dateFin.length() == 10) {
+            d2 = LocalDate.parse(dateFin).atTime(23, 59, 59);
+        }
+
+        List<ResultatSessionDTO> result = resultatService.getResultatsAdmin(
+                etab.getTenant().getIdTenant(),
+                sId,
+                d1,
+                d2,
+                etab.getIdEtab()
+        );
+
+        return ResponseEntity.ok(result);
+    }
+
+
+    @GetMapping("/resultats/export")
+    public ResponseEntity<ByteArrayResource> exportResultats(
+            @RequestParam(required = false) Long sessionId,
+            @RequestParam(required = false) String dateDebut,
+            @RequestParam(required = false) String dateFin
+    ) {
+
+        Etablissement etab = getEtablissementAdmin();
+
+        LocalDateTime d1 = (dateDebut != null)
+                ? LocalDate.parse(dateDebut).atStartOfDay()
+                : null;
+
+        LocalDateTime d2 = (dateFin != null)
+                ? LocalDate.parse(dateFin).atTime(23, 59)
+                : null;
+
+        ByteArrayResource file = resultatService.exportResultatsExcel(
+                etab.getTenant().getIdTenant(),
+                sessionId,
+                d1,
+                d2,
+                etab.getIdEtab()
+        );
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=resultats.xlsx")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(file);
+    }
 }

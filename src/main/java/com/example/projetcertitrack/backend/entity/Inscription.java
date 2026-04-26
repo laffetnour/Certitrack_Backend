@@ -1,5 +1,6 @@
 package com.example.projetcertitrack.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,6 +8,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 
 @Entity
@@ -37,4 +39,11 @@ public class Inscription {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "module_tenant_id")
     private ModuleTenant moduleTenant;;
+
+    //ajouter gmetrix
+    /*@OneToMany(mappedBy = "inscription", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ScoreGMetrix> scoresGmetrix;*/
+    @OneToMany(mappedBy = "inscription")
+    @JsonIgnore
+    private List<ScoreGMetrix> scoresGmetrix;
 }

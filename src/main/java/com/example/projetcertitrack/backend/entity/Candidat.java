@@ -23,4 +23,8 @@ public class Candidat extends Utilisateur{
     @JsonIgnore
     private List<Epreuve> epreuves;
 
+    @OneToMany(mappedBy = "candidat", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<ScoreGMetrix> scoresGmetrix;
+
 }
