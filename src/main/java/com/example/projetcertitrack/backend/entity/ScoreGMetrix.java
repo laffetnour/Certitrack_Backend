@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
@@ -17,31 +20,28 @@ public class ScoreGMetrix {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String nomSimulateur;   // Index 1 (Test)
-    private String mode;            // Index 7 (Mode)
-    private Float score;            // Index 9 (Score)
-    private Float scorePercent;     // Index 8 (ScorePercent)
-    private String classroom;       // Index 10 (Classroom)
-    private String codeGmetrix;     // Index 11 (Code)
-    private String duree;           // Index 12 (ElapsedTimeSpan)
+    private String nomSimulateur;
+    private String mode;
+    private Float score;
+    private Float scorePercent;
+    private String classroom;
+    private String codeGmetrix;
+    private String duree;
 
     @Temporal(TemporalType.TIMESTAMP)
-    private Date datePassage;       // Index 6 (CompleteDate)
+    private Date datePassage;
 
-    /*@ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "inscription_id")
-    private Inscription inscription;*/
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "inscription_id")
-    //@JsonIgnore
+
     @JsonIgnoreProperties("scoresGmetrix")
     private Inscription inscription;
 
-    /*@ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "candidat_id", nullable = false)
-    @JsonIgnoreProperties({"scoresGmetrix", "inscriptions", "epreuves", "etablissements"}) // On ne veut que les infos de base du candidat
-    private Candidat candidat;*/
+    @CreationTimestamp
+    @Column(updatable = false)
+    private LocalDateTime dateImportation;
+
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "candidat_id", nullable = false)
