@@ -1,14 +1,12 @@
 package com.example.projetcertitrack.backend.controller;
 
-import com.example.projetcertitrack.backend.dto.CreateUserRequest;
-import com.example.projetcertitrack.backend.dto.ResultatSessionDTO;
-import com.example.projetcertitrack.backend.dto.UpdateUserRequest;
-import com.example.projetcertitrack.backend.dto.UserReponse;
+import com.example.projetcertitrack.backend.dto.*;
 import com.example.projetcertitrack.backend.entity.*;
 import com.example.projetcertitrack.backend.repository.CandidatRepository;
 import com.example.projetcertitrack.backend.repository.SessionRepository;
 import com.example.projetcertitrack.backend.repository.SpecialiteRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
+import com.example.projetcertitrack.backend.service.AdminService;
 import com.example.projetcertitrack.backend.service.CandidatService;
 import com.example.projetcertitrack.backend.service.EmailService;
 import com.example.projetcertitrack.backend.service.ResultatService;
@@ -50,6 +48,7 @@ public class AdminController {
     private final CandidatRepository candidatRepository;
     private final SessionRepository sessionRepository;
     private final ResultatService resultatService;
+    private final AdminService adminService;
 
 
     private Etablissement getEtablissementAdmin() {
@@ -91,40 +90,6 @@ public class AdminController {
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-
-
-
-
-    /*@PostMapping("/candidats")
-    public ResponseEntity<UserReponse> createCandidat(@RequestBody CreateUserRequest request) {
-        Etablissement etab = getEtablissementAdmin();
-
-
-        Specialite specialite = specialiteRepository
-                .findById(request.getSpecialiteId())
-                .orElseThrow(() -> new RuntimeException("Spécialité non trouvée"));
-
-
-
-        Utilisateur user = Utilisateur.builder()
-                .nom(request.getNom())
-                .prenom(request.getPrenom())
-                .emailProfessionnel(request.getUsername())
-                .motDePasse(passwordEncoder.encode(request.getPassword()))
-                //.nomEtablissement(nomEtab)
-                .dateNais(request.getDateNais())
-                .role(Role.Candidat)
-                .statut(true)
-                .specialite(specialite)
-                .etablissements(List.of(etab))
-                .tenant(etab.getTenant())
-                .build();
-
-        Utilisateur savedUser = userRepository.save(user);
-        return ResponseEntity.ok(mapToDTO(savedUser));
-    }*/
-
-
 
     @PostMapping("/candidats")
     public ResponseEntity<UserReponse> createCandidat(@RequestBody CreateUserRequest request) {
@@ -241,38 +206,6 @@ public class AdminController {
         }
     }
 
-    /*@DeleteMapping("/candidats/{id}")
-    public ResponseEntity<Void> deleteCandidat(@PathVariable Long id) {
-        if (userRepository.existsById(id)) {
-            userRepository.deleteById(id);
-            return ResponseEntity.ok().build();
-        }
-        return ResponseEntity.notFound().build();
-    }*/
-
-
-
-
-    /*private UserReponse mapToDTO(Utilisateur user) {
-
-        String nomEtab = (user.getEtablissements() != null && !user.getEtablissements().isEmpty())
-                ? user.getEtablissements().get(0).getNom()
-                : "Aucun";
-
-        return UserReponse.builder()
-                .id(user.getIdUtilisateur())
-                .nom(user.getNom())
-                .prenom(user.getPrenom())
-                .username(user.getEmailProfessionnel())
-                .nomEtablissement(nomEtab)
-                .role(user.getRole())
-                .statut(user.isStatut())
-                .dateNais(user.getDateNais())
-                .specialite(user.getSpecialite())
-
-                .build();
-    }*/
-
 
     private UserReponse mapToDTO(Utilisateur user) {
         UserReponse dto = new UserReponse();
@@ -283,7 +216,6 @@ public class AdminController {
         dto.setStatut(user.isStatut());
         dto.setDateNais(user.getDateNais());
 
-        // Vérification si l'utilisateur est un Candidat
         if (user instanceof Candidat) {
             Candidat candidat = (Candidat) user;
             dto.setIdentifiantSpecifique(candidat.getIdentifiantSpecifique());
@@ -361,116 +293,21 @@ public class AdminController {
         return ResponseEntity.ok(sessions);
     }
 
-    /*@GetMapping("/sessions/{sessionId}/resultats")
-    public ResponseEntity<?> getResultatsSession(@PathVariable Long sessionId) {
-
-        Etablissement etab = getEtablissementAdmin();
-
-        Session session = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new RuntimeException("Session introuvable"));
-
-        boolean avecTest = session.getModuleTenant().isAvecTest();
-
-        List<ResultatSessionDTO> resultats = session.getInscriptions().stream()
-                .map(inscription -> {
-
-                    Utilisateur user = inscription.getCandidat();
-
-                    // filtrer par établissement
-                    if (user.getEtablissements().stream()
-                            .noneMatch(e -> e.getIdEtab().equals(etab.getIdEtab()))) {
-                        return null;
-                    }
-
-                    //Candidat candidat = (Candidat) user;
-
-
-                    Candidat candidat = (Candidat) Hibernate.unproxy(inscription.getCandidat());
-
-                    ResultatSessionDTO dto = ResultatSessionDTO.builder()
-                            .nom(candidat.getNom())
-                            .prenom(candidat.getPrenom())
-                            .email(candidat.getEmailProfessionnel())
-                            .dateNaissance(candidat.getDateNais())
-                            .build();
-                    // 🔥 AJOUT ICI
-                    dto.setDateInscription(inscription.getDhCreation());
-
-                    // calcul âge
-                    if (candidat.getDateNais() != null) {
-                        dto.setAge(
-                                Period.between(candidat.getDateNais(), LocalDate.now()).getYears()
-                        );
-                    }
-
-                    if (avecTest) {
-                        Epreuve epreuve = session.getEpreuves().stream()
-                                .filter(e -> e.getCandidat().getIdUtilisateur()
-                                        .equals(candidat.getIdUtilisateur()))
-                                .findFirst()
-                                .orElse(null);
-
-                        if (epreuve != null) {
-                            dto.setScore(epreuve.getScore());
-                            dto.setDuree(epreuve.getDuree());
-                            dto.setStatus(epreuve.getStatus().name());
-                        }
-                    }
-
-                    return dto;
-                })
-                .filter(Objects::nonNull)
-                .toList();
-
-        return ResponseEntity.ok(resultats);
-    }
-*/
-
-   /* @GetMapping("/resultats")
-    public ResponseEntity<?> getResultats(
-            @RequestParam(required = false) Long sessionId,
-            @RequestParam(required = false) String dateDebut,
-            @RequestParam(required = false) String dateFin
-    ) {
-
-        Etablissement etab = getEtablissementAdmin();
-
-        LocalDateTime d1 = (dateDebut != null)
-                ? LocalDate.parse(dateDebut).atStartOfDay()
-                : null;
-
-        LocalDateTime d2 = (dateFin != null)
-                ? LocalDate.parse(dateFin).atTime(23, 59)
-                : null;
-
-        List<ResultatSessionDTO> result =
-                resultatService.getResultatsAdmin(
-                        etab.getTenant().getIdTenant(),
-                        sessionId,
-                        d1,
-                        d2,
-                        etab.getIdEtab()
-                );
-
-        return ResponseEntity.ok(result);
-    }*/
 
     @GetMapping("/resultats")
     public ResponseEntity<?> getResultats(
-            @RequestParam(required = false) String sessionId, // 1. On le prend en String pour gérer le "null"
+            @RequestParam(required = false) String sessionId,
             @RequestParam(required = false) String dateDebut,
             @RequestParam(required = false) String dateFin
     ) {
         Etablissement etab = getEtablissementAdmin();
 
-        // Conversion sécurisée du sessionId
         Long sId = (sessionId != null && !sessionId.equals("null") && !sessionId.isEmpty())
                 ? Long.valueOf(sessionId)
                 : null;
 
-        // Conversion sécurisée des dates
         LocalDateTime d1 = null;
-        if (dateDebut != null && dateDebut.length() == 10) { // On vérifie la longueur yyyy-MM-dd
+        if (dateDebut != null && dateDebut.length() == 10) {
             d1 = LocalDate.parse(dateDebut).atStartOfDay();
         }
 
@@ -521,5 +358,15 @@ public class AdminController {
                         "attachment; filename=resultats.xlsx")
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(file);
+    }
+
+    /*@GetMapping("/modules/{idEtab}")
+    public ResponseEntity<List<StatDTO>> getStatsModules(@PathVariable Long idEtab) {
+        return ResponseEntity.ok(adminService.getStatsModules(idEtab));
+    }*/
+
+    @GetMapping("/stats/specialites/{idEtab}")
+    public ResponseEntity<List<StatDTO>> getStatsSpecialites(@PathVariable Long idEtab) {
+        return ResponseEntity.ok(adminService.getStatsSpecialites(idEtab));
     }
 }

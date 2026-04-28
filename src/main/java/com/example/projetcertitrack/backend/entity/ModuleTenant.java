@@ -33,21 +33,16 @@ public class ModuleTenant {
     private Integer capacite;
 
 
-    // 🔹 relation avec Tenant (1 Tenant -> 0..* ModuleTenant)
     @ManyToOne
     @JoinColumn(name = "tenant_id", nullable = false)
     @JsonBackReference
     private Tenant tenant;
 
-    // 🔹 relation avec Module (1 Module -> 0..* ModuleTenant)
     @ManyToOne
     @JoinColumn(name = "module_id", nullable = false)
     @JsonIgnoreProperties({"moduleTenants", "hibernateLazyInitializer", "handler"})
     private Module module;
 
-    /*@OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonIgnoreProperties({"moduleTenant", "inscriptions"})
-    private List<Session> sessions;*/
 
     @ManyToMany(mappedBy = "modulesTenants", fetch = FetchType.EAGER)
     @JsonIgnore
@@ -56,4 +51,9 @@ public class ModuleTenant {
 
     @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SpecialiteModule> specialiteModules;
+
+
+    @ManyToMany(mappedBy = "modulesAutorises")
+    @JsonIgnore
+    private List<SessionExamen> sessionsExamens;
 }
