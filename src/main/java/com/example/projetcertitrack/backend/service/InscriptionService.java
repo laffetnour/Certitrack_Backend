@@ -1,5 +1,6 @@
 package com.example.projetcertitrack.backend.service;
 
+import com.example.projetcertitrack.backend.dto.InscriptionGmetrixDTO;
 import com.example.projetcertitrack.backend.entity.*;
 import com.example.projetcertitrack.backend.repository.CandidatRepository;
 import com.example.projetcertitrack.backend.repository.InscriptionRepository;
@@ -9,6 +10,8 @@ import com.example.projetcertitrack.backend.repository.SessionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 
 @Service
@@ -72,5 +75,44 @@ public class InscriptionService {
 
     public long compterInscriptionsCandidat(Long idCandidat) {
         return inscriptionRepo.countByCandidatIdUtilisateur(idCandidat);
+    }
+
+
+    //afficher scores gmetrix au candidat
+
+    public List<InscriptionGmetrixDTO> getInscriptionsAvecDecision(Long candidatId) {
+
+        List<Inscription> inscriptions =
+                inscriptionRepo.findByCandidat_IdUtilisateur(candidatId);
+
+        return inscriptions.stream().map(insc -> {
+
+            InscriptionGmetrixDTO dto = new InscriptionGmetrixDTO();
+
+            dto.setInscriptionId(insc.getIdInscription());
+            dto.setModuleTenantId(insc.getModuleTenant().getId());
+            dto.setModule(insc.getModuleTenant().getModule().getNom());
+            dto.setSession(insc.getSession().getTitre());
+
+            Integer seuil = insc.getModuleTenant().getSeuilScore();
+            dto.setSeuilScore(seuil);
+
+            // 🔥 score GMetrix (mode testing)
+            Float score = insc.getScoresGmetrix()
+                    .stream()
+                    .filter(s -> "testing".equalsIgnoreCase(s.getMode()))
+                    .map(ScoreGMetrix::getScorePercent)
+                    .max(Float::compareTo)
+                    .orElse(null);
+
+            dto.setScoreGmetrix(score);
+
+            // 🔥 décision métier
+            boolean allowed = score != null && seuil != null && score >= seuil;
+            dto.setPeutReserverExamen(allowed);
+
+            return dto;
+
+        }).toList();
     }
 }

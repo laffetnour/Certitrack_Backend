@@ -59,4 +59,10 @@ public class InscriptionController {
         return ResponseEntity.ok(count);
     }
 
+
+    //affichage scores gmetrix aux candidats
+    @GetMapping("/candidat/{id}/inscriptions-gmetrix")
+    public ResponseEntity<?> get(@PathVariable Long id) {
+        return ResponseEntity.ok(inscriptionService.getInscriptionsAvecDecision(id));
+    }
 }
