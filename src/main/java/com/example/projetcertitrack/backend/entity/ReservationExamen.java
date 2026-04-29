@@ -16,6 +16,9 @@ public class ReservationExamen {
     @CreationTimestamp
     private LocalDateTime dateReservation;
 
+    private String usernameCertiport;
+
+
     @ManyToOne
     @JoinColumn(name = "candidat_id")
     private Candidat candidat;
@@ -23,4 +26,9 @@ public class ReservationExamen {
     @ManyToOne
     @JoinColumn(name = "session_examen_id")
     private SessionExamen sessionExamen;
+
+    @OneToOne
+    @JoinColumn(name = "inscription_id", nullable = false, unique = true)
+    private Inscription inscription;
+
 }

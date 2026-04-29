@@ -2,10 +2,7 @@ package com.example.projetcertitrack.backend.service;
 
 import com.example.projetcertitrack.backend.dto.InscriptionGmetrixDTO;
 import com.example.projetcertitrack.backend.entity.*;
-import com.example.projetcertitrack.backend.repository.CandidatRepository;
-import com.example.projetcertitrack.backend.repository.InscriptionRepository;
-import com.example.projetcertitrack.backend.repository.ModuleTenantRepository;
-import com.example.projetcertitrack.backend.repository.SessionRepository;
+import com.example.projetcertitrack.backend.repository.*;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,6 +21,7 @@ public class InscriptionService {
     private final CandidatRepository candidatRepo;
     private final ModuleTenantRepository moduleTenantRepo;
     private final EmailService emailService;
+    private final SessionExamenRepository sessionExamenRepository;
 
     @Transactional
     public void inscrireCandidat(String email, Long sessionId, Long moduleTenantId) {
@@ -108,8 +106,67 @@ public class InscriptionService {
             dto.setScoreGmetrix(score);
 
             // 🔥 décision métier
-            boolean allowed = score != null && seuil != null && score >= seuil;
-            dto.setPeutReserverExamen(allowed);
+           /* boolean allowed = score != null && seuil != null && score >= seuil;
+            dto.setPeutReserverExamen(allowed);*/
+
+
+
+
+
+
+            boolean eligibleGmetrix = score != null && seuil != null && score >= seuil;
+
+            SessionExamen sessionExamen =
+                    sessionExamenRepository.findAll().stream()
+                            .filter(s -> s.getEtat() == EtatSessionExamen.EN_COURS)
+                            .filter(s -> s.getModulesAutorises().contains(insc.getModuleTenant()))
+                            .findFirst()
+                            .orElse(null);
+
+            boolean sessionDisponible = sessionExamen != null;
+
+            boolean sessionOuverte =
+                    sessionExamen != null &&
+                            sessionExamen.getEtat() == EtatSessionExamen.EN_COURS;
+
+            boolean dejaReserve = insc.getReservationExamen() != null;
+
+            // 👉 mapping DTO
+            // 👉 mapping DTO
+            dto.setSessionDisponible(sessionDisponible);
+            dto.setSessionOuverte(sessionOuverte);
+            dto.setDejaReserve(dejaReserve);
+
+            dto.setSessionExamenId(
+                    sessionExamen != null ? sessionExamen.getId() : null
+            );
+
+            dto.setEtatSessionExamen(
+                    sessionExamen != null ? sessionExamen.getEtat().name() : null
+            );
+
+            if (dejaReserve) {
+                dto.setDateReservation(insc.getReservationExamen().getDateReservation());
+            }
+
+           // ✅ NOUVELLE LOGIQUE PROPRE
+
+            boolean eligible = score != null && seuil != null && score >= seuil;
+            dto.setEligibleGmetrix(eligible);
+
+            boolean peutReserver = eligible
+                    && sessionExamen != null
+                    && sessionExamen.getEtat() == EtatSessionExamen.EN_COURS
+                    && !dejaReserve;
+
+            dto.setPeutReserverExamen(peutReserver);
+
+
+
+
+
+
+
 
             return dto;
 

@@ -46,4 +46,8 @@ public class Inscription {
     @OneToMany(mappedBy = "inscription")
     @JsonIgnore
     private List<ScoreGMetrix> scoresGmetrix;
+
+    // 🔥 AJOUT IMPORTANT
+    @OneToOne(mappedBy = "inscription", cascade = CascadeType.ALL)
+    private ReservationExamen reservationExamen;
 }

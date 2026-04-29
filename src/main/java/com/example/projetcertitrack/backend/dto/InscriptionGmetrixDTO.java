@@ -2,6 +2,8 @@ package com.example.projetcertitrack.backend.dto;
 
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 @Data
 public class InscriptionGmetrixDTO {
 
@@ -13,4 +15,15 @@ public class InscriptionGmetrixDTO {
     private Integer seuilScore;
 
     private boolean peutReserverExamen;
+
+
+    // 🔥 AJOUT ICI pour le réservation
+    private Long sessionExamenId;
+    private boolean dejaReserve;
+    private LocalDateTime dateReservation;
+    private String etatSessionExamen;
+
+    private boolean eligibleGmetrix;
+    private boolean sessionDisponible;
+    private boolean sessionOuverte;
 }

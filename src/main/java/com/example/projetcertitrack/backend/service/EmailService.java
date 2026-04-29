@@ -1,11 +1,13 @@
 package com.example.projetcertitrack.backend.service;
 
+import com.example.projetcertitrack.backend.entity.SessionExamen;
 import lombok.RequiredArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 import java.text.SimpleDateFormat;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.Random;
 
@@ -120,6 +122,56 @@ public class EmailService {
         );
 
         message.setText(texte);
+        mailSender.send(message);
+    }
+
+
+    public void sendReservationEmail(String to, SessionExamen session, String module) {
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(to);
+        message.setSubject("✅ Confirmation de réservation d'examen");
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+        String texte =
+                "Bonjour,\n\n" +
+                        "Votre réservation est confirmée.\n\n" +
+                        "📘 Module : " + module + "\n" +
+                        "📅 Date : " + session.getDateHeureExamen().format(formatter) + "\n" +
+                        "📍 Centre : " + session.getCentreExamen() + "\n" +
+                        "🌐 Langue : " + session.getLangue() + "\n" +
+                        "🔐 Code accès : " + session.getCodeAcces() + "\n\n" +
+                        "Bonne chance !";
+
+        message.setText(texte);
+
+        mailSender.send(message);
+    }
+
+    // =========================
+    // RAPPELS EXAMEN
+    // =========================
+    public void sendReminderEmail(String to, SessionExamen session, String module, String type) {
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(to);
+        message.setSubject("🔔 " + type + " - Examen CertiTrack");
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+        String texte =
+                "Bonjour,\n\n" +
+                        "Rappel important pour votre examen.\n\n" +
+                        "📘 Module : " + module + "\n" +
+                        "📅 Date : " + session.getDateHeureExamen().format(formatter) + "\n" +
+                        "📍 Centre : " + session.getCentreExamen() + "\n" +
+                        "🌐 Langue : " + session.getLangue() + "\n" +
+                        "🔐 Code accès : " + session.getCodeAcces() + "\n\n" +
+                        "Type de rappel : " + type;
+
+        message.setText(texte);
+
         mailSender.send(message);
     }
 }
