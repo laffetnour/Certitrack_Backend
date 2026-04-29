@@ -1,5 +1,7 @@
 package com.example.projetcertitrack.backend.controller;
 
+import com.example.projetcertitrack.backend.entity.EtatSession;
+import com.example.projetcertitrack.backend.repository.SessionRepository;
 import com.example.projetcertitrack.backend.service.InscriptionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +17,7 @@ import java.util.Map;
 public class InscriptionController {
 
     private final InscriptionService inscriptionService;
+    private final SessionRepository sessionRepository;
 
     @PostMapping
     public ResponseEntity<?> inscrireCandidat(@RequestBody Map<String, Long> payload, Principal principal) {
@@ -64,5 +67,12 @@ public class InscriptionController {
     @GetMapping("/candidat/{id}/inscriptions-gmetrix")
     public ResponseEntity<?> get(@PathVariable Long id) {
         return ResponseEntity.ok(inscriptionService.getInscriptionsAvecDecision(id));
+    }
+
+
+    @GetMapping("/sessions-en-cours")
+    public ResponseEntity<Long> getSessionsEnCours() {
+        long count = sessionRepository.countByEtat(EtatSession.enCours);
+        return ResponseEntity.ok(count);
     }
 }

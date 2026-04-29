@@ -8,7 +8,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 @Service
@@ -171,5 +173,49 @@ public class InscriptionService {
             return dto;
 
         }).toList();
+    }
+
+
+
+    //statistique gmetrix et reservation
+
+    public Map<String, Integer> getStatsCirculaire(Long candidatId) {
+
+        List<InscriptionGmetrixDTO> data = getInscriptionsAvecDecision(candidatId);
+
+        int eligibleReserve = 0;
+        int eligibleNonReserve = 0;
+        int nonEligible = 0;
+
+
+
+        for (InscriptionGmetrixDTO dto : data) {
+
+            boolean eligible = dto.isEligibleGmetrix();
+            boolean reserve = dto.isDejaReserve();
+
+            // 🟢 ÉLIGIBLE + RÉSERVÉ
+            if (eligible && reserve) {
+                eligibleReserve++;
+            }
+
+            // 🟡 ÉLIGIBLE + NON RÉSERVÉ
+            else if (eligible && !reserve) {
+                eligibleNonReserve++;
+            }
+
+            // 🔴 NON ÉLIGIBLE
+            else {
+                nonEligible++;
+            }
+        }
+
+        Map<String, Integer> stats = new HashMap<>();
+        stats.put("eligibleReserve", eligibleReserve);
+        stats.put("eligibleNonReserve", eligibleNonReserve);
+        stats.put("nonEligible", nonEligible);
+
+
+        return stats;
     }
 }

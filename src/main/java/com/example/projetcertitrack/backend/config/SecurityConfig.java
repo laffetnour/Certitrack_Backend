@@ -72,6 +72,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/gmetrix/**").hasRole("adminEtab")
                         .requestMatchers("/api/sessions-examen/**").hasRole("adminEtab")
                         .requestMatchers("/api/reservations/**").hasRole("Candidat")
+                        .requestMatchers("/api/candidat/stats-gmetrix/**").hasRole("Candidat")
 
 
                         .anyRequest().authenticated()

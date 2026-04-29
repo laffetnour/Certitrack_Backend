@@ -81,4 +81,7 @@ public interface SessionRepository extends JpaRepository<Session, Long> {
 
     @Query("SELECT s FROM Session s JOIN s.modulesTenants mt WHERE mt.id = :moduleTenantId AND s.etat = :etat")
     Optional<Session> findActiveSessionByModuleTenantId(@Param("moduleTenantId") Long moduleTenantId, @Param("etat") EtatSession etat);
+
+
+    long countByEtat(EtatSession etat);
 }
