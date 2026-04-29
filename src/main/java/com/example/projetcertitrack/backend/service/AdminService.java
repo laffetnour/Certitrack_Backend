@@ -26,9 +26,9 @@ public class AdminService {
         return candidats.size();
     }
 
-    /*public List<StatDTO> getStatsModules(Long idEtab) {
+    public List<StatDTO> getStatsModules(Long idEtab) {
         return candidatRepository.countInscriptionsByModule(idEtab);
-    }*/
+    }
 
     public List<StatDTO> getStatsSpecialites(Long idEtab) {
         return candidatRepository.countInscriptionsBySpecialite(idEtab);

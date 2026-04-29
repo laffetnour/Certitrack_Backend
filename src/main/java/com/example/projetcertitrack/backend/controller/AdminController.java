@@ -360,10 +360,10 @@ public class AdminController {
                 .body(file);
     }
 
-    /*@GetMapping("/modules/{idEtab}")
+    @GetMapping("/stats/modules/{idEtab}")
     public ResponseEntity<List<StatDTO>> getStatsModules(@PathVariable Long idEtab) {
         return ResponseEntity.ok(adminService.getStatsModules(idEtab));
-    }*/
+    }
 
     @GetMapping("/stats/specialites/{idEtab}")
     public ResponseEntity<List<StatDTO>> getStatsSpecialites(@PathVariable Long idEtab) {

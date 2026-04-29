@@ -18,10 +18,7 @@ public class SessionStatusScheduler {
     @Autowired
     private SessionExamenRepository sessionRepo;
 
-    /**
-     * S'exécute toutes les minutes (60000ms) pour synchroniser la BDD
-     * avec l'heure réelle du serveur.
-     */
+
     @Scheduled(fixedRate = 60000)
     @Transactional
     public void autoUpdateStatus() {
