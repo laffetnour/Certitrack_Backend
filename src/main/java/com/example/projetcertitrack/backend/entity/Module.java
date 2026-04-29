@@ -47,13 +47,6 @@ public class Module {
     private List<MotCle> motCles;
 
 
-    /*@ManyToMany
-    @JoinTable(
-            name = "module_categorie_question",
-            joinColumns = @JoinColumn(name = "module_id"),
-            inverseJoinColumns = @JoinColumn(name = "categorie_id")
-    )
-    private List<CategorieQuestion> categories;*/
 
 
     @OneToMany(mappedBy = "module", cascade = CascadeType.ALL)

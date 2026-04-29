@@ -63,7 +63,7 @@ public class ModuleController {
     }
 
 
-    @PostMapping("/import")
+    /*@PostMapping("/import")
     public ResponseEntity<ImportResponse> importCSV(@RequestParam("file") MultipartFile file) {
         if (file.isEmpty()) {
             return ResponseEntity.badRequest().body(new ImportResponse(0, 0, List.of()));
@@ -74,6 +74,15 @@ public class ModuleController {
             return ResponseEntity.ok(response);
         } catch (Exception e) {
 
+            return ResponseEntity.internalServerError().build();
+        }
+    }*/
+    @PostMapping("/import")
+    public ResponseEntity<ImportResponse> importExcel(@RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) return ResponseEntity.badRequest().build();
+        try {
+            return ResponseEntity.ok(service.importModulesExcel(file));
+        } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
         }
     }

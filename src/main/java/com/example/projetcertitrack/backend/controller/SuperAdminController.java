@@ -6,6 +6,7 @@ import com.example.projetcertitrack.backend.dto.UpdateUserRequest;
 import com.example.projetcertitrack.backend.dto.UserReponse;
 import com.example.projetcertitrack.backend.entity.*;
 import com.example.projetcertitrack.backend.repository.*;
+import com.example.projetcertitrack.backend.service.DashboardService;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -25,7 +27,7 @@ public class SuperAdminController {
     private UserRepository utilisateurRepository;
 
     @Autowired
-    private TenantRepository tenantRepository; // Ajoutez votre Repository pour les Tenants
+    private TenantRepository tenantRepository;
 
     @Autowired
     private EtablissementRepository etablissementRepository;
@@ -42,6 +44,14 @@ public class SuperAdminController {
     @Autowired
 
     private ModuleTenantRepository moduleTenantRepository;
+
+    @Autowired
+    private DashboardService dashboardService;
+
+    @GetMapping("/bottom-modules")
+    public ResponseEntity<List<Map<String, Object>>> getBottomModules() {
+        return ResponseEntity.ok(dashboardService.getLeastPopularModules());
+    }
 
     @GetMapping("/admins")
     public ResponseEntity<List<UserReponse>> getAllAdmins() {

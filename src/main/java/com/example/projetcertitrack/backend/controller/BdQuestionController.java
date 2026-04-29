@@ -120,7 +120,7 @@ public class BdQuestionController {
     }
 
 
-    @PostMapping("/import")
+    /*@PostMapping("/import")
     public ResponseEntity<ImportResponse> importCSV(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "moduleId", required = false) Long moduleId) {
@@ -128,6 +128,23 @@ public class BdQuestionController {
 
             return ResponseEntity.ok(service.importQuestions(file, moduleId));
         } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().build();
+        }
+    }*/
+
+    @PostMapping("/import")
+    public ResponseEntity<ImportResponse> importExcel(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "moduleId", required = false) Long moduleId) {
+        try {
+            if (file.isEmpty()) {
+                return ResponseEntity.badRequest().build();
+            }
+
+            return ResponseEntity.ok(service.importQuestionsExcel(file, moduleId));
+        } catch (Exception e) {
+            System.err.println("Erreur lors de l'import Excel : " + e.getMessage());
             e.printStackTrace();
             return ResponseEntity.internalServerError().build();
         }

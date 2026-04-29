@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,4 +23,11 @@ public interface ModuleRepository extends JpaRepository<Module, Long> {
 
 
     List<Module> findByCategorieModuleId(Long id);
+    @Query("SELECT m, COUNT(i) as countCandidats " +
+            "FROM Module m " +
+            "LEFT JOIN m.moduleTenants mt " +
+            "LEFT JOIN Inscription i ON i.moduleTenant = mt " +
+            "GROUP BY m " +
+            "ORDER BY countCandidats ASC")
+    List<Object[]> findBottom5Modules(Pageable pageable);
 }

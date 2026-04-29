@@ -13,8 +13,6 @@ public class CSVModuleDTO {
     private String categorieNom;
 
     @CsvBindByName(column = "motsCles")
-    private String motsCles; // Format attendu: "java;spring;sql"
+    private String motsCles;
 
-    @CsvBindByName(column = "catQuestions")
-    private String catQuestions; // Format attendu: "Technique;Theorie"
 }

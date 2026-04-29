@@ -9,9 +9,9 @@ public class QuestionImportDTO {
     private String image;
     private String note;
     private String difficultee;
-    private String type; // choixMultiple ou choixUnique
-    private String nature;  // technique ou comportementale
-    private String reponses; // Format: "TexteReponse1|Score1;TexteReponse2|Score2"
+    private String type;
+    private String nature;
+    private String reponses;
 
 
 }
