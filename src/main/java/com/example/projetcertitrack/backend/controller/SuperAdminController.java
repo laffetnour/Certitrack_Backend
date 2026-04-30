@@ -275,6 +275,7 @@ public class SuperAdminController {
                 .statut(user.isStatut())
                 .dateNais(user.getDateNais())
                 .nomTenant(user.getTenant() != null ? user.getTenant().getNom() : "N/A")
+                .statutTenant(user.getTenant() != null ? user.getTenant().isStatut() : false)
                 .build();
     }
 

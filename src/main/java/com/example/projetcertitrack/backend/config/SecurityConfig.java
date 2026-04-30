@@ -52,7 +52,7 @@ public class SecurityConfig {
 
 
 
-                        .requestMatchers("/api/admin/**").hasRole("adminEtab")
+                        .requestMatchers("/api/admin/**").hasAnyRole("adminEtab","directeurEtab")
                         .requestMatchers("/api/candidat/modules/**").hasRole("Candidat")
                         .requestMatchers(HttpMethod.GET, "/api/super-admin/modules/**").hasAnyRole("superAdmin", "adminTenant")
                         .requestMatchers(HttpMethod.GET, "/api/super-admin/categories/**").hasAnyRole("superAdmin", "adminTenant")
@@ -69,8 +69,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/specialite-modules/**").hasRole("directeurEtab")
                         .requestMatchers("/api/sessions-inscription/**").hasRole("adminTenant")
                         .requestMatchers("/api/session/**").hasRole("adminTenant")
-                        .requestMatchers("/api/admin/gmetrix/**").hasRole("adminEtab")
-                        .requestMatchers("/api/sessions-examen/**").hasRole("adminEtab")
+                        .requestMatchers("/api/admin/gmetrix/**").hasAnyRole("adminEtab","directeurEtab")
+                        .requestMatchers("/api/sessions-examen/**").hasAnyRole("adminEtab","directeurEtab")
                         .requestMatchers("/api/reservations/**").hasRole("Candidat")
                         .requestMatchers("/api/candidat/stats-gmetrix/**").hasRole("Candidat")
 

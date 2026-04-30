@@ -29,9 +29,8 @@ public class UserReponse {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate dateNais;
     private Specialite specialite;
+    private boolean statutTenant;
     private Long idTenant;
     private String identifiantSpecifique;
-
-
 
 }
