@@ -1,16 +1,21 @@
 package com.example.projetcertitrack.backend.service;
 
 import com.example.projetcertitrack.backend.dto.InscriptionGmetrixDTO;
+import com.example.projetcertitrack.backend.dto.ModuleStatDTO;
 import com.example.projetcertitrack.backend.entity.*;
 import com.example.projetcertitrack.backend.repository.*;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
 
 
 @Service
@@ -217,5 +222,13 @@ public class InscriptionService {
 
 
         return stats;
+    }
+
+
+    public List<ModuleStatDTO> get5LeastUsedModules(Long tenantId) {
+        return inscriptionRepo.findLeastUsedModulesByTenant(
+                tenantId,
+                PageRequest.of(0, 5)
+        );
     }
 }

@@ -1,5 +1,6 @@
 package com.example.projetcertitrack.backend.repository;
 
+import com.example.projetcertitrack.backend.dto.ModuleStatDTO;
 import com.example.projetcertitrack.backend.entity.Candidat;
 import com.example.projetcertitrack.backend.entity.Inscription;
 import com.example.projetcertitrack.backend.entity.ModuleTenant;
@@ -9,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import org.springframework.data.domain.Pageable;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
@@ -68,4 +70,19 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
            Session session,
            ModuleTenant moduleTenant
    );
+
+
+
+    @Query("""
+    SELECT mt.module.nom AS nomModule, COUNT(i) AS totalInscriptions
+    FROM ModuleTenant mt
+    LEFT JOIN Inscription i ON i.moduleTenant.id = mt.id
+    WHERE mt.tenant.idTenant = :tenantId
+    GROUP BY mt.module.nom
+    ORDER BY COUNT(i) ASC
+""")
+    List<ModuleStatDTO> findLeastUsedModulesByTenant(
+            @Param("tenantId") Long tenantId,
+            Pageable pageable
+    );
 }

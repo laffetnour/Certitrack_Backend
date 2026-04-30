@@ -12,6 +12,7 @@ import com.example.projetcertitrack.backend.repository.EtablissementRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import com.example.projetcertitrack.backend.service.AdminTenantService;
 import com.example.projetcertitrack.backend.service.EtablissementService;
+import com.example.projetcertitrack.backend.service.InscriptionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -31,6 +32,7 @@ public class AdminTenantController {
     private final UserRepository userRepository;
     private final EtablissementRepository etablissementRepository;
     private final EtablissementService etablissementService;
+    private final InscriptionService inscriptionService;
 
 
     private Tenant getTenantAdmin() {
@@ -207,5 +209,15 @@ public class AdminTenantController {
         Tenant tenant = getTenantAdmin();
         etablissementService.deactivateMultiple(ids, tenant);
         return ResponseEntity.ok().build();
+    }
+
+
+    @GetMapping("/stats/modules-least")
+    public ResponseEntity<?> getLeastUsedModules() {
+        Tenant tenant = getTenantAdmin();
+
+        return ResponseEntity.ok(
+                inscriptionService.get5LeastUsedModules(tenant.getIdTenant())
+        );
     }
 }
