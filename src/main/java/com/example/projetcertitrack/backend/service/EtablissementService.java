@@ -44,7 +44,7 @@ public class EtablissementService {
 
         etab.setNom(data.getNom());
         etab.setAdresse(data.getAdresse());
-        etab.setImage(data.getImage());
+
 
         return repository.saveAndFlush(etab);
     }

@@ -25,9 +25,6 @@ public class Etablissement {
 
     private String nom;
     private boolean statut;
-    @Lob
-    @Column(name = "image", columnDefinition = "LONGTEXT")
-    private String image;
     private String adresse;
 
     @ManyToMany(mappedBy = "etablissements")
