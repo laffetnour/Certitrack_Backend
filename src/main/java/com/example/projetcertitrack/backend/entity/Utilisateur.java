@@ -35,7 +35,7 @@ public class Utilisateur {
     private LocalDate dateNais;
     @Lob
     @Column(name = "photo", columnDefinition = "LONGTEXT")
-    private String photo; // Pour stocker l'avatar en Base64
+    private String photo;
 
     @CreationTimestamp
     private LocalDateTime dateCreation;
@@ -44,10 +44,8 @@ public class Utilisateur {
     private Role role;
 
     private boolean statut = false;
-    //private String theme = "light";
 
     @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    //@JsonManagedReference
     private List<Contact> contacts;
 
     @ManyToMany (fetch = FetchType.EAGER)
@@ -70,7 +68,11 @@ public class Utilisateur {
 
     @OneToMany(mappedBy = "user")
     @JsonIgnore
-    private List<Configuration> configurationsGerees; // Le 0..*
+    private List<Configuration> configurationsGerees;
+
+    @OneToMany(mappedBy = "destinataire", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<Notification> notifications;
 
 
 

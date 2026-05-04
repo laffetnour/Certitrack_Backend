@@ -49,6 +49,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
 
                         .requestMatchers("/api/etablissements/**").permitAll()
+                        .requestMatchers("/api/notifications/**").permitAll()
 
 
 
