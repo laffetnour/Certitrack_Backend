@@ -62,7 +62,7 @@ public class SecurityConfig {
 
 
                         .requestMatchers("/api/test/**").hasRole("Candidat")
-                        .requestMatchers("/api/tenant-modules/**").hasRole("adminTenant")
+                        .requestMatchers("/api/tenant-modules/**").hasAnyRole("adminTenant","directeurEtab")
                         .requestMatchers("/api/super-admin/**").hasRole("superAdmin")
                         .requestMatchers("/api/admin-tenant/**").hasRole("adminTenant")
                         .requestMatchers("/api/directeur/**").hasRole("directeurEtab")
