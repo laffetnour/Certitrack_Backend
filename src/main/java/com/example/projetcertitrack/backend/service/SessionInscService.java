@@ -42,7 +42,12 @@ public class SessionInscService {
                 s.setEtat(EtatSession.enCours);
             }
         }*/
-        sessions.forEach(Session::updateEtat);
+        //sessions.forEach(Session::updateEtat);
+
+        sessions.forEach(s -> {
+            s.updateEtat();
+            sessionRepository.save(s); // 🔥 AJOUT ICI
+        });
 
         return sessions;
     }
@@ -63,7 +68,11 @@ public class SessionInscService {
                 s.setEtat(EtatSession.enCours);
             }
         }*/
-        sessions.forEach(Session::updateEtat);
+        //sessions.forEach(Session::updateEtat);
+        sessions.forEach(s -> {
+            s.updateEtat();
+            sessionRepository.save(s); // 🔥 AJOUT ICI
+        });
         return sessions;
     }
 

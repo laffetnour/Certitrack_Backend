@@ -53,7 +53,7 @@ public class SecurityConfig {
 
 
 
-                        .requestMatchers("/api/admin/**").hasAnyRole("adminEtab","directeurEtab")
+                        .requestMatchers("/api/admin/**").hasAnyRole("adminEtab","directeurEtab","adminTenant")
                         .requestMatchers("/api/candidat/modules/**").hasRole("Candidat")
                         .requestMatchers(HttpMethod.GET, "/api/super-admin/modules/**").hasAnyRole("superAdmin", "adminTenant")
                         .requestMatchers(HttpMethod.GET, "/api/super-admin/categories/**").hasAnyRole("superAdmin", "adminTenant")
@@ -66,12 +66,14 @@ public class SecurityConfig {
                         .requestMatchers("/api/tenant-modules/**").hasAnyRole("adminTenant","directeurEtab")
                         .requestMatchers("/api/super-admin/**").hasRole("superAdmin")
                         .requestMatchers("/api/admin-tenant/**").hasRole("adminTenant")
-                        .requestMatchers("/api/directeur/**").hasRole("directeurEtab")
-                        .requestMatchers("/api/specialite-modules/**").hasRole("directeurEtab")
+                        //.requestMatchers("/api/directeur/**").hasRole("directeurEtab")
+                        .requestMatchers("/api/directeur/**").hasAnyRole("directeurEtab","adminTenant")
+                        //.requestMatchers("/api/specialite-modules/**").hasRole("directeurEtab")
+                        .requestMatchers("/api/specialite-modules/**").hasAnyRole("directeurEtab","adminTenant")
                         .requestMatchers("/api/sessions-inscription/**").hasRole("adminTenant")
                         .requestMatchers("/api/session/**").hasRole("adminTenant")
-                        .requestMatchers("/api/admin/gmetrix/**").hasAnyRole("adminEtab","directeurEtab")
-                        .requestMatchers("/api/sessions-examen/**").hasAnyRole("adminEtab","directeurEtab")
+                        .requestMatchers("/api/admin/gmetrix/**").hasAnyRole("adminEtab","directeurEtab","adminTenant")
+                        .requestMatchers("/api/sessions-examen/**").hasAnyRole("adminEtab","directeurEtab","adminTenant")
                         .requestMatchers("/api/reservations/**").hasRole("Candidat")
                         .requestMatchers("/api/candidat/stats-gmetrix/**").hasRole("Candidat")
 
