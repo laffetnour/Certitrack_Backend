@@ -72,7 +72,9 @@ public interface SessionRepository extends JpaRepository<Session, Long> {
 
 
 
-    // Correction de la dernière méthode
+    @Query("SELECT s FROM Session s JOIN s.modulesTenants m WHERE m.tenant.idTenant = :tenantId AND s.etat = :etat")
+    List<Session> findSessionsByTenantAndEtat(@Param("tenantId") Long tenantId, @Param("etat") EtatSession etat);
+
     @Query("SELECT DISTINCT s FROM Session s JOIN s.modulesTenants m WHERE s.etat = :etat AND m.tenant.idTenant = :tenantId")
     List<Session> findByEtatAndModuleTenant_Tenant_IdTenant(
             @Param("etat") EtatSession etat,

@@ -47,7 +47,7 @@ public class ModuleController {
     }
 
 
-    @PutMapping("/{id}/toggle-status") // On change Patch en Put
+    @PutMapping("/{id}/toggle-status")
     public ResponseEntity<Module> toggleStatus(@PathVariable Long id) {
         return ResponseEntity.ok(service.toggleStatus(id));
     }
@@ -62,21 +62,6 @@ public class ModuleController {
         service.deactivateModules(ids);
     }
 
-
-    /*@PostMapping("/import")
-    public ResponseEntity<ImportResponse> importCSV(@RequestParam("file") MultipartFile file) {
-        if (file.isEmpty()) {
-            return ResponseEntity.badRequest().body(new ImportResponse(0, 0, List.of()));
-        }
-        try {
-
-            ImportResponse response = service.importModulesCSV(file);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-
-            return ResponseEntity.internalServerError().build();
-        }
-    }*/
     @PostMapping("/import")
     public ResponseEntity<ImportResponse> importExcel(@RequestParam("file") MultipartFile file) {
         if (file.isEmpty()) return ResponseEntity.badRequest().build();

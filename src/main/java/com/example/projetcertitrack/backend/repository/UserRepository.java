@@ -14,7 +14,9 @@ public interface UserRepository extends JpaRepository<Utilisateur, Long> {
 
     Optional<Utilisateur> findByEmailProfessionnel(String emailProfessionnel);
     List<Utilisateur> findByRoleAndEtablissements_Nom(Role role, String nomEtablissement);
-    List<Utilisateur> findByRoleAndEtablissements_IdEtab(Role role, Long idEtablissement);
+    //List<Utilisateur> findByRoleAndEtablissements_IdEtab(Role role, Long idEtablissement);
+    List<Utilisateur> findByRoleAndEtablissements_IdEtab(Role role, Long idEtab);
+
     boolean existsByEmailProfessionnel(String emailProfessionnel);
 
     List<Utilisateur> findByRoleAndSpecialite_IdSpecialite(Role role, Long specialiteId);

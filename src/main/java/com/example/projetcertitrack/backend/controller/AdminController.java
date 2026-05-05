@@ -2,31 +2,24 @@ package com.example.projetcertitrack.backend.controller;
 
 import com.example.projetcertitrack.backend.dto.*;
 import com.example.projetcertitrack.backend.entity.*;
-import com.example.projetcertitrack.backend.repository.CandidatRepository;
-import com.example.projetcertitrack.backend.repository.SessionRepository;
-import com.example.projetcertitrack.backend.repository.SpecialiteRepository;
-import com.example.projetcertitrack.backend.repository.UserRepository;
-import com.example.projetcertitrack.backend.service.AdminService;
-import com.example.projetcertitrack.backend.service.CandidatService;
-import com.example.projetcertitrack.backend.service.EmailService;
-import com.example.projetcertitrack.backend.service.ResultatService;
+import com.example.projetcertitrack.backend.repository.*;
+import com.example.projetcertitrack.backend.service.*;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Hibernate;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import org.springframework.core.io.ByteArrayResource;
@@ -49,7 +42,41 @@ public class AdminController {
     private final SessionRepository sessionRepository;
     private final ResultatService resultatService;
     private final AdminService adminService;
+    private final DirecteurService directeurService;
+    private final EtablissementRepository etablissementRepository;
 
+
+    private Utilisateur getCurrentAuthenticatedUser() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByEmailProfessionnel(email)
+                .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
+    }
+    private Long resolveEtabId(Long paramEtabId) {
+        Utilisateur currentUser = getCurrentAuthenticatedUser();
+        boolean isAdminTenant = currentUser.getRole().equals(Role.adminTenant);
+        boolean isDirecteur = currentUser.getRole().equals(Role.directeurEtab);
+
+        if (paramEtabId != null) {
+            if (isAdminTenant) {
+                boolean belongsToTenant = etablissementRepository.existsByIdEtabAndTenant_IdTenant(
+                        paramEtabId,
+                        currentUser.getTenant().getIdTenant()
+                );
+
+                if (!belongsToTenant) {
+                    throw new AccessDeniedException("Sécurité : Cet établissement ne fait pas partie de votre organisation.");
+                }
+                return paramEtabId;
+            }
+
+            if (isDirecteur) {
+
+                return directeurService.getCurrentEtablissement().getIdEtab();
+            }
+        }
+
+        return directeurService.getCurrentEtablissement().getIdEtab();
+    }
 
     private Etablissement getEtablissementAdmin() {
 
@@ -68,12 +95,13 @@ public class AdminController {
 
 
     @GetMapping("/candidats")
-    public ResponseEntity<List<UserReponse>> getCandidats() {
+    public ResponseEntity<List<UserReponse>> getCandidats(@RequestParam(required = false) Long etabId) {
 
-        Etablissement etab = getEtablissementAdmin();
+        //Etablissement etab = getEtablissementAdmin();
+        Long idToUse = resolveEtabId(etabId);
 
         List<Utilisateur> candidats = userRepository
-                .findByRoleAndEtablissements_IdEtab(Role.Candidat, etab.getIdEtab());
+                .findByRoleAndEtablissements_IdEtab(Role.Candidat, idToUse);
 
         List<UserReponse> dtos = candidats.stream()
                 .map(this::mapToDTO)
@@ -92,8 +120,11 @@ public class AdminController {
     }
 
     @PostMapping("/candidats")
-    public ResponseEntity<UserReponse> createCandidat(@RequestBody CreateUserRequest request) {
-        Etablissement etab = getEtablissementAdmin();
+    public ResponseEntity<UserReponse> createCandidat(@RequestBody CreateUserRequest request, @RequestParam(required = false) Long etabId) {
+        //Etablissement etab = getEtablissementAdmin();
+        Long idToUse = resolveEtabId(etabId);
+        Etablissement etab = etablissementRepository.findById(idToUse)
+                .orElseThrow(() -> new RuntimeException("Établissement non trouvé avec l'ID : " + idToUse));
 
         Specialite specialite = specialiteRepository
                 .findById(request.getSpecialiteId())
@@ -233,9 +264,12 @@ public class AdminController {
     }
 
     @GetMapping("/candidats/by-specialite")
-    public ResponseEntity<?> getCandidatsBySpecialite() {
-        Etablissement etab = getEtablissementAdmin();
+    public ResponseEntity<?> getCandidatsBySpecialite(@RequestParam(required = false) Long etabId) {
+        //Etablissement etab = getEtablissementAdmin();
+        Long idToUse = resolveEtabId(etabId);
 
+        Etablissement etab = etablissementRepository.findById(idToUse)
+                .orElseThrow(() -> new RuntimeException("Établissement introuvable avec l'ID : " + idToUse));
 
         List<Specialite> specialites = etab.getSpecialites();
 
@@ -262,11 +296,17 @@ public class AdminController {
 
 
     @GetMapping("/specialites")
-    public ResponseEntity<List<Specialite>> getSpecialites() {
-        Etablissement etab = getEtablissementAdmin();
+    public ResponseEntity<List<Specialite>> getSpecialites(@RequestParam(required = false) Long etabId) {
+        //Etablissement etab = getEtablissementAdmin();
+        Long idToUse = resolveEtabId(etabId);
+        Etablissement etab = etablissementRepository.findById(idToUse)
+                .orElseThrow(() -> new RuntimeException("Établissement introuvable avec l'ID : " + idToUse));
+
         List<Specialite> specialites = etab.getSpecialites();
         return ResponseEntity.ok(specialites);
     }
+
+
     @GetMapping("/candidats/count/{idEtab}")
     public ResponseEntity<Long> getCandidatCount(@PathVariable Long idEtab) {
         long count = userRepository.findByRoleAndEtablissements_IdEtab(Role.Candidat, idEtab).size();
@@ -274,15 +314,18 @@ public class AdminController {
     }
 
 
-    @GetMapping("/candidats/etablissement/{idEtab}")
+    /*@GetMapping("/candidats/etablissement/{idEtab}")
     public ResponseEntity<List<Utilisateur>> getCandidatsByEtab(@PathVariable Long idEtab) {
         List<Utilisateur> candidats = userRepository.findByRoleAndEtablissements_IdEtab(Role.Candidat, idEtab);
         return ResponseEntity.ok(candidats);
-    }
+    }*/
     @GetMapping("/sessions/cloturees")
-    public ResponseEntity<?> getSessionsCloturees() {
+    public ResponseEntity<?> getSessionsCloturees(@RequestParam(required = false) Long etabId) {
 
-        Etablissement etab = getEtablissementAdmin();
+        //Etablissement etab = getEtablissementAdmin();
+        Long idToUse = resolveEtabId(etabId);
+        Etablissement etab = etablissementRepository.findById(idToUse)
+                .orElseThrow(() -> new RuntimeException("Établissement introuvable"));
 
         List<Session> sessions = sessionRepository
                 .findByEtatAndModuleTenant_Tenant_IdTenant(
@@ -298,9 +341,14 @@ public class AdminController {
     public ResponseEntity<?> getResultats(
             @RequestParam(required = false) String sessionId,
             @RequestParam(required = false) String dateDebut,
-            @RequestParam(required = false) String dateFin
+            @RequestParam(required = false) String dateFin,
+            @RequestParam(required = false) Long etabId
     ) {
-        Etablissement etab = getEtablissementAdmin();
+        //Etablissement etab = getEtablissementAdmin();
+
+        Long idToUse = resolveEtabId(etabId);
+        Etablissement etab = etablissementRepository.findById(idToUse)
+                .orElseThrow(() -> new RuntimeException("Établissement introuvable"));
 
         Long sId = (sessionId != null && !sessionId.equals("null") && !sessionId.isEmpty())
                 ? Long.valueOf(sessionId)
@@ -321,7 +369,7 @@ public class AdminController {
                 sId,
                 d1,
                 d2,
-                etab.getIdEtab()
+                idToUse
         );
 
         return ResponseEntity.ok(result);
@@ -332,10 +380,15 @@ public class AdminController {
     public ResponseEntity<ByteArrayResource> exportResultats(
             @RequestParam(required = false) Long sessionId,
             @RequestParam(required = false) String dateDebut,
-            @RequestParam(required = false) String dateFin
+            @RequestParam(required = false) String dateFin,
+            @RequestParam(required = false) Long etabId
     ) {
 
-        Etablissement etab = getEtablissementAdmin();
+        //Etablissement etab = getEtablissementAdmin();
+        Long idToUse = resolveEtabId(etabId);
+
+        Etablissement etab = etablissementRepository.findById(idToUse)
+                .orElseThrow(() -> new RuntimeException("Établissement introuvable"));
 
         LocalDateTime d1 = (dateDebut != null)
                 ? LocalDate.parse(dateDebut).atStartOfDay()
@@ -350,7 +403,7 @@ public class AdminController {
                 sessionId,
                 d1,
                 d2,
-                etab.getIdEtab()
+                idToUse
         );
 
         return ResponseEntity.ok()
@@ -369,4 +422,5 @@ public class AdminController {
     public ResponseEntity<List<StatDTO>> getStatsSpecialites(@PathVariable Long idEtab) {
         return ResponseEntity.ok(adminService.getStatsSpecialites(idEtab));
     }
+
 }

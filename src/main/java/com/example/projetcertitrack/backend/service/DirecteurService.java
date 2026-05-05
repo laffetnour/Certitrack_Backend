@@ -234,7 +234,7 @@ public class DirecteurService {
     }
 
 
-    public UserReponse createAdmin(CreateUserRequest request) {
+    public UserReponse createAdmin(CreateUserRequest request, Long idEtab) {
         String email = request.getUsername().trim().toLowerCase();
 
 
@@ -243,7 +243,9 @@ public class DirecteurService {
         }
 
 
-        Etablissement etab = getCurrentEtablissement();
+        //Etablissement etab = getCurrentEtablissement();
+        Etablissement etab = etablissementRepository.findById(idEtab)
+                .orElseThrow(() -> new RuntimeException("Établissement introuvable"));
 
 
         Utilisateur admin = Utilisateur.builder()
@@ -253,7 +255,7 @@ public class DirecteurService {
                 .motDePasse(passwordEncoder.encode(request.getPassword()))
                 .dateNais(request.getDateNais())
                 .role(Role.adminEtab)
-                .statut(true) // Actif par défaut
+                .statut(true)
                 .etablissements(List.of(etab))
                 .tenant(etab.getTenant())
                 .build();
@@ -368,9 +370,11 @@ public class DirecteurService {
         return specialiteRepository.findByEtablissements_IdEtab(etab.getIdEtab());
     }
 
-    public Specialite addSpecialite(String nom) {
+    public Specialite addSpecialite(String nom, Long idEtab) {
 
-        Etablissement etab = getEtablissement();
+        //Etablissement etab = getEtablissement();
+        Etablissement etab = etablissementRepository.findById(idEtab)
+                .orElseThrow(() -> new RuntimeException("Établissement introuvable avec l'ID : " + idEtab));
 
         Specialite specialite = new Specialite();
         specialite.setNom(nom);
@@ -405,12 +409,14 @@ public class DirecteurService {
         return specialiteRepository.save(sp);
     }
 
-    public void deleteSpecialite(Long id){
+    public void deleteSpecialite(Long id, Long idEtab){
 
         Specialite sp = specialiteRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Specialité non trouvée"));
 
-        Etablissement etab = getEtablissement();
+        //Etablissement etab = getEtablissement();
+        Etablissement etab = etablissementRepository.findById(idEtab)
+                .orElseThrow(() -> new RuntimeException("Établissement introuvable"));
 
 
         etab.getSpecialites().remove(sp);
@@ -487,6 +493,21 @@ public class DirecteurService {
     public long countSpecialites(Long idEtab) {
 
         return specialiteRepository.countByEtablissements_IdEtab(idEtab);
+    }
+
+
+    public List<Specialite> getSpecialitesByEtab(Long idEtab) {
+        return specialiteRepository.findByEtablissements_IdEtab(idEtab);
+    }
+
+    public List<UserReponse> getAdminsByEtab(Long idEtab) {
+        List<Utilisateur> admins = userRepository.findByRoleAndEtablissements_IdEtab(Role.adminEtab, idEtab);
+        return admins.stream().map(this::mapToDTO).collect(Collectors.toList());
+    }
+
+    public Etablissement getEtablissementById(Long idEtab) {
+        return etablissementRepository.findById(idEtab)
+                .orElseThrow(() -> new RuntimeException("Établissement non trouvé avec l'ID : " + idEtab));
     }
 
 }

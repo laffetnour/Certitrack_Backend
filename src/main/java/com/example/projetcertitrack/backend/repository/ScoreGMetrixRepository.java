@@ -24,7 +24,7 @@ public interface ScoreGMetrixRepository extends JpaRepository<ScoreGMetrix, Long
             s.mode,
             s.datePassage
         )
-        FROM ScoreGMetrix s
+        FROM  ScoreGMetrix s
         JOIN s.inscription i
         JOIN i.candidat c
         JOIN c.etablissements e
@@ -52,6 +52,18 @@ public interface ScoreGMetrixRepository extends JpaRepository<ScoreGMetrix, Long
     @Query("SELECT DISTINCT s.inscription.moduleTenant FROM ScoreGMetrix s " +
             "WHERE s.dateImportation = (SELECT MAX(s2.dateImportation) FROM ScoreGMetrix s2)")
     List<ModuleTenant> findModulesFromLastImport();
+
+    @Query("""
+    SELECT s FROM ScoreGMetrix s
+    JOIN s.candidat c
+    JOIN c.etablissements e
+    WHERE LOWER(s.inscription.session.titre) LIKE LOWER(CONCAT('%', :name, '%'))
+    AND e.idEtab = :etabId
+""")
+    List<ScoreGMetrix> findBySessionNameAndEtab(
+            @Param("name") String name,
+            @Param("etabId") Long etabId
+    );
 
 
 }

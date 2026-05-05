@@ -19,12 +19,31 @@ public class NotificationService {
 
     public void notifyAllAdminTenants(String titre, String msg) {
         List<Utilisateur> admins = userRepo.findByRole(Role.adminTenant);
-        admins.forEach(admin -> saveNotif(admin, titre, msg));
+        admins.forEach(admin -> {
+            Notification n = Notification.builder()
+                    .destinataire(admin)
+                    .titre(titre)
+                    .message(msg)
+                    .dateCreation(LocalDateTime.now())
+                    .lu(false)
+                    .build();
+            notifRepo.save(n);
+        });
     }
 
     public void notifyDirecteursByTenant(Long tenantId, String titre, String msg) {
         List<Utilisateur> directeurs = userRepo.findByRoleAndTenant_IdTenant(Role.directeurEtab, tenantId);
-        directeurs.forEach(dir -> saveNotif(dir, titre, msg));
+
+        directeurs.forEach(dir -> {
+            Notification n = Notification.builder()
+                    .destinataire(dir)
+                    .titre(titre)
+                    .message(msg)
+                    .dateCreation(LocalDateTime.now())
+                    .lu(false)
+                    .build();
+            notifRepo.save(n);
+        });
     }
 
     private void saveNotif(Utilisateur user, String titre, String msg) {

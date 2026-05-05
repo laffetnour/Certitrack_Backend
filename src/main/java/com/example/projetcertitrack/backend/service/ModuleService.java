@@ -10,6 +10,7 @@ import com.opencsv.bean.CsvToBeanBuilder;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.apache.poi.ss.usermodel.*;
@@ -28,12 +29,15 @@ public class ModuleService {
     private final ModuleRepository repository;
     private final CategorieModuleRepository catModRepo;
     private final MotCleRepository motCleRepo;
+    @Autowired
+    private NotificationService notificationService;
 
 
     public List<Module> getAll() { return repository.findAll(); }
 
     @Transactional
     public Module save(Module module) {
+        boolean isNew = (module.getIdModule() == null);
         if (module.getMotCles() != null) {
             List<MotCle> managed = module.getMotCles().stream()
                     .map(mc -> {
@@ -47,8 +51,16 @@ public class ModuleService {
                     .collect(Collectors.toList());
             module.setMotCles(managed);
         }
+        Module savedModule = repository.save(module);
+        if (isNew) {
+            notificationService.notifyAllAdminTenants(
+                    "Nouveau module ajouté",
+                    "Un nouveau module nommé '" + savedModule.getNom() + "' est désormais disponible."
+            );
+        }
 
-        return repository.save(module);
+        //return repository.save(module);
+        return  savedModule;
     }
 
     public Module update(Long id, Module details) {
@@ -107,6 +119,7 @@ public class ModuleService {
     public ImportResponse importModulesExcel(MultipartFile file) throws Exception {
         ImportResponse response = new ImportResponse();
         int rowNumber = 0;
+        boolean addedNewModules = false;
 
         try (Workbook workbook = new XSSFWorkbook(file.getInputStream())) {
             Sheet sheet = workbook.getSheetAt(0);
@@ -122,6 +135,11 @@ public class ModuleService {
                     String motsClesRaw = getCellValue(currentRow.getCell(2));   // C: mots clés
 
                     if (nomModule == null || nomModule.isEmpty()) continue;
+
+                    Optional<Module> existing = repository.findByNom(nomModule.trim());
+                    if (existing.isEmpty()) {
+                        addedNewModules = true; // C'est un nouvel ajout
+                    }
 
                     Module module = repository.findByNom(nomModule.trim()).orElse(new Module());
                     module.setNom(nomModule.trim());
@@ -158,6 +176,12 @@ public class ModuleService {
                     response.addIgnoredLine(rowNumber);
                 }
             }
+        }
+        if (addedNewModules && response.getSuccessCount() > 0) {
+            notificationService.notifyAllAdminTenants(
+                    "Nouveaux modules importés",
+                    response.getSuccessCount() + " nouveaux modules ont été ajoutés via import Excel."
+            );
         }
         return response;
     }
