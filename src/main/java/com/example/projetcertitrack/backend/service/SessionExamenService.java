@@ -1,8 +1,10 @@
 package com.example.projetcertitrack.backend.service;
 
+import com.example.projetcertitrack.backend.entity.Etablissement;
 import com.example.projetcertitrack.backend.entity.EtatSessionExamen;
 import com.example.projetcertitrack.backend.entity.ModuleTenant;
 import com.example.projetcertitrack.backend.entity.SessionExamen;
+import com.example.projetcertitrack.backend.repository.EtablissementRepository;
 import com.example.projetcertitrack.backend.repository.ScoreGMetrixRepository;
 import com.example.projetcertitrack.backend.repository.SessionExamenRepository;
 import jakarta.transaction.Transactional;
@@ -20,6 +22,7 @@ public class SessionExamenService {
 
     private final SessionExamenRepository sessionRepo;
     private final ScoreGMetrixRepository scoreRepo;
+    private final EtablissementRepository etablissementRepo;
 
 
     private void mettreAJourEtat(SessionExamen session) {
@@ -38,7 +41,7 @@ public class SessionExamenService {
         }
     }
 
-    @Transactional
+    /*@Transactional
     public SessionExamen createSession(SessionExamen newSession) {
         mettreAJourEtat(newSession);
 
@@ -58,7 +61,7 @@ public class SessionExamenService {
             }
         }
         return sessionRepo.save(newSession);
-    }
+    }*/
 
 
     @Transactional
@@ -117,11 +120,11 @@ public class SessionExamenService {
         sessionRepo.delete(session);
     }
 
-    public List<SessionExamen> getAllSessions() {
+   /* public List<SessionExamen> getAllSessions() {
         List<SessionExamen> sessions = sessionRepo.findAll();
         sessions.forEach(this::mettreAJourEtat);
         return sessions;
-    }
+    }*/
 
     public Optional<SessionExamen> getById(Long id) {
         return sessionRepo.findById(id);
@@ -129,5 +132,33 @@ public class SessionExamenService {
 
     public List<ModuleTenant> getModulesLastImport() {
         return scoreRepo.findModulesFromLastImport();
+    }
+
+
+    @Transactional
+    public SessionExamen createSession(SessionExamen newSession, Long etabId) {
+        Etablissement etab = etablissementRepo.findById(etabId)
+                .orElseThrow(() -> new RuntimeException("Etablissement non trouvé"));
+
+        newSession.setEtablissement(etab);
+        mettreAJourEtat(newSession);
+
+        // Vérification des doublons limitée à cet établissement spécifique
+        for (ModuleTenant mt : newSession.getModulesAutorises()) {
+            boolean dejaOuvert = sessionRepo.existsByModulesInOtherActiveSessions(
+                    List.of(mt.getId()), etabId, -1L,
+                    List.of(EtatSessionExamen.PLANIFIEE, EtatSessionExamen.EN_COURS)
+            );
+            if (dejaOuvert) throw new RuntimeException("Module déjà actif dans cet établissement.");
+        }
+        return sessionRepo.save(newSession);
+    }
+
+    public List<SessionExamen> getSessionsByEtablissements(List<Long> ids) {
+        List<SessionExamen> sessions = sessionRepo.findByEtablissement_IdEtabIn(ids);
+
+        sessions.forEach(this::mettreAJourEtat);
+        //return sessionRepo.findByEtablissement_IdEtabIn(ids);
+        return sessions;
     }
 }

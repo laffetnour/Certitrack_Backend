@@ -59,4 +59,8 @@ public class Etablissement {
     public Long getIdTenant() {
         return (tenant != null) ? tenant.getIdTenant() : null;
     }
+
+    @OneToMany(mappedBy = "etablissement", cascade = CascadeType.ALL)
+    @JsonIgnore // Pour éviter les boucles infinies lors de la sérialisation JSON
+    private List<SessionExamen> sessionsExamens;
 }

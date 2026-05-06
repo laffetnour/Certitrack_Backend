@@ -21,4 +21,22 @@ public interface SessionExamenRepository extends JpaRepository<SessionExamen, Lo
             @Param("activeStates") List<EtatSessionExamen> states
     );
 
+
+    // 🔥 Récupérer les sessions appartenant uniquement aux établissements de l'admin
+    List<SessionExamen> findByEtablissement_IdEtabIn(List<Long> etablissementIds);
+
+    // Modifier aussi la vérification de doublons pour qu'elle ne cherche que dans le même établissement
+    @Query("SELECT COUNT(s) > 0 FROM SessionExamen s JOIN s.modulesAutorises m " +
+            "WHERE m.id IN :moduleIds " +
+            "AND s.etablissement.idEtab = :etabId " + // Filtre par établissement
+            "AND s.id <> :currentSessionId " +
+            "AND s.etat IN :activeStates")
+    boolean existsByModulesInOtherActiveSessions(
+            @Param("moduleIds") List<Long> moduleIds,
+            @Param("etabId") Long etabId,
+            @Param("currentSessionId") Long currentId,
+            @Param("activeStates") List<EtatSessionExamen> states
+    );
+
+
 }

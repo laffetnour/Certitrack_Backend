@@ -49,4 +49,9 @@ public class SessionExamen {
     private List<ReservationExamen> reservations;
 
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "etablissement_id")
+    private Etablissement etablissement;
+
+
 }
