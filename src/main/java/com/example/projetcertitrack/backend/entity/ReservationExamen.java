@@ -1,5 +1,6 @@
 package com.example.projetcertitrack.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
@@ -25,6 +26,7 @@ public class ReservationExamen {
 
     @ManyToOne
     @JoinColumn(name = "session_examen_id")
+    @JsonIgnore
     private SessionExamen sessionExamen;
 
     @OneToOne
