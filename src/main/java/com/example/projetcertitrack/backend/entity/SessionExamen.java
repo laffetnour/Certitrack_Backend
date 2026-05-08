@@ -51,6 +51,7 @@ public class SessionExamen {
     private ModuleTenant moduleAutorise;
 
     @OneToMany(mappedBy = "sessionExamen")
+    @JsonIgnore
     private List<ReservationExamen> reservations;
 
 
