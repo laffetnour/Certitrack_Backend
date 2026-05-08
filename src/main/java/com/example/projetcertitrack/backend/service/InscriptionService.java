@@ -85,7 +85,7 @@ public class InscriptionService {
 
     //afficher scores gmetrix au candidat
 
-    public List<InscriptionGmetrixDTO> getInscriptionsAvecDecision(Long candidatId) {
+    /*public List<InscriptionGmetrixDTO> getInscriptionsAvecDecision(Long candidatId) {
 
         List<Inscription> inscriptions =
                 inscriptionRepo.findByCandidat_IdUtilisateur(candidatId);
@@ -112,9 +112,6 @@ public class InscriptionService {
 
             dto.setScoreGmetrix(score);
 
-            // 🔥 décision métier
-           /* boolean allowed = score != null && seuil != null && score >= seuil;
-            dto.setPeutReserverExamen(allowed);*/
 
 
 
@@ -174,6 +171,89 @@ public class InscriptionService {
 
 
 
+
+            return dto;
+
+        }).toList();
+    }*/
+
+
+    public List<InscriptionGmetrixDTO> getInscriptionsAvecDecision(Long candidatId) {
+
+        List<Inscription> inscriptions =
+                inscriptionRepo.findByCandidat_IdUtilisateur(candidatId);
+
+        return inscriptions.stream().map(insc -> {
+
+            InscriptionGmetrixDTO dto = new InscriptionGmetrixDTO();
+
+            // 1. Informations de base (Module, Session GMetrix, Seuil)
+            dto.setInscriptionId(insc.getIdInscription());
+            dto.setModuleTenantId(insc.getModuleTenant().getId());
+            dto.setModule(insc.getModuleTenant().getModule().getNom());
+            dto.setSession(insc.getSession().getTitre());
+
+            Integer seuil = insc.getModuleTenant().getSeuilScore();
+            dto.setSeuilScore(seuil);
+
+            // 2. Score GMetrix (mode testing)
+            Float score = insc.getScoresGmetrix()
+                    .stream()
+                    .filter(s -> "testing".equalsIgnoreCase(s.getMode()))
+                    .map(ScoreGMetrix::getScorePercent)
+                    .max(Float::compareTo)
+                    .orElse(null);
+
+            dto.setScoreGmetrix(score);
+
+            // 3. Recherche de la Session d'Examen (avec correction du module unique)
+            SessionExamen sessionExamen =
+                    sessionExamenRepository.findAll().stream()
+                            .filter(s -> s.getEtat() == EtatSessionExamen.EN_COURS)
+                            .filter(s -> s.getModuleAutorise() != null &&
+                                    s.getModuleAutorise().getId().equals(insc.getModuleTenant().getId()))
+                            .findFirst()
+                            .orElse(null);
+
+            // 4. 🛡️ LOGIQUE ÉTABLISSEMENT
+            boolean memeEtab = false;
+            if (sessionExamen != null && sessionExamen.getEtablissement() != null) {
+                // On récupère l'objet Candidat lié à l'inscription
+                Candidat cand = (Candidat) insc.getCandidat();
+
+                // On vérifie si le candidat a un établissement et si c'est le même que la session
+                if (cand.getEtablissements() != null && !cand.getEtablissements().isEmpty()) {
+                    Long idEtabCandidat = cand.getEtablissements().get(0).getIdEtab();
+                    Long idEtabSession = sessionExamen.getEtablissement().getIdEtab();
+
+                    memeEtab = idEtabCandidat.equals(idEtabSession);
+                }
+            }
+
+            // 5. Mapping des états pour le DTO (Backend -> Frontend)
+            dto.setMemeEtablissement(memeEtab);
+            dto.setSessionDisponible(sessionExamen != null);
+            dto.setSessionOuverte(sessionExamen != null && sessionExamen.getEtat() == EtatSessionExamen.EN_COURS);
+            dto.setDejaReserve(insc.getReservationExamen() != null);
+
+            dto.setSessionExamenId(sessionExamen != null ? sessionExamen.getId() : null);
+            dto.setEtatSessionExamen(sessionExamen != null ? sessionExamen.getEtat().name() : null);
+
+            if (insc.getReservationExamen() != null) {
+                dto.setDateReservation(insc.getReservationExamen().getDateReservation());
+            }
+
+            // 6. ✅ LOGIQUE DE DÉCISION FINALE
+            boolean eligible = score != null && seuil != null && score >= seuil;
+            dto.setEligibleGmetrix(eligible);
+
+            // La réservation n'est possible que si : Score OK + Session Ouverte + Même Établissement + Pas de doublon
+            boolean peutReserver = eligible
+                    && memeEtab
+                    && dto.isSessionOuverte()
+                    && !dto.isDejaReserve();
+
+            dto.setPeutReserverExamen(peutReserver);
 
             return dto;
 

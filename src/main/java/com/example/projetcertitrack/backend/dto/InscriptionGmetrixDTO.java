@@ -26,4 +26,9 @@ public class InscriptionGmetrixDTO {
     private boolean eligibleGmetrix;
     private boolean sessionDisponible;
     private boolean sessionOuverte;
+
+
+    // --- AJOUTEZ CETTE LIGNE ---
+    private boolean memeEtablissement;
+
 }

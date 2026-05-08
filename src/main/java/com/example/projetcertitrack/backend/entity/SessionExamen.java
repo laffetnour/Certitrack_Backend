@@ -36,14 +36,19 @@ public class SessionExamen {
     @Enumerated(EnumType.STRING)
     private EtatSessionExamen etat;
 
-    @ManyToMany
+    /*@ManyToMany
     @JoinTable(
             name = "session_examen_modules",
             joinColumns = @JoinColumn(name = "session_examen_id"),
             inverseJoinColumns = @JoinColumn(name = "module_tenant_id")
     )
     @JsonIgnoreProperties("sessionsExamens")
-    private List<ModuleTenant> modulesAutorises = new ArrayList<>();
+    private List<ModuleTenant> modulesAutorises = new ArrayList<>();*/
+    // 2. Ajoutez la nouvelle relation @ManyToOne
+    @ManyToOne
+    @JoinColumn(name = "module_tenant_id")
+    @JsonIgnoreProperties("sessionsExamens")
+    private ModuleTenant moduleAutorise;
 
     @OneToMany(mappedBy = "sessionExamen")
     private List<ReservationExamen> reservations;

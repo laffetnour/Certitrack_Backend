@@ -8,6 +8,7 @@ import com.example.projetcertitrack.backend.repository.CandidatRepository;
 import com.example.projetcertitrack.backend.repository.EtablissementRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -40,6 +41,7 @@ public class AuthController {
     private final EmailService emailService;
     private final UserRepository userRepository;
     private final CandidatRepository candidatRepository;
+
 
 
     private final Map<String, RegisterRequest> pendingRegistrations = new HashMap<>();
@@ -166,6 +168,10 @@ public class AuthController {
         user.setNom(userDetails.getNom());
         user.setPrenom(userDetails.getPrenom());
         user.setPhoto(userDetails.getPhoto());
+
+        if (userDetails.getMotDePasse() != null && !userDetails.getMotDePasse().trim().isEmpty()) {
+            user.setMotDePasse(passwordEncoder.encode(userDetails.getMotDePasse()));
+        }
 
         if (userDetails.getContacts() != null && !userDetails.getContacts().isEmpty()) {
 

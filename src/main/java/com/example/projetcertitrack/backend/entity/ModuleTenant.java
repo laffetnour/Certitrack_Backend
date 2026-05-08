@@ -53,7 +53,8 @@ public class ModuleTenant {
     private List<SpecialiteModule> specialiteModules;
 
 
-    @ManyToMany(mappedBy = "modulesAutorises")
+    //@ManyToMany(mappedBy = "modulesAutorises")
+    @ManyToMany(mappedBy = "moduleAutorise")
     @JsonIgnore
     private List<SessionExamen> sessionsExamens;
 }

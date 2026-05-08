@@ -64,7 +64,7 @@ public class SessionExamenService {
     }*/
 
 
-    @Transactional
+    /*@Transactional
     public SessionExamen updateSession(Long id, SessionExamen updatedData) {
         SessionExamen existing = sessionRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Session d'examen introuvable avec l'ID : " + id));
@@ -105,6 +105,49 @@ public class SessionExamenService {
         existing.getModulesAutorises().addAll(updatedData.getModulesAutorises());
 
         return sessionRepo.save(existing);
+    }*/
+
+    @Transactional
+    public SessionExamen updateSession(Long id, SessionExamen updatedData) {
+        SessionExamen existing = sessionRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Session introuvable"));
+
+        mettreAJourEtat(updatedData);
+
+        if (existing.getEtat() != EtatSessionExamen.PLANIFIEE) {
+            throw new RuntimeException("La session est déjà \" + existing.getEtat() +\n" +
+                    "                    \". On ne peut modifier qu'une session PLANIFIEE.");
+        }
+
+        // Vérification de doublon pour le nouveau module
+        if (updatedData.getModuleAutorise() != null) {
+            boolean estDejaReserveAilleurs = sessionRepo.existsByModuleInOtherActiveSessions(
+                    updatedData.getModuleAutorise().getId(),
+                    existing.getEtablissement().getIdEtab(),
+                    id,
+                    List.of(EtatSessionExamen.PLANIFIEE, EtatSessionExamen.EN_COURS)
+            );
+
+            if (estDejaReserveAilleurs) {
+                throw new RuntimeException("Modification impossible : l'un des modules sélectionnés est déjà programmé dans une autre session active.");
+            }
+        }
+
+        // Mise à jour des champs
+        existing.setNomExamen(updatedData.getNomExamen());
+        existing.setDateHeureExamen(updatedData.getDateHeureExamen());
+        existing.setDateDebutReservation(updatedData.getDateDebutReservation());
+        existing.setDateFinReservation(updatedData.getDateFinReservation());
+        existing.setCapacite(updatedData.getCapacite());
+        //existing.setEtat(updatedData.getEtat());
+        existing.setCentreExamen(updatedData.getCentreExamen());
+        existing.setLangue(updatedData.getLangue());
+        existing.setCodeAcces(updatedData.getCodeAcces());
+
+        // On remplace l'ancien module par le nouveau
+        existing.setModuleAutorise(updatedData.getModuleAutorise());
+
+        return sessionRepo.save(existing);
     }
 
 
@@ -130,12 +173,20 @@ public class SessionExamenService {
         return sessionRepo.findById(id);
     }
 
-    public List<ModuleTenant> getModulesLastImport() {
+    /*public List<ModuleTenant> getModulesLastImport() {
         return scoreRepo.findModulesFromLastImport();
+    }*/
+
+    public List<ModuleTenant> getModulesLastImport(Long etabId) {
+        // 1. On prépare le deuxième argument
+        LocalDateTime ilYa24Heures = LocalDateTime.now().minusHours(24);
+
+        // 2. On passe les DEUX arguments au repository
+        return scoreRepo.findModulesImportedSince(etabId, ilYa24Heures);
     }
 
 
-    @Transactional
+    /*@Transactional
     public SessionExamen createSession(SessionExamen newSession, Long etabId) {
         Etablissement etab = etablissementRepo.findById(etabId)
                 .orElseThrow(() -> new RuntimeException("Etablissement non trouvé"));
@@ -151,6 +202,27 @@ public class SessionExamenService {
             );
             if (dejaOuvert) throw new RuntimeException("Module déjà actif dans cet établissement.");
         }
+        return sessionRepo.save(newSession);
+    }*/
+    @Transactional
+    public SessionExamen createSession(SessionExamen newSession, Long etabId) {
+        Etablissement etab = etablissementRepo.findById(etabId)
+                .orElseThrow(() -> new RuntimeException("Etablissement non trouvé"));
+
+        newSession.setEtablissement(etab);
+        mettreAJourEtat(newSession);
+
+        // Vérification pour l'unique module sélectionné
+        if (newSession.getModuleAutorise() != null) {
+            boolean dejaOuvert = sessionRepo.existsByModuleInOtherActiveSessions(
+                    newSession.getModuleAutorise().getId(),
+                    etabId,
+                    -1L,
+                    List.of(EtatSessionExamen.PLANIFIEE, EtatSessionExamen.EN_COURS)
+            );
+            if (dejaOuvert) throw new RuntimeException("Ce module est déjà actif dans une autre session de cet établissement.");
+        }
+
         return sessionRepo.save(newSession);
     }
 

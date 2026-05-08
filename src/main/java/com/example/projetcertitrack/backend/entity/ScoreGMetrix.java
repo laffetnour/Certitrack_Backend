@@ -47,4 +47,8 @@ public class ScoreGMetrix {
     @JoinColumn(name = "candidat_id", nullable = false)
     @JsonIgnoreProperties({"scoresGmetrix", "inscriptions", "epreuves", "etablissements", "motDePasse"})
     private Candidat candidat;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "etablissement_id", nullable = false)
+    private Etablissement etablissement;
 }

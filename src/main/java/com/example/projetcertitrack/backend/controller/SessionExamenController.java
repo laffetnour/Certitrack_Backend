@@ -74,7 +74,7 @@ public class SessionExamenController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/modules-last-import")
+    /*@GetMapping("/modules-last-import")
     public ResponseEntity<List<ModuleTenant>> getModulesLastImport() {
         List<ModuleTenant> modules = sessionExamenService.getModulesLastImport();
 
@@ -83,6 +83,24 @@ public class SessionExamenController {
         }
 
         return ResponseEntity.ok(modules);
+    }*/
+
+    @GetMapping("/modules-last-import")
+    public ResponseEntity<List<ModuleTenant>> getModulesLastImport(@RequestParam(required = false) Long etabId) {
+        try {
+            // On réutilise votre méthode resolveEtabId pour la sécurité
+            Long idToUse = resolveEtabId(etabId);
+
+            List<ModuleTenant> modules = sessionExamenService.getModulesLastImport(idToUse);
+
+            if (modules.isEmpty()) {
+                return ResponseEntity.noContent().build();
+            }
+
+            return ResponseEntity.ok(modules);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
 

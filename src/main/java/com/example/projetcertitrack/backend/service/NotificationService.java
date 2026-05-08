@@ -67,4 +67,10 @@ public class NotificationService {
             notifRepo.save(n);
         });
     }
+
+    public void deleteNotification(Long notificationId) {
+        if (notifRepo.existsById(notificationId)) {
+            notifRepo.deleteById(notificationId);
+        }
+    }
 }

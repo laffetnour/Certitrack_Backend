@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.text.SimpleDateFormat;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
@@ -24,9 +25,13 @@ public class GmetrixImportService {
     private final UserRepository userRepository;
     private final InscriptionRepository inscriptionRepo;
     private final ScoreGMetrixRepository scoreRepo;
+    private final EtablissementRepository etablissementRepo;
 
     @Transactional
-    public ImportGmetrixResult importExcel(MultipartFile file) throws Exception {
+    public ImportGmetrixResult importExcel(MultipartFile file, Long etabId) throws Exception {
+
+        Etablissement etab = etablissementRepo.findById(etabId)
+                .orElseThrow(() -> new RuntimeException("Établissement introuvable"));
 
         Workbook workbook = new XSSFWorkbook(file.getInputStream());
         Sheet sheet = workbook.getSheetAt(0);
@@ -77,32 +82,52 @@ public class GmetrixImportService {
                     continue;
                 }
 
-                List<Inscription> inscriptions =
-                        inscriptionRepo.findByCandidat_IdUtilisateur(candidat.getIdUtilisateur());
+                boolean belongsToEtab = candidat.getEtablissements().stream()
+                        .anyMatch(e -> e.getIdEtab().equals(etabId));
 
-                Inscription match = inscriptions.stream()
-                        .filter(ins ->
-                                ins.getModuleTenant() != null &&
-                                        ins.getModuleTenant().getModule() != null &&
-                                        ins.getModuleTenant().getModule().getNom() != null &&
-                                        ins.getModuleTenant().getModule().getNom().equalsIgnoreCase(testName)
-                        )
-                        .findFirst()
-                        .orElse(null);
-
-                if (match == null) {
+                if (!belongsToEtab) {
                     errors++;
-                    result.getErrorLines().add(
-                            "Ligne " + i +
-                                    " : inscription introuvable pour " + email +
-                                    " et test " + testName
-                    );
+                    result.getErrorLines().add("Ligne " + i + " : le candidat " + email + " n'appartient pas à cet établissement.");
+                    continue;
+                }
+
+                List<Inscription> inscriptionsModule = inscriptionRepo.findByCandidat_IdUtilisateur(candidat.getIdUtilisateur())
+                        .stream()
+                        .filter(ins -> ins.getModuleTenant() != null &&
+                                ins.getModuleTenant().getModule().getNom().equalsIgnoreCase(testName))
+                        .sorted(Comparator.comparing(Inscription::getIdInscription))
+                        .toList();
+
+                if (inscriptionsModule.isEmpty()) {
+                    errors++;
+                    result.getErrorLines().add("Ligne " + i + " : aucune inscription trouvée pour le module " + testName);
+                    continue;
+                }
+
+                Inscription inscriptionCible = null;
+
+                for (Inscription ins : inscriptionsModule) {
+                    boolean estCloturee = ins.getSession() != null && ins.getSession().getEtat() == EtatSession.cloturee;
+
+                    boolean nApasDeScore = !scoreRepo.existsByInscription_IdInscription(ins.getIdInscription());
+
+                    if (estCloturee && nApasDeScore) {
+                        inscriptionCible = ins;
+                        break;
+                    }
+                }
+
+                if (inscriptionCible == null) {
+                    errors++;
+                    result.getErrorLines().add("Ligne " + i + " : Import impossible. Aucune session clôturée disponible sans score pour " + testName);
                     continue;
                 }
 
                 ScoreGMetrix entity = new ScoreGMetrix();
-                entity.setInscription(match);
+
+                entity.setInscription(inscriptionCible);
                 entity.setCandidat(candidat);
+                entity.setEtablissement(etab);
                 entity.setNomSimulateur(testName);
                 entity.setMode(mode);
                 entity.setScore(scoreVal);

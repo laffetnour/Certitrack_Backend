@@ -12,6 +12,7 @@ import com.example.projetcertitrack.backend.repository.UserRepository;
 import com.example.projetcertitrack.backend.service.DirecteurService;
 import com.example.projetcertitrack.backend.service.GmetrixImportService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -70,7 +71,7 @@ public class GmetrixController {
 
 
 
-    @PostMapping("/import")
+    /*@PostMapping("/import")
     public ResponseEntity<?> importFile(@RequestParam("file") MultipartFile file) {
         try {
             ImportGmetrixResult result = service.importExcel(file);
@@ -78,6 +79,24 @@ public class GmetrixController {
 
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Erreur globale : " + e.getMessage());
+        }
+    }*/
+
+    @PostMapping("/import")
+    public ResponseEntity<?> importFile(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(required = false) Long etabId) { // Ajout du paramètre etabId
+        try {
+            Long idToUse = resolveEtabId(etabId);
+
+            ImportGmetrixResult result = service.importExcel(file, idToUse);
+
+            return ResponseEntity.ok(result);
+
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Erreur globale lors de l'import : " + e.getMessage());
         }
     }
 
