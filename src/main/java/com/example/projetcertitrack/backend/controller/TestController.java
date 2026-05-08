@@ -1,5 +1,6 @@
 package com.example.projetcertitrack.backend.controller;
 
+import com.example.projetcertitrack.backend.dto.TestInfosDTO;
 import com.example.projetcertitrack.backend.entity.Epreuve;
 import com.example.projetcertitrack.backend.entity.ModuleTenant;
 import com.example.projetcertitrack.backend.entity.Session;
@@ -58,6 +59,7 @@ public class TestController {
 public class TestController {
 
     private final EpreuveService epreuveService;
+    private final SessionRepository sessionRepository;
 
     // 🔥 URL mise à jour pour inclure le module spécifique
     @PostMapping("/start/{sessionId}/{moduleTenantId}")
@@ -88,5 +90,28 @@ public class TestController {
                 "status", resultat.getStatus(), // Ajouté pour info au front
                 "message", "Test soumis avec succès"
         ));
+    }
+
+    // Dans TestController.java
+    @GetMapping("/session/{sessionId}/module/{moduleTenantId}")
+    public ResponseEntity<TestInfosDTO> getTestInfos(
+            @PathVariable Long sessionId,
+            @PathVariable Long moduleTenantId) {
+
+        return sessionRepository.findById(sessionId)
+                .map(session -> {
+                    String nom = session.getModulesTenants().stream()
+                            .filter(m -> m.getId().equals(moduleTenantId))
+                            .map(m -> m.getModule().getNom())
+                            .findFirst()
+                            .orElse("Module inconnu");
+
+                    return ResponseEntity.ok(new TestInfosDTO(
+                            nom,
+                            session.getDureeMax(),
+                            session.getNbreQuestionTechnique()
+                    ));
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 }

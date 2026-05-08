@@ -21,9 +21,40 @@ public class ModuleTenantService {
     private final UserRepository utilisateurRepository;
     private final NotificationService notificationService;
 
+    private Tenant resolveTenant(Long id) {
+        Optional<Utilisateur> user = utilisateurRepository.findById(id);
+        if (user.isPresent() && user.get().getTenant() != null) {
+            return user.get().getTenant();
+        }
+        return tenantRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Impossible de trouver un établissement avec l'ID : " + id));
+    }
+
     @Transactional
+    public ModuleTenant ajouterModuleAuTenantParUser(Long targetId, Long moduleId) {
+        Tenant tenant = resolveTenant(targetId);
+        Long tenantId = tenant.getIdTenant();
+
+        if (moduleTenantRepository.existsByTenantAndModule(tenantId, moduleId)) {
+            throw new RuntimeException("Ce module est déjà dans votre catalogue.");
+        }
+
+        com.example.projetcertitrack.backend.entity.Module module = moduleRepository.getReferenceById(moduleId);
+
+        ModuleTenant mt = ModuleTenant.builder()
+                .tenant(tenant)
+                .module(module)
+                .dateAjout(new java.util.Date())
+                .estActif(false)
+                .build();
+
+        ModuleTenant savedMt = moduleTenantRepository.save(mt);
+
+        return savedMt;
+    }
+
+    /*@Transactional
     public ModuleTenant ajouterModuleAuTenantParUser(Long idUtilisateur, Long moduleId) {
-        // 1. Trouver l'utilisateur et son tenant
         Utilisateur user = utilisateurRepository.findById(idUtilisateur)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
@@ -52,9 +83,9 @@ public class ModuleTenantService {
         ModuleTenant savedMt = moduleTenantRepository.save(mt);
 
         return savedMt;
-    }
+    }*/
 
-    public List<ModuleTenant> getModulesByUserId(Long idUtilisateur) {
+    /*public List<ModuleTenant> getModulesByUserId(Long idUtilisateur) {
         Utilisateur user = utilisateurRepository.findById(idUtilisateur)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
@@ -62,6 +93,15 @@ public class ModuleTenantService {
         if (tenant == null) return new ArrayList<>();
 
         return moduleTenantRepository.findByTenantId(tenant.getIdTenant());
+    }*/
+
+    public List<ModuleTenant> getModulesByUserId(Long targetId) {
+        try {
+            Tenant tenant = resolveTenant(targetId);
+            return moduleTenantRepository.findByTenantId(tenant.getIdTenant());
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }
     }
 
 
@@ -210,13 +250,18 @@ public class ModuleTenantService {
         return result;
     }
 
-    public List<ModuleTenant> getActiveModulesByUserId(Long idUtilisateur) {
+    /*public List<ModuleTenant> getActiveModulesByUserId(Long idUtilisateur) {
         Utilisateur user = utilisateurRepository.findById(idUtilisateur)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
         Tenant tenant = user.getTenant();
         if (tenant == null) return new ArrayList<>();
 
+        return moduleTenantRepository.findActiveByTenantId(tenant.getIdTenant());
+    }*/
+
+    public List<ModuleTenant> getActiveModulesByUserId(Long targetId) {
+        Tenant tenant = resolveTenant(targetId);
         return moduleTenantRepository.findActiveByTenantId(tenant.getIdTenant());
     }
 

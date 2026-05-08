@@ -9,6 +9,7 @@ import com.example.projetcertitrack.backend.entity.Role;
 import com.example.projetcertitrack.backend.entity.Tenant;
 import com.example.projetcertitrack.backend.entity.Utilisateur;
 import com.example.projetcertitrack.backend.repository.EtablissementRepository;
+import com.example.projetcertitrack.backend.repository.TenantRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import com.example.projetcertitrack.backend.service.AdminTenantService;
 import com.example.projetcertitrack.backend.service.EtablissementService;
@@ -33,9 +34,10 @@ public class AdminTenantController {
     private final EtablissementRepository etablissementRepository;
     private final EtablissementService etablissementService;
     private final InscriptionService inscriptionService;
+    private final TenantRepository tenantRepository;
 
 
-    private Tenant getTenantAdmin() {
+    /*private Tenant getTenantAdmin() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
 
@@ -43,6 +45,25 @@ public class AdminTenantController {
                 .orElseThrow(() -> new RuntimeException("Admin non trouvé"));
 
         return admin.getTenant();
+    }*/
+
+    // Remplace ton ancienne méthode par celle-ci
+    private Tenant getTargetTenant(Long tenantIdFromRequest) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+
+        Utilisateur user = userRepository.findByEmailProfessionnel(email)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        // Si l'utilisateur est SUPERADMIN et qu'un tenantId est fourni, on charge ce tenant
+        if (user.getRole() == Role.superAdmin && tenantIdFromRequest != null) {
+            // Supposons que tu as accès à un tenantRepository
+            return tenantRepository.findById(tenantIdFromRequest)
+                    .orElseThrow(() -> new RuntimeException("Tenant spécifié introuvable"));
+        }
+
+        // Sinon, on retourne le tenant de l'admin connecté (comportement actuel)
+        return user.getTenant();
     }
 
 
@@ -74,8 +95,9 @@ public class AdminTenantController {
 
 
     @GetMapping("/directeurs")
-    public ResponseEntity<List<UserReponse>> getDirecteurs() {
-        Tenant tenant = getTenantAdmin();
+    public ResponseEntity<List<UserReponse>> getDirecteurs(@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
 
         return ResponseEntity.ok(
                 service.getDirecteurs(tenant)
@@ -87,38 +109,43 @@ public class AdminTenantController {
 
 
     @PostMapping("/directeurs")
-    public ResponseEntity<UserReponse> create(@RequestBody CreateUserRequest request) {
-        Tenant tenant = getTenantAdmin();
+    public ResponseEntity<UserReponse> create(@RequestBody CreateUserRequest request,@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         return ResponseEntity.ok(mapToDTO(service.createDirecteur(request, tenant)));
     }
 
 
     @PutMapping("/directeurs/{id}")
     public ResponseEntity<UserReponse> update(@PathVariable Long id,
-                                              @RequestBody UpdateUserRequest request) {
-        Tenant tenant = getTenantAdmin();
+                                              @RequestBody UpdateUserRequest request,@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         return ResponseEntity.ok(mapToDTO(service.updateDirecteur(id, request, tenant)));
     }
 
 
     @PutMapping("/directeurs/{id}/status")
-    public ResponseEntity<UserReponse> toggle(@PathVariable Long id) {
-        Tenant tenant = getTenantAdmin();
+    public ResponseEntity<UserReponse> toggle(@PathVariable Long id,@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         return ResponseEntity.ok(mapToDTO(service.toggleStatus(id, tenant)));
     }
 
 
     @DeleteMapping("/directeurs/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        Tenant tenant = getTenantAdmin();
+    public ResponseEntity<Void> delete(@PathVariable Long id,@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         service.deleteDirecteur(id, tenant);
         return ResponseEntity.ok().build();
     }
 
     @GetMapping("/etablissements")
-    public ResponseEntity<List<Etablissement>> getEtablissements() {
+    public ResponseEntity<List<Etablissement>> getEtablissements(@RequestParam(required = false) Long tenantId) {
 
-        Tenant tenant = getTenantAdmin();
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
 
         List<Etablissement> list = etablissementRepository
                 .findByTenant_IdTenant(tenant.getIdTenant());
@@ -127,8 +154,9 @@ public class AdminTenantController {
     }
 
     @GetMapping("/stats")
-    public ResponseEntity<?> getStats() {
-        Tenant tenant = getTenantAdmin();
+    public ResponseEntity<?> getStats(@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         System.out.println("ID Tenant détecté : " + tenant.getIdTenant()); // Vérifiez dans votre console Java
 
         long nbEtab = etablissementRepository.countByTenant_IdTenant(tenant.getIdTenant());
@@ -146,76 +174,86 @@ public class AdminTenantController {
     }
 
     @PostMapping("/directeurs/delete-multiple")
-    public ResponseEntity<Void> deleteMultiple(@RequestBody List<Long> ids) {
-        Tenant tenant = getTenantAdmin();
+    public ResponseEntity<Void> deleteMultiple(@RequestBody List<Long> ids,@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         service.deleteMultiple(ids, tenant);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/directeurs/activate")
-    public ResponseEntity<Void> activateMultiple(@RequestBody List<Long> ids) {
-        Tenant tenant = getTenantAdmin();
+    public ResponseEntity<Void> activateMultiple(@RequestBody List<Long> ids,@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         service.activateMultiple(ids, tenant);
 
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/directeurs/deactivate")
-    public ResponseEntity<Void> deactivateMultiple(@RequestBody List<Long> ids) {
-        Tenant tenant = getTenantAdmin();
+    public ResponseEntity<Void> deactivateMultiple(@RequestBody List<Long> ids,@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         service.deactivateMultiple(ids, tenant);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/etablissements")
-    public ResponseEntity<Etablissement> createEtablissement(@RequestBody Etablissement etab) {
-        Tenant tenant = getTenantAdmin();
+    public ResponseEntity<Etablissement> createEtablissement(@RequestBody Etablissement etab,@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         return ResponseEntity.ok(etablissementService.create(etab, tenant));
     }
 
     @PutMapping("/etablissements/{id}")
     public ResponseEntity<Etablissement> updateEtablissement(
             @PathVariable Long id,
-            @RequestBody Etablissement etab
+            @RequestBody Etablissement etab,
+            @RequestParam(required = false) Long tenantId
     ) {
-        Tenant tenant = getTenantAdmin();
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         return ResponseEntity.ok(etablissementService.update(id, etab, tenant));
     }
 
 
     @DeleteMapping("/etablissements/{id}")
-    public ResponseEntity<Void> deleteEtablissement(@PathVariable Long id) {
-        Tenant tenant = getTenantAdmin();
+    public ResponseEntity<Void> deleteEtablissement(@PathVariable Long id,@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         etablissementService.delete(id, tenant);
         return ResponseEntity.ok().build();
     }
 
     @PutMapping("/etablissements/{id}/status")
-    public ResponseEntity<Etablissement> toggleEtablissement(@PathVariable Long id) {
-        Tenant tenant = getTenantAdmin();
+    public ResponseEntity<Etablissement> toggleEtablissement(@PathVariable Long id,@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         return ResponseEntity.ok(etablissementService.toggleStatus(id, tenant));
     }
 
     @PostMapping("/etablissements/activate")
-    public ResponseEntity<Void> activateMultipleEtab(@RequestBody List<Long> ids) {
-        Tenant tenant = getTenantAdmin();
+    public ResponseEntity<Void> activateMultipleEtab(@RequestBody List<Long> ids,@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         etablissementService.activateMultiple(ids, tenant);
         return ResponseEntity.ok().build();
     }
 
 
     @PostMapping("/etablissements/deactivate")
-    public ResponseEntity<Void> deactivateMultipleEtab(@RequestBody List<Long> ids) {
-        Tenant tenant = getTenantAdmin();
+    public ResponseEntity<Void> deactivateMultipleEtab(@RequestBody List<Long> ids,@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         etablissementService.deactivateMultiple(ids, tenant);
         return ResponseEntity.ok().build();
     }
 
 
     @GetMapping("/stats/modules-least")
-    public ResponseEntity<?> getLeastUsedModules() {
-        Tenant tenant = getTenantAdmin();
-
+    public ResponseEntity<?> getLeastUsedModules(@RequestParam(required = false) Long tenantId) {
+        //Tenant tenant = getTenantAdmin();
+        Tenant tenant = getTargetTenant(tenantId);
         return ResponseEntity.ok(
                 inscriptionService.get5LeastUsedModules(tenant.getIdTenant())
         );

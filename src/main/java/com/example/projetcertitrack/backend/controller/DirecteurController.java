@@ -39,8 +39,13 @@ public class DirecteurController {
         Utilisateur currentUser = getCurrentAuthenticatedUser();
         boolean isAdminTenant = currentUser.getRole().equals(Role.adminTenant);
         boolean isDirecteur = currentUser.getRole().equals(Role.directeurEtab);
+        boolean isSuperAdmin = currentUser.getRole().equals(Role.superAdmin);
 
         if (paramEtabId != null) {
+            if (isSuperAdmin) {
+
+                return paramEtabId;
+            }
             if (isAdminTenant) {
                 boolean belongsToTenant = etablissementRepository.existsByIdEtabAndTenant_IdTenant(
                         paramEtabId,

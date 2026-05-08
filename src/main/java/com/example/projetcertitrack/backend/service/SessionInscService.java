@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -19,12 +20,17 @@ public class SessionInscService {
     private final ModuleTenantRepository moduleTenantRepository;
     private final UserRepository userRepository;
 
-    public List<Session> getMySessions(Long userId) {
+    private Long resolveTenantId(Long id) {
+        Optional<Utilisateur> user = userRepository.findById(id);
+        if (user.isPresent() && user.get().getTenant() != null) {
+            return user.get().getTenant().getIdTenant();
+        }
+        return id;
+    }
 
-        Utilisateur user = userRepository.findById(userId)
-                .orElseThrow();
+    public List<Session> getMySessions(Long targetId) {
 
-        Long tenantId = user.getTenant().getIdTenant();
+        Long tenantId = resolveTenantId(targetId);
 
         List<Session> sessions = sessionRepository.findByTenantId(tenantId);
 
@@ -128,8 +134,8 @@ public class SessionInscService {
         return sessionRepository.save(session);
     }*/
 
-    public Session addSession(List<Long> moduleTenantIds, Session session, Long userId) {
-        Utilisateur user = userRepository.findById(userId).orElseThrow();
+    public Session addSession(List<Long> moduleTenantIds, Session session, Long targetId) {
+        Long tenantId = resolveTenantId(targetId);
 
         // 1. Récupérer tous les modules sélectionnés
         List<ModuleTenant> modules = moduleTenantRepository.findAllById(moduleTenantIds);
@@ -143,7 +149,7 @@ public class SessionInscService {
             if (!mt.isEstActif()) {
                 throw new RuntimeException("Le module " + mt.getModule().getNom() + " n'est pas actif.");
             }
-            if (!mt.getTenant().getIdTenant().equals(user.getTenant().getIdTenant())) {
+            if (!mt.getTenant().getIdTenant().equals(tenantId)) {
                 throw new RuntimeException("Accès interdit pour le module : " + mt.getModule().getNom());
             }
 
@@ -224,10 +230,9 @@ public class SessionInscService {
     public void deleteSession(Long id, Long userId) {
         sessionRepository.deleteById(id);
     }
-    public List<ModuleTenant> getModules(Long userId) {
+    public List<ModuleTenant> getModules(Long targetId) {
 
-        Utilisateur user = userRepository.findById(userId).orElseThrow();
-        Long tenantId = user.getTenant().getIdTenant();
+        Long tenantId = resolveTenantId(targetId);
 
         return moduleTenantRepository.findActiveByTenantId(tenantId);
     }
