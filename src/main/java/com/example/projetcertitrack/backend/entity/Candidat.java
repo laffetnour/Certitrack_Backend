@@ -1,9 +1,7 @@
 package com.example.projetcertitrack.backend.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -26,5 +24,8 @@ public class Candidat extends Utilisateur{
     @OneToMany(mappedBy = "candidat", cascade = CascadeType.ALL)
     @JsonIgnore
     private List<ScoreGMetrix> scoresGmetrix;
+    @ManyToOne
+    @JoinColumn(name = "specialite_id")
+    private Specialite specialite;
 
 }

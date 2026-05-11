@@ -31,7 +31,7 @@ public interface ScoreGMetrixRepository extends JpaRepository<ScoreGMetrix, Long
         FROM  ScoreGMetrix s
         JOIN s.inscription i
         JOIN i.candidat c
-        JOIN c.etablissements e
+        JOIN c.etablissement e
         JOIN i.session sess
         JOIN i.moduleTenant mt
         JOIN mt.module m

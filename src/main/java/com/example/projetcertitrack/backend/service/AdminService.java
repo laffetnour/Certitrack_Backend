@@ -22,7 +22,7 @@ public class AdminService {
 
     public long countCandidatsByEtablissement(Long idEtablissement) {
 
-        List<Utilisateur> candidats = userRepository.findByRoleAndEtablissements_IdEtab(Role.Candidat, idEtablissement);
+        List<Utilisateur> candidats = userRepository.findByRoleAndEtablissement_IdEtab(Role.Candidat, idEtablissement);
         return candidats.size();
     }
 

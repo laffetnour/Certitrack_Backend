@@ -45,7 +45,8 @@ public class AdminTenantService {
                 .role(Role.directeurEtab)
                 .statut(true)
                 .tenant(tenant)
-                .etablissements(List.of(etab))
+                //.etablissements(List.of(etab))
+                .etablissement(etab)
                 .build();
 
         return userRepository.save(directeur);

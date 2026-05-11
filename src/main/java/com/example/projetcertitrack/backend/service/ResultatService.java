@@ -55,8 +55,10 @@ public class ResultatService {
 
                     Candidat candidat = (Candidat) Hibernate.unproxy(inscription.getCandidat());
 
-                    return candidat.getEtablissements().stream()
-                            .anyMatch(e -> e.getIdEtab().equals(etabId));
+                    /*return candidat.getEtablissements().stream()
+                            .anyMatch(e -> e.getIdEtab().equals(etabId));*/
+                    return candidat.getEtablissement() != null
+                            && candidat.getEtablissement().getIdEtab().equals(etabId);
                 })
                 .map(inscription -> {
 

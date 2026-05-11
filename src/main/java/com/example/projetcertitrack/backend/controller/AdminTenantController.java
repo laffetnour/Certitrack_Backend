@@ -69,7 +69,7 @@ public class AdminTenantController {
 
     private UserReponse mapToDTO(Utilisateur user) {
 
-        List<EtablissementDto> etabs = user.getEtablissements()
+        /*List<EtablissementDto> etabs = user.getEtablissements()
                 .stream()
                 .map(e -> EtablissementDto.builder()
                         .id(e.getIdEtab())
@@ -77,15 +77,32 @@ public class AdminTenantController {
                         .build())
                 .toList();
 
-        String nomEtab = !etabs.isEmpty() ? etabs.get(0).getNom() : "Aucun";
+        String nomEtab = !etabs.isEmpty() ? etabs.get(0).getNom() : "Aucun";*/
+
+        EtablissementDto etabDto = null;
+
+        if (user.getEtablissement() != null) {
+            etabDto = EtablissementDto.builder()
+                    .id(user.getEtablissement().getIdEtab())
+                    .nom(user.getEtablissement().getNom())
+                    .build();
+        }
+
 
         return UserReponse.builder()
                 .id(user.getIdUtilisateur())
                 .nom(user.getNom())
                 .prenom(user.getPrenom())
                 .username(user.getEmailProfessionnel())
-                .nomEtablissement(nomEtab)
-                .etablissements(etabs) // ✅ IMPORTANT
+                /*.nomEtablissement(nomEtab)
+                .etablissements(etabs)*/
+                .nomEtablissement(
+                        user.getEtablissement() != null
+                                ? user.getEtablissement().getNom()
+                                : "Aucun"
+                )
+
+                .etablissement(etabDto)
                 .role(user.getRole())
                 .statut(user.isStatut())
                 .dateNais(user.getDateNais())

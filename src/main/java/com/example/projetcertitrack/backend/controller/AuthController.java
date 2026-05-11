@@ -87,7 +87,8 @@ public class AuthController {
         candidat.setDateNais(LocalDate.parse(request.getDateNais()));
         candidat.setRole(Role.Candidat);
         candidat.setStatut(false);
-        candidat.setEtablissements(List.of(etab));
+        //candidat.setEtablissements(List.of(etab));
+        candidat.setEtablissement(etab);
         candidat.setSpecialite(specialite);
         candidat.setTenant(etab.getTenant());
         candidat.setIdentifiantSpecifique(request.getIdentifiantSpecifique());
@@ -103,13 +104,6 @@ public class AuthController {
         contact.setType(type);
         contact.setUtilisateur(candidat);
         candidat.setContacts(List.of(contact));
-
-
-        /*if (request.getIdentifiantSpecifique() != null &&
-                candidatRepository.existsByIdentifiantSpecifique(request.getIdentifiantSpecifique())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("error", "Cet identifiant (CIN/ID) est déjà utilisé par un autre compte."));
-        }*/
 
         candidatRepository.save(candidat);
 
@@ -156,7 +150,8 @@ public class AuthController {
                 .tenantLogo(user.getTenant() != null ? user.getTenant().getLogo() : null)
                 .tenantBanniere(user.getTenant() != null ? user.getTenant().getBanniere() : null)
                 .idTenant(user.getTenant() != null ? user.getTenant().getIdTenant() : null)
-                .etablissements(user.getEtablissements())
+                //.etablissements(user.getEtablissements())
+                .etablissement(user.getEtablissement())
                 .build();
     }
 

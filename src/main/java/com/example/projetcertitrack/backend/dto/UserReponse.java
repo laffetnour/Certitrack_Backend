@@ -1,5 +1,6 @@
 package com.example.projetcertitrack.backend.dto;
 
+import com.example.projetcertitrack.backend.entity.Etablissement;
 import com.example.projetcertitrack.backend.entity.Role;
 import com.example.projetcertitrack.backend.entity.Specialite;
 import com.example.projetcertitrack.backend.entity.Tenant;
@@ -23,7 +24,9 @@ public class UserReponse {
     private String username;
     private String nomEtablissement;
     private String nomTenant;
-    private List<EtablissementDto> etablissements;
+    //private List<EtablissementDto> etablissements;
+    private EtablissementDto etablissement;
+
     private Role role;
     private boolean statut;
     @JsonFormat(pattern = "yyyy-MM-dd")

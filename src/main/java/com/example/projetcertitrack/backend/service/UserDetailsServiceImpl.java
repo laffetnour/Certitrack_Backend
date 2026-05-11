@@ -38,11 +38,17 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
         if (!isHighLevelAdmin) {
 
-            boolean hasActiveEtab = user.getEtablissements().stream()
+            /*boolean hasActiveEtab = user.getEtablissements().stream()
                     .anyMatch(Etablissement::isStatut);
 
             if (!hasActiveEtab) {
 
+                throw new DisabledException("ETABLISSEMENT_DISABLED");
+            }*/
+
+            Etablissement etablissement = user.getEtablissement();
+
+            if (user.getEtablissement() == null || !user.getEtablissement().isStatut()) {
                 throw new DisabledException("ETABLISSEMENT_DISABLED");
             }
         }

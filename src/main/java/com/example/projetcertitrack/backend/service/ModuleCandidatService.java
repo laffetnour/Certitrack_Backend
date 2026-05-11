@@ -195,13 +195,27 @@ public class ModuleCandidatService {
         Utilisateur user = userRepository.findByEmailProfessionnel(email)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
-        // Vérification de sécurité pour la spécialité/tenant
-        if (user.getSpecialite() == null || user.getTenant() == null) {
+        if (!(user instanceof Candidat candidat)) {
+            throw new RuntimeException("L'utilisateur n'est pas un candidat");
+        }
+
+
+        /*if (user.getSpecialite() == null || user.getTenant() == null) {
             throw new RuntimeException("Profil candidat incomplet (Spécialité ou Tenant manquant)");
         }
 
         return getModulesForCandidat(user.getIdUtilisateur(),
                 user.getSpecialite().getIdSpecialite(),
-                user.getTenant().getIdTenant());
+                user.getTenant().getIdTenant());*/
+
+        if (candidat.getSpecialite() == null || candidat.getTenant() == null) {
+            throw new RuntimeException("Profil candidat incomplet (Spécialité ou Tenant manquant)");
+        }
+
+        return getModulesForCandidat(
+                candidat.getIdUtilisateur(),
+                candidat.getSpecialite().getIdSpecialite(),
+                candidat.getTenant().getIdTenant()
+        );
     }
 }

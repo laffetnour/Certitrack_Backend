@@ -27,7 +27,10 @@ public class Etablissement {
     private boolean statut;
     private String adresse;
 
-    @ManyToMany(mappedBy = "etablissements")
+    /*@ManyToMany(mappedBy = "etablissements")
+    @JsonIgnore
+    private List<Utilisateur> utilisateurs;*/
+    @OneToMany(mappedBy = "etablissement")
     @JsonIgnore
     private List<Utilisateur> utilisateurs;
 

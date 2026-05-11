@@ -210,7 +210,7 @@ public class DirecteurService {
         Etablissement etab = getEtablissement();
 
         List<Utilisateur> admins =
-                userRepository.findByRoleAndEtablissements_IdEtab(
+                userRepository.findByRoleAndEtablissement_IdEtab(
                         Role.adminEtab,
                         etab.getIdEtab()
                 );
@@ -256,7 +256,8 @@ public class DirecteurService {
                 .dateNais(request.getDateNais())
                 .role(Role.adminEtab)
                 .statut(true)
-                .etablissements(List.of(etab))
+                //.etablissements(List.of(etab))
+                .etablissement(etab)
                 .tenant(etab.getTenant())
                 .build();
 
@@ -303,7 +304,7 @@ public class DirecteurService {
 
     private UserReponse mapToDTO(Utilisateur user) {
 
-        List<EtablissementDto> etablissementDtos = user.getEtablissements() != null
+        /*List<EtablissementDto> etablissementDtos = user.getEtablissements() != null
                 ? user.getEtablissements().stream()
                 .map(etab -> EtablissementDto.builder()
                         .id(etab.getIdEtab())
@@ -311,20 +312,32 @@ public class DirecteurService {
 
                         .build())
                 .collect(Collectors.toList())
-                : List.of();
+                : List.of();*/
+
+        EtablissementDto etablissementDto = user.getEtablissement() != null
+                ? EtablissementDto.builder()
+                .id(user.getEtablissement().getIdEtab())
+                .nom(user.getEtablissement().getNom())
+                .build()
+                : null;
 
 
-        String premierNomEtab = !etablissementDtos.isEmpty()
+        /*String premierNomEtab = !etablissementDtos.isEmpty()
                 ? etablissementDtos.get(0).getNom()
-                : "Non assigné";
+                : "Non assigné";*/
 
         return UserReponse.builder()
                 .id(user.getIdUtilisateur())
                 .nom(user.getNom())
                 .prenom(user.getPrenom())
                 .username(user.getEmailProfessionnel())
-                .nomEtablissement(premierNomEtab)
-                .etablissements(etablissementDtos)
+                /*.nomEtablissement(premierNomEtab)
+                .etablissements(etablissementDtos)*/
+                .nomEtablissement(user.getEtablissement() != null
+                        ? user.getEtablissement().getNom()
+                        : "Non assigné")
+
+                .etablissement(etablissementDto)
                 .role(user.getRole())
                 .statut(user.isStatut())
                 .dateNais(user.getDateNais())
@@ -459,19 +472,20 @@ public class DirecteurService {
         Utilisateur user = userRepository.findByEmailProfessionnel(email)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
-        return user.getEtablissements().stream().findFirst()
-                .orElseThrow(() -> new RuntimeException("Aucun établissement trouvé"));
+        /*return user.getEtablissements().stream().findFirst()
+                .orElseThrow(() -> new RuntimeException("Aucun établissement trouvé"));*/
+        return user.getEtablissement();
     }
 
 
 
 
     public long countAdmins(Long idEtab) {
-        return userRepository.countByRoleAndEtablissements_IdEtab(Role.adminEtab, idEtab);
+        return userRepository.countByRoleAndEtablissement_IdEtab(Role.adminEtab, idEtab);
     }
 
     public long countCandidats(Long idEtab) {
-        return userRepository.countByRoleAndEtablissements_IdEtab(Role.Candidat, idEtab);
+        return userRepository.countByRoleAndEtablissement_IdEtab(Role.Candidat, idEtab);
     }
 
 
@@ -482,11 +496,16 @@ public class DirecteurService {
         Utilisateur directeur = userRepository.findByEmailProfessionnel(email)
                 .orElseThrow(() -> new RuntimeException("Directeur non trouvé"));
 
-        if (directeur.getEtablissements() == null || directeur.getEtablissements().isEmpty()) {
+        /*if (directeur.getEtablissements() == null || directeur.getEtablissements().isEmpty()) {
             throw new RuntimeException("Ce directeur n'est rattaché à aucun établissement");
+        }*/
+
+        if (directeur.getEtablissement() == null) {
+            throw new RuntimeException("Aucun établissement trouvé");
         }
 
-        return directeur.getEtablissements().get(0);
+        //return directeur.getEtablissements().get(0);
+        return directeur.getEtablissement();
     }
 
 
@@ -501,7 +520,7 @@ public class DirecteurService {
     }
 
     public List<UserReponse> getAdminsByEtab(Long idEtab) {
-        List<Utilisateur> admins = userRepository.findByRoleAndEtablissements_IdEtab(Role.adminEtab, idEtab);
+        List<Utilisateur> admins = userRepository.findByRoleAndEtablissement_IdEtab(Role.adminEtab, idEtab);
         return admins.stream().map(this::mapToDTO).collect(Collectors.toList());
     }
 

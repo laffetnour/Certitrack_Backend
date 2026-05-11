@@ -20,7 +20,8 @@ public class LoginResponse {
     private String token;
     private String nom;
     private String prenom;
-    private List<Etablissement> etablissements;
+    //private List<Etablissement> etablissements;
+    private Etablissement etablissement;
     private List<Contact> contacts;
     private String photo;
 

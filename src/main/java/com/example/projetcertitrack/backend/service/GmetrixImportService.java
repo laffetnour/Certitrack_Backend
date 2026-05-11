@@ -110,8 +110,12 @@ public class GmetrixImportService {
                     continue;
                 }
 
-                boolean belongsToEtab = candidat.getEtablissements().stream()
-                        .anyMatch(e -> e.getIdEtab().equals(etabId));
+                /*boolean belongsToEtab = candidat.getEtablissements().stream()
+                        .anyMatch(e -> e.getIdEtab().equals(etabId));*/
+
+                boolean belongsToEtab =
+                        candidat.getEtablissement() != null &&
+                                candidat.getEtablissement().getIdEtab().equals(etabId);
 
                 if (!belongsToEtab) {
                     errors++;
@@ -119,46 +123,11 @@ public class GmetrixImportService {
                     continue;
                 }
 
-                /*List<Inscription> inscriptionsModule = inscriptionRepo.findByCandidat_IdUtilisateur(candidat.getIdUtilisateur())
-                        .stream()
-                        .filter(ins -> ins.getModuleTenant() != null &&
-                                ins.getModuleTenant().getModule().getNom().equalsIgnoreCase(testName))
-                        .sorted(Comparator.comparing(Inscription::getIdInscription))
-                        .toList();
-
-                if (inscriptionsModule.isEmpty()) {
-                    errors++;
-                    result.getErrorLines().add("Ligne " + i + " : aucune inscription trouvée pour le module " + testName);
-                    continue;
-                }
-
-                Inscription inscriptionCible = null;
-
-                for (Inscription ins : inscriptionsModule) {
-                    boolean estCloturee = ins.getSession() != null && ins.getSession().getEtat() == EtatSession.cloturee;
-
-                    boolean nApasDeScore = !scoreRepo.existsByInscription_IdInscription(ins.getIdInscription());
-
-                    if (estCloturee && nApasDeScore) {
-                        inscriptionCible = ins;
-                        break;
-                    }
-                }
-
-                if (inscriptionCible == null) {
-                    errors++;
-                    result.getErrorLines().add("Ligne " + i + " : Import impossible. Aucune session clôturée disponible sans score pour " + testName);
-                    continue;
-                }*/
-
-
-                // 3. RECHERCHE DE L'INSCRIPTION UNIQUE (SANS CONDITION DE SESSION)
-                // On cherche l'inscription du candidat pour ce module dans cet établissement
                 Inscription inscriptionCible = inscriptionRepo.findByCandidat_IdUtilisateur(candidat.getIdUtilisateur())
                         .stream()
                         .filter(ins -> ins.getModuleTenant() != null &&
                                 ins.getModuleTenant().getModule().getNom().equalsIgnoreCase(testName))
-                        .findFirst() // On prend la seule et unique inscription
+                        .findFirst()
                         .orElse(null);
 
                 if (inscriptionCible == null) {

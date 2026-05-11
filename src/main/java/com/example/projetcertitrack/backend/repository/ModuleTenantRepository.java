@@ -38,7 +38,7 @@ public interface ModuleTenantRepository extends JpaRepository<ModuleTenant, Long
     @Query("SELECT mt FROM ModuleTenant mt " +
             "LEFT JOIN FETCH mt.specialiteModules sm " + // On force la récupération des liaisons
             "LEFT JOIN FETCH sm.specialite " +           // On force la récupération du nom de la spécialité
-            "WHERE mt.tenant.id = :tenantId")
+            "WHERE mt.tenant.idTenant = :tenantId")
     List<ModuleTenant> findByTenantIdWithSpecs(@Param("tenantId") Long tenantId);
 
 

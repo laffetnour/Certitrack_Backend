@@ -84,7 +84,7 @@ public class AdminController {
         return directeurService.getCurrentEtablissement().getIdEtab();
     }
 
-    private Etablissement getEtablissementAdmin() {
+    /*private Etablissement getEtablissementAdmin() {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
@@ -97,7 +97,7 @@ public class AdminController {
         }
 
         return admin.getEtablissements().get(0);
-    }
+    }*/
 
 
     @GetMapping("/candidats")
@@ -107,7 +107,7 @@ public class AdminController {
         Long idToUse = resolveEtabId(etabId);
 
         List<Utilisateur> candidats = userRepository
-                .findByRoleAndEtablissements_IdEtab(Role.Candidat, idToUse);
+                .findByRoleAndEtablissement_IdEtab(Role.Candidat, idToUse);
 
         List<UserReponse> dtos = candidats.stream()
                 .map(this::mapToDTO)
@@ -147,7 +147,8 @@ public class AdminController {
         candidat.setRole(Role.Candidat);
         candidat.setStatut(true);
         candidat.setSpecialite(specialite);
-        candidat.setEtablissements(List.of(etab));
+        //candidat.setEtablissements(List.of(etab));
+        candidat.setEtablissement(etab);
         candidat.setTenant(etab.getTenant());
         candidat.setIdentifiantSpecifique(request.getIdentifiantSpecifique());
         candidat.setNbreEpreuve(0);
@@ -256,14 +257,22 @@ public class AdminController {
         if (user instanceof Candidat) {
             Candidat candidat = (Candidat) user;
             dto.setIdentifiantSpecifique(candidat.getIdentifiantSpecifique());
+
+            if (candidat.getSpecialite() != null) {
+                dto.setSpecialite(candidat.getSpecialite());
+            }
         }
 
-        if (user.getSpecialite() != null) {
+        /*if (user.getSpecialite() != null) {
             dto.setSpecialite(user.getSpecialite());
         }
 
         if (user.getEtablissements() != null && !user.getEtablissements().isEmpty()) {
             dto.setNomEtablissement(user.getEtablissements().get(0).getNom());
+        }*/
+
+        if (user.getEtablissement() != null) {
+            dto.setNomEtablissement(user.getEtablissement().getNom());
         }
 
         return dto;
@@ -282,10 +291,18 @@ public class AdminController {
 
         Map<String, List<UserReponse>> result = new HashMap<>();
 
-        for (Specialite sp : specialites) {
+        /* for (Specialite sp : specialites) {
             List<Utilisateur> candidats = userRepository
-                    .findByRoleAndSpecialite_IdSpecialiteAndEtablissements_IdEtab(
+                    .findByRoleAndSpecialite_IdSpecialiteAndEtablissement_IdEtab(
                             Role.Candidat,
+                            sp.getIdSpecialite(),
+                            etab.getIdEtab()
+                    );*/
+
+        for (Specialite sp : specialites) {
+
+            List<Candidat> candidats = candidatRepository
+                    .findBySpecialite_IdSpecialiteAndEtablissement_IdEtab(
                             sp.getIdSpecialite(),
                             etab.getIdEtab()
                     );
@@ -315,16 +332,11 @@ public class AdminController {
 
     @GetMapping("/candidats/count/{idEtab}")
     public ResponseEntity<Long> getCandidatCount(@PathVariable Long idEtab) {
-        long count = userRepository.findByRoleAndEtablissements_IdEtab(Role.Candidat, idEtab).size();
+        long count = userRepository.findByRoleAndEtablissement_IdEtab(Role.Candidat, idEtab).size();
         return ResponseEntity.ok(count);
     }
 
 
-    /*@GetMapping("/candidats/etablissement/{idEtab}")
-    public ResponseEntity<List<Utilisateur>> getCandidatsByEtab(@PathVariable Long idEtab) {
-        List<Utilisateur> candidats = userRepository.findByRoleAndEtablissements_IdEtab(Role.Candidat, idEtab);
-        return ResponseEntity.ok(candidats);
-    }*/
     @GetMapping("/sessions/cloturees")
     public ResponseEntity<?> getSessionsCloturees(@RequestParam(required = false) Long etabId) {
 
