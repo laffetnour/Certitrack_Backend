@@ -14,6 +14,7 @@ public interface ModuleRepository extends JpaRepository<Module, Long> {
 
 
     Optional<Module> findByNom(String nom);
+    List<Module> findByDisponibiliteTrue();
 
 
     @Modifying

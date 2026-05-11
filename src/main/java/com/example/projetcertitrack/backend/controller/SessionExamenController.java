@@ -7,6 +7,7 @@ import com.example.projetcertitrack.backend.entity.Role;
 import com.example.projetcertitrack.backend.entity.SessionExamen;
 import com.example.projetcertitrack.backend.entity.Utilisateur;
 import com.example.projetcertitrack.backend.repository.EtablissementRepository;
+import com.example.projetcertitrack.backend.repository.ModuleRepository;
 import com.example.projetcertitrack.backend.repository.UserRepository;
 import com.example.projetcertitrack.backend.service.DirecteurService;
 import com.example.projetcertitrack.backend.service.SessionExamenService;
@@ -19,6 +20,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import com.example.projetcertitrack.backend.entity.Module;
 
 @RestController
 @RequestMapping("/api/sessions-examen")
@@ -30,6 +32,7 @@ public class SessionExamenController {
     private final EtablissementRepository etablissementRepository;
     private final DirecteurService directeurService;
     private final UserRepository userRepository;
+    private final ModuleRepository moduleRepo;
 
     /*@PostMapping
     public ResponseEntity<?> create(@RequestBody SessionExamen sessionExamen) {
@@ -67,12 +70,12 @@ public class SessionExamenController {
         return ResponseEntity.ok(sessions);
     }*/
 
-    @GetMapping("/{id}")
+    /*@GetMapping("/{id}")
     public ResponseEntity<SessionExamen> getById(@PathVariable Long id) {
         return sessionExamenService.getById(id)
                 .map(session -> ResponseEntity.ok(session))
                 .orElse(ResponseEntity.notFound().build());
-    }
+    }*/
 
     /*@GetMapping("/modules-last-import")
     public ResponseEntity<List<ModuleTenant>> getModulesLastImport() {
@@ -85,7 +88,7 @@ public class SessionExamenController {
         return ResponseEntity.ok(modules);
     }*/
 
-    @GetMapping("/modules-last-import")
+    /*@GetMapping("/modules-last-import")
     public ResponseEntity<List<ModuleTenant>> getModulesLastImport(@RequestParam(required = false) Long etabId) {
         try {
             // On réutilise votre méthode resolveEtabId pour la sécurité
@@ -101,7 +104,7 @@ public class SessionExamenController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
         }
-    }
+    }*/
 
 
     @PostMapping
@@ -162,5 +165,11 @@ public class SessionExamenController {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmailProfessionnel(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
+    }
+
+    @GetMapping("/modules-disponibles")
+    public ResponseEntity<List<Module>> getModulesDisponibles() {
+        List<Module> modules = moduleRepo.findByDisponibiliteTrue();
+        return ResponseEntity.ok(modules);
     }
 }

@@ -17,9 +17,26 @@ public class ReservationExamenService {
     private final InscriptionRepository inscriptionRepo;
     private final SessionExamenRepository sessionRepo;
     private final EmailService emailService;
+    private final SessionExamenService sessionExamenService;
 
     @Transactional
     public void reserver(Long inscriptionId, Long sessionExamenId, String usernameCertiport) {
+
+
+        SessionExamen session = sessionRepo.findById(sessionExamenId)
+                .orElseThrow(() -> new RuntimeException("Session examen introuvable"));
+
+        // 2. Mettre à jour l'état (via le service SessionExamenService)
+        // Note: Si la méthode mettreAJourEtat est private dans SessionExamenService,
+        // passez-la en public ou créez une méthode public refreshSessionEtat(SessionExamen s)
+        sessionExamenService.mettreAJourEtat(session);
+
+        if (session.getEtat() == EtatSessionExamen.CLOTUREE) {
+            throw new RuntimeException("La session est complète ou le délai de réservation est dépassé.");
+        }
+
+
+
 
         if (usernameCertiport == null || usernameCertiport.trim().isEmpty()) {
             throw new RuntimeException("Email obligatoire");
@@ -38,8 +55,8 @@ public class ReservationExamenService {
             throw new RuntimeException("Cette inscription a déjà une réservation !");
         }
 
-        SessionExamen session = sessionRepo.findById(sessionExamenId)
-                .orElseThrow(() -> new RuntimeException("Session examen introuvable"));
+        /*SessionExamen session = sessionRepo.findById(sessionExamenId)
+                .orElseThrow(() -> new RuntimeException("Session examen introuvable"));*/
 
         // 🔥 vérifier session ouverte
         if (session.getEtat() != EtatSessionExamen.EN_COURS) {

@@ -59,4 +59,8 @@ public class Module {
     @OneToMany(mappedBy = "module", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JsonIgnore
     private List<ModuleTenant> moduleTenants;
+
+    @OneToMany(mappedBy = "module")
+    @JsonIgnore
+    private List<SessionExamen> sessionsExamens;
 }

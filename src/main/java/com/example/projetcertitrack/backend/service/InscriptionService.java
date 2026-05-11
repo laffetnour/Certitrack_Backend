@@ -206,14 +206,21 @@ public class InscriptionService {
 
             dto.setScoreGmetrix(score);
 
-            // 3. Recherche de la Session d'Examen (avec correction du module unique)
-            SessionExamen sessionExamen =
+
+            /*SessionExamen sessionExamen =
                     sessionExamenRepository.findAll().stream()
                             .filter(s -> s.getEtat() == EtatSessionExamen.EN_COURS)
                             .filter(s -> s.getModuleAutorise() != null &&
                                     s.getModuleAutorise().getId().equals(insc.getModuleTenant().getId()))
                             .findFirst()
-                            .orElse(null);
+                            .orElse(null);*/
+
+            SessionExamen sessionExamen = sessionExamenRepository.findAll().stream()
+                    .filter(s -> s.getModule() != null &&
+                            s.getModule().getIdModule().equals(insc.getModuleTenant().getModule().getIdModule()))
+                    .filter(s -> s.getEtat() == EtatSessionExamen.EN_COURS)
+                    .findFirst()
+                    .orElse(null);
 
             // 4. 🛡️ LOGIQUE ÉTABLISSEMENT
             boolean memeEtab = false;

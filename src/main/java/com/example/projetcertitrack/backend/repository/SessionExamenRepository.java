@@ -23,7 +23,7 @@ public interface SessionExamenRepository extends JpaRepository<SessionExamen, Lo
 
 
     // 🔥 Récupérer les sessions appartenant uniquement aux établissements de l'admin
-    List<SessionExamen> findByEtablissement_IdEtabIn(List<Long> etablissementIds);
+    //List<SessionExamen> findByEtablissement_IdEtabIn(List<Long> etablissementIds);
 
     // Modifier aussi la vérification de doublons pour qu'elle ne cherche que dans le même établissement
    /* @Query("SELECT COUNT(s) > 0 FROM SessionExamen s JOIN s.modulesAutorises m " +
@@ -40,9 +40,10 @@ public interface SessionExamenRepository extends JpaRepository<SessionExamen, Lo
 
 
 
-    boolean existsByModuleAutorise_IdAndEtatIn(Long moduleTenantId, List<EtatSessionExamen> etats);
+    //boolean existsByModuleAutorise_IdAndEtatIn(Long moduleTenantId, List<EtatSessionExamen> etats);
+    boolean existsByModule_IdModuleAndEtatIn(Long idModule, List<EtatSessionExamen> etats);
 
-    @Query("SELECT COUNT(s) > 0 FROM SessionExamen s " +
+    /*@Query("SELECT COUNT(s) > 0 FROM SessionExamen s " +
             "WHERE s.moduleAutorise.id = :moduleId " +
             "AND s.etablissement.idEtab = :etabId " +
             "AND s.id <> :currentSessionId " +
@@ -52,7 +53,9 @@ public interface SessionExamenRepository extends JpaRepository<SessionExamen, Lo
             @Param("etabId") Long etabId,
             @Param("currentSessionId") Long currentId,
             @Param("activeStates") List<EtatSessionExamen> states
-    );
+    );*/
+
+    List<SessionExamen> findByEtablissement_IdEtabIn(List<Long> etablissementIds);
 
 
 

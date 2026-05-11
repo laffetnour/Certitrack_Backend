@@ -26,8 +26,7 @@ public class SessionExamen {
 
     private String nomExamen;
     private LocalDateTime dateHeureExamen;
-    private LocalDateTime dateDebutReservation;
-    private LocalDateTime dateFinReservation;
+    private Integer heuresAvantFermeture;
     private Integer capacite;
     private String centreExamen;
     private String langue;
@@ -36,19 +35,15 @@ public class SessionExamen {
     @Enumerated(EnumType.STRING)
     private EtatSessionExamen etat;
 
-    /*@ManyToMany
-    @JoinTable(
-            name = "session_examen_modules",
-            joinColumns = @JoinColumn(name = "session_examen_id"),
-            inverseJoinColumns = @JoinColumn(name = "module_tenant_id")
-    )
-    @JsonIgnoreProperties("sessionsExamens")
-    private List<ModuleTenant> modulesAutorises = new ArrayList<>();*/
-    // 2. Ajoutez la nouvelle relation @ManyToOne
-    @ManyToOne
+
+   /* @ManyToOne
     @JoinColumn(name = "module_tenant_id")
     @JsonIgnoreProperties("sessionsExamens")
-    private ModuleTenant moduleAutorise;
+    private ModuleTenant moduleAutorise;*/
+
+    @ManyToOne
+    @JoinColumn(name = "module_id")
+    private Module module;
 
     @OneToMany(mappedBy = "sessionExamen")
     @JsonIgnore
@@ -58,6 +53,17 @@ public class SessionExamen {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "etablissement_id")
     private Etablissement etablissement;
+
+
+    public int getPlacesRestantes() {
+        int nbReservations = (reservations != null) ? reservations.size() : 0;
+        return capacite - nbReservations;
+    }
+
+    public int getNbReservations() {
+        return (reservations != null) ? reservations.size() : 0;
+    }
+
 
 
 }

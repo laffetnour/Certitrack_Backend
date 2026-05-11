@@ -13,9 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.text.SimpleDateFormat;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -45,6 +43,21 @@ public class GmetrixImportService {
         int success = 0;
         int errors = 0;
 
+        // Pour détecter les doublons au sein même du fichier Excel (Candidat + Module)
+        Map<String, Integer> countsInFile = new HashMap<>();
+        for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+            Row row = sheet.getRow(i);
+            if (row == null) continue;
+
+            String testName = getCell(row.getCell(1));
+            String email = getCell(row.getCell(5)).toLowerCase();
+
+            if (!email.isEmpty() && !testName.isEmpty()) {
+                String key = email + "|" + testName.toLowerCase();
+                countsInFile.put(key, countsInFile.getOrDefault(key, 0) + 1);
+            }
+        }
+
         for (int i = 1; i <= sheet.getLastRowNum(); i++) {
 
             Row row = sheet.getRow(i);
@@ -60,6 +73,21 @@ public class GmetrixImportService {
                 String classroom = getCell(row.getCell(10));
                 String code = getCell(row.getCell(11));
                 String duration = getCell(row.getCell(12));
+
+                // 1. VERIFICATION MODE TRAINING
+                if ("Training".equalsIgnoreCase(mode)) {
+                    errors++;
+                    result.getErrorLines().add("Ligne " + (i) + " : est en mode training (Import refusé)");
+                    continue;
+                }
+
+                // 2. VERIFICATION DOUBLON DANS LE FICHIER
+                String key = email.toLowerCase() + "|" + testName.toLowerCase();
+                if (countsInFile.getOrDefault(key, 0) > 1) {
+                    errors++;
+                    result.getErrorLines().add("Ligne " + i + " : il y a doublon pour le candidat " + email + " dans le module " + testName + " (Présent plusieurs fois dans le fichier).");
+                    continue;
+                }
 
                 if (email == null || email.trim().isEmpty()) {
                     errors++;
@@ -91,7 +119,7 @@ public class GmetrixImportService {
                     continue;
                 }
 
-                List<Inscription> inscriptionsModule = inscriptionRepo.findByCandidat_IdUtilisateur(candidat.getIdUtilisateur())
+                /*List<Inscription> inscriptionsModule = inscriptionRepo.findByCandidat_IdUtilisateur(candidat.getIdUtilisateur())
                         .stream()
                         .filter(ins -> ins.getModuleTenant() != null &&
                                 ins.getModuleTenant().getModule().getNom().equalsIgnoreCase(testName))
@@ -121,6 +149,22 @@ public class GmetrixImportService {
                     errors++;
                     result.getErrorLines().add("Ligne " + i + " : Import impossible. Aucune session clôturée disponible sans score pour " + testName);
                     continue;
+                }*/
+
+
+                // 3. RECHERCHE DE L'INSCRIPTION UNIQUE (SANS CONDITION DE SESSION)
+                // On cherche l'inscription du candidat pour ce module dans cet établissement
+                Inscription inscriptionCible = inscriptionRepo.findByCandidat_IdUtilisateur(candidat.getIdUtilisateur())
+                        .stream()
+                        .filter(ins -> ins.getModuleTenant() != null &&
+                                ins.getModuleTenant().getModule().getNom().equalsIgnoreCase(testName))
+                        .findFirst() // On prend la seule et unique inscription
+                        .orElse(null);
+
+                if (inscriptionCible == null) {
+                    errors++;
+                    result.getErrorLines().add("Ligne " + (i + 1) + " : aucune inscription trouvée pour le candidat " + email + " au module " + testName);
+                    continue;
                 }
 
                 ScoreGMetrix entity = new ScoreGMetrix();
@@ -143,6 +187,7 @@ public class GmetrixImportService {
                 );
 
                 scoreRepo.save(entity);
+
                 success++;
 
             } catch (Exception e) {
