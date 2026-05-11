@@ -6,6 +6,7 @@ import com.example.projetcertitrack.backend.entity.*;
 import com.example.projetcertitrack.backend.repository.*;
 
 import lombok.RequiredArgsConstructor;
+import org.hibernate.Hibernate;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -234,7 +235,9 @@ public class InscriptionService {
             }*/
 
             // --- 3. Recherche optimisée de la session (Correction B) ---
-            Candidat cand = (Candidat) insc.getCandidat();
+            Utilisateur user = insc.getCandidat();
+            Candidat cand = (Candidat) Hibernate.unproxy(user);
+            //Candidat cand = (Candidat) insc.getCandidat();
             SessionExamen sessionExamen = null;
             boolean memeEtab = false;
 
@@ -244,7 +247,9 @@ public class InscriptionService {
                 Long idMod = insc.getModuleTenant().getModule().getIdModule();
 
                 // Appel de la requête SQL optimisée
-                sessionExamen = sessionExamenRepository.findAvailableSession(idMod, idEtabCand).orElse(null);
+                //sessionExamen = sessionExamenRepository.findAvailableSession(idMod, idEtabCand).orElse(null);
+                var sessions = sessionExamenRepository.findAvailableSessions(idMod, idEtabCand);
+                sessionExamen = sessions.isEmpty() ? null : sessions.get(0);
 
                 if (sessionExamen != null) {
                     memeEtab = true; // Forcément vrai grâce au filtre SQL
@@ -254,7 +259,27 @@ public class InscriptionService {
             dto.setMemeEtablissement(memeEtab);
             dto.setSessionDisponible(sessionExamen != null);
             dto.setSessionOuverte(sessionExamen != null && sessionExamen.getEtat() == EtatSessionExamen.EN_COURS);
-            dto.setDejaReserve(insc.getReservationExamen() != null);
+            Long idModuleConcret = insc.getModuleTenant().getModule().getIdModule();
+
+// On vérifie si parmis toutes ses inscriptions au même module, une possède une réservation
+            boolean dejaReserveSurCeModule = inscriptions.stream()
+                    .filter(i -> i.getModuleTenant().getModule().getIdModule().equals(idModuleConcret))
+                    .anyMatch(i -> i.getReservationExamen() != null);
+
+// 2. Si c'est réservé, on cherche la date de la réservation existante
+            if (dejaReserveSurCeModule) {
+                dto.setDejaReserve(true);
+
+                // On récupère la date de la réservation (celle qui n'est pas nulle)
+                inscriptions.stream()
+                        .filter(i -> i.getModuleTenant().getModule().getIdModule().equals(idModuleConcret))
+                        .filter(i -> i.getReservationExamen() != null)
+                        .findFirst()
+                        .ifPresent(i -> dto.setDateReservation(i.getReservationExamen().getDateReservation()));
+            } else {
+                dto.setDejaReserve(false);
+            }
+            //dto.setDejaReserve(insc.getReservationExamen() != null);
 
             dto.setSessionExamenId(sessionExamen != null ? sessionExamen.getId() : null);
             dto.setEtatSessionExamen(sessionExamen != null ? sessionExamen.getEtat().name() : null);
@@ -269,7 +294,8 @@ public class InscriptionService {
             boolean peutReserver = eligible
                     && memeEtab
                     && dto.isSessionOuverte()
-                    && !dto.isDejaReserve();
+                    //&& !dto.isDejaReserve();
+                    && !dejaReserveSurCeModule;
 
             dto.setPeutReserverExamen(peutReserver);
 

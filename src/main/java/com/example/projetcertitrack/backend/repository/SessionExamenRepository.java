@@ -65,7 +65,7 @@ public interface SessionExamenRepository extends JpaRepository<SessionExamen, Lo
     AND s.etablissement.idEtab = :idEtab 
     AND s.etat = com.example.projetcertitrack.backend.entity.EtatSessionExamen.EN_COURS
 """)
-    Optional<SessionExamen> findAvailableSession(
+    List<SessionExamen> findAvailableSessions(
             @Param("idMod") Long idMod,
             @Param("idEtab") Long idEtab
     );
