@@ -195,17 +195,23 @@ public class InscriptionService {
             Integer seuil = insc.getModuleTenant().getSeuilScore();
             dto.setSeuilScore(seuil);
 
-            Float score = insc.getScoresGmetrix()
+            /*Float score = insc.getScoresGmetrix()
                     .stream()
                     .filter(s -> "testing".equalsIgnoreCase(s.getMode()))
                     .map(ScoreGMetrix::getScorePercent)
                     .max(Float::compareTo)
                     .orElse(null);
 
+            dto.setScoreGmetrix(score);*/
+            Float score = insc.getScoresGmetrix().stream()
+                    .filter(s -> "testing".equalsIgnoreCase(s.getMode()))
+                    .map(ScoreGMetrix::getScorePercent)
+                    .max(Float::compareTo)
+                    .orElse(null);
             dto.setScoreGmetrix(score);
 
 
-            SessionExamen sessionExamen = sessionExamenRepository.findAll().stream()
+            /*SessionExamen sessionExamen = sessionExamenRepository.findAll().stream()
                     .filter(s -> s.getModule() != null &&
                             s.getModule().getIdModule().equals(insc.getModuleTenant().getModule().getIdModule()))
                     .filter(s -> s.getEtat() == EtatSessionExamen.EN_COURS)
@@ -216,12 +222,7 @@ public class InscriptionService {
             if (sessionExamen != null && sessionExamen.getEtablissement() != null) {
                 Candidat cand = (Candidat) insc.getCandidat();
 
-                /*if (cand.getEtablissements() != null && !cand.getEtablissements().isEmpty()) {
-                    Long idEtabCandidat = cand.getEtablissements().get(0).getIdEtab();
-                    Long idEtabSession = sessionExamen.getEtablissement().getIdEtab();
 
-                    memeEtab = idEtabCandidat.equals(idEtabSession);
-                }*/
 
                 if (cand.getEtablissement() != null) {
 
@@ -229,6 +230,24 @@ public class InscriptionService {
                     Long idEtabSession = sessionExamen.getEtablissement().getIdEtab();
 
                     memeEtab = idEtabCandidat.equals(idEtabSession);
+                }
+            }*/
+
+            // --- 3. Recherche optimisée de la session (Correction B) ---
+            Candidat cand = (Candidat) insc.getCandidat();
+            SessionExamen sessionExamen = null;
+            boolean memeEtab = false;
+
+            // Vérification de l'établissement du candidat (Correction Sécurité)
+            if (cand.getEtablissement() != null) {
+                Long idEtabCand = cand.getEtablissement().getIdEtab();
+                Long idMod = insc.getModuleTenant().getModule().getIdModule();
+
+                // Appel de la requête SQL optimisée
+                sessionExamen = sessionExamenRepository.findAvailableSession(idMod, idEtabCand).orElse(null);
+
+                if (sessionExamen != null) {
+                    memeEtab = true; // Forcément vrai grâce au filtre SQL
                 }
             }
 

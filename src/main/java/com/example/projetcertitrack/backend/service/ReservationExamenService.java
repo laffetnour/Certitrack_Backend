@@ -22,7 +22,12 @@ public class ReservationExamenService {
     @Transactional
     public void reserver(Long inscriptionId, Long sessionExamenId, String usernameCertiport) {
 
+        Inscription inscription = inscriptionRepo.findById(inscriptionId)
+                .orElseThrow(() -> new RuntimeException("Inscription introuvable"));
 
+        if (inscription.getReservationExamen() != null) {
+            throw new RuntimeException("Cette inscription a déjà une réservation.");
+        }
         SessionExamen session = sessionRepo.findById(sessionExamenId)
                 .orElseThrow(() -> new RuntimeException("Session examen introuvable"));
 
@@ -38,6 +43,8 @@ public class ReservationExamenService {
 
 
 
+        // B. Vérifier l'établissement (Important !)
+
         if (usernameCertiport == null || usernameCertiport.trim().isEmpty()) {
             throw new RuntimeException("Email obligatoire");
         }
@@ -47,13 +54,13 @@ public class ReservationExamenService {
         }
 
 
-        Inscription inscription = inscriptionRepo.findById(inscriptionId)
+       /* Inscription inscription = inscriptionRepo.findById(inscriptionId)
                 .orElseThrow(() -> new RuntimeException("Inscription introuvable"));
 
         // 🔥 BLOQUER DOUBLE RÉSERVATION
         if (inscription.getReservationExamen() != null) {
             throw new RuntimeException("Cette inscription a déjà une réservation !");
-        }
+        }*/
 
         /*SessionExamen session = sessionRepo.findById(sessionExamenId)
                 .orElseThrow(() -> new RuntimeException("Session examen introuvable"));*/

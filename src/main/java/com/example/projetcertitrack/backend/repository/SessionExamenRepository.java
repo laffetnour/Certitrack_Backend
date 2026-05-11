@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface SessionExamenRepository extends JpaRepository<SessionExamen, Long> {
     /*boolean existsByModulesAutorises_IdAndEtatIn(Long moduleTenantId, List<EtatSessionExamen> etats);*/
@@ -57,7 +58,17 @@ public interface SessionExamenRepository extends JpaRepository<SessionExamen, Lo
 
     List<SessionExamen> findByEtablissement_IdEtabIn(List<Long> etablissementIds);
 
-
+    // Dans le fichier SessionExamenRepository.java
+    @Query("""
+    SELECT s FROM SessionExamen s 
+    WHERE s.module.idModule = :idMod 
+    AND s.etablissement.idEtab = :idEtab 
+    AND s.etat = com.example.projetcertitrack.backend.entity.EtatSessionExamen.EN_COURS
+""")
+    Optional<SessionExamen> findAvailableSession(
+            @Param("idMod") Long idMod,
+            @Param("idEtab") Long idEtab
+    );
 
 
 }
