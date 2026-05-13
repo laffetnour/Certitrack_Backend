@@ -33,4 +33,7 @@ public class ReservationExamen {
     @JoinColumn(name = "inscription_id", nullable = false, unique = true)
     private Inscription inscription;
 
+    @OneToOne(mappedBy = "reservation", cascade = CascadeType.ALL)
+    private ResultatExamen resultat;
+
 }

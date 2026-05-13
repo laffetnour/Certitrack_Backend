@@ -73,8 +73,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/sessions-inscription/**").hasRole("adminTenant")
                         .requestMatchers("/api/session/**").hasAnyRole("adminTenant","superAdmin")
                         .requestMatchers("/api/admin/gmetrix/**").hasAnyRole("adminEtab","directeurEtab","adminTenant","superAdmin")
+                        .requestMatchers("/api/resultatsExamen/**").hasAnyRole("adminEtab","directeurEtab","adminTenant","superAdmin")
                         .requestMatchers("/api/sessions-examen/**").hasAnyRole("adminEtab","directeurEtab","adminTenant","superAdmin")
-                        .requestMatchers("/api/reservations/**").hasRole("Candidat")
+                        .requestMatchers("/api/reservations/**").permitAll()
                         .requestMatchers("/api/candidat/stats-gmetrix/**").hasRole("Candidat")
                         .requestMatchers("/api/candidat/modules/inscriptions/**").hasAnyRole("Candidat", "CANDIDAT")
 

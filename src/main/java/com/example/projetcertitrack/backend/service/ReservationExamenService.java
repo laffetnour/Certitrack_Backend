@@ -1,5 +1,6 @@
 package com.example.projetcertitrack.backend.service;
 
+import com.example.projetcertitrack.backend.dto.ReservationDisplayDTO;
 import com.example.projetcertitrack.backend.entity.*;
 import com.example.projetcertitrack.backend.repository.InscriptionRepository;
 import com.example.projetcertitrack.backend.repository.ReservationExamenRepository;
@@ -8,6 +9,9 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -31,19 +35,12 @@ public class ReservationExamenService {
         SessionExamen session = sessionRepo.findById(sessionExamenId)
                 .orElseThrow(() -> new RuntimeException("Session examen introuvable"));
 
-        // 2. Mettre à jour l'état (via le service SessionExamenService)
-        // Note: Si la méthode mettreAJourEtat est private dans SessionExamenService,
-        // passez-la en public ou créez une méthode public refreshSessionEtat(SessionExamen s)
         sessionExamenService.mettreAJourEtat(session);
 
         if (session.getEtat() == EtatSessionExamen.CLOTUREE) {
             throw new RuntimeException("La session est complète ou le délai de réservation est dépassé.");
         }
 
-
-
-
-        // B. Vérifier l'établissement (Important !)
 
         if (usernameCertiport == null || usernameCertiport.trim().isEmpty()) {
             throw new RuntimeException("Email obligatoire");
@@ -53,19 +50,6 @@ public class ReservationExamenService {
             throw new RuntimeException("Format email invalide");
         }
 
-
-       /* Inscription inscription = inscriptionRepo.findById(inscriptionId)
-                .orElseThrow(() -> new RuntimeException("Inscription introuvable"));
-
-        // 🔥 BLOQUER DOUBLE RÉSERVATION
-        if (inscription.getReservationExamen() != null) {
-            throw new RuntimeException("Cette inscription a déjà une réservation !");
-        }*/
-
-        /*SessionExamen session = sessionRepo.findById(sessionExamenId)
-                .orElseThrow(() -> new RuntimeException("Session examen introuvable"));*/
-
-        // 🔥 vérifier session ouverte
         if (session.getEtat() != EtatSessionExamen.EN_COURS) {
             throw new RuntimeException("Les réservations ne sont pas encore ouvertes");
         }
@@ -90,16 +74,7 @@ public class ReservationExamenService {
 
         reservationRepo.save(reservation);
 
-        // 🔥 lier côté inscription (important pour cohérence)
         inscription.setReservationExamen(reservation);
-
-        // 🔥 EMAIL
-       /* emailService.sendReservationEmail(
-                candidat.getEmailProfessionnel(),
-                session,
-                inscription.getModuleTenant().getModule().getNom()
-        );*/
-
         try {
             emailService.sendReservationEmail(
                     candidat.getEmailProfessionnel(),
@@ -110,4 +85,28 @@ public class ReservationExamenService {
             System.err.println("Erreur envoi email: " + e.getMessage());
         }
     }
+
+    public List<ReservationDisplayDTO> getReservations(Long etabId, Long sessionId) {
+        List<ReservationExamen> reservations;
+
+        if (sessionId != null) {
+            reservations = reservationRepo.findByEtablissementAndSession(etabId, sessionId);
+        } else {
+            reservations = reservationRepo.findByEtablissement(etabId);
+        }
+
+        return reservations.stream().map(r -> new ReservationDisplayDTO(
+                r.getId(),
+                r.getCandidat().getNom(),
+                r.getCandidat().getPrenom(),
+                r.getCandidat().getEmailProfessionnel(),
+                r.getUsernameCertiport(),
+                r.getSessionExamen().getModule().getNom(),
+                r.getSessionExamen().getNomExamen(),
+                r.getSessionExamen().getDateHeureExamen(),
+                r.getDateReservation()
+        )).collect(Collectors.toList());
+    }
+
+
 }

@@ -1,11 +1,13 @@
 package com.example.projetcertitrack.backend.controller;
 
+import com.example.projetcertitrack.backend.dto.ReservationDisplayDTO;
 import com.example.projetcertitrack.backend.dto.ReservationRequest;
 import com.example.projetcertitrack.backend.service.ReservationExamenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -24,8 +26,13 @@ public class ReservationExamenController {
                 request.getSessionExamenId(),
                 request.getUsernameCertiport()
         );
-
-        //return ResponseEntity.ok("Réservation confirmée");
         return ResponseEntity.ok(Map.of("message", "Réservation confirmée"));
+    }
+
+    @GetMapping("/{etabId}")
+    public List<ReservationDisplayDTO> getList(
+            @PathVariable Long etabId,
+            @RequestParam(required = false) Long sessionId) {
+        return service.getReservations(etabId, sessionId);
     }
 }
