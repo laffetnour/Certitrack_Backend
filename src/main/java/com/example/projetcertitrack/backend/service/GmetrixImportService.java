@@ -24,6 +24,7 @@ public class GmetrixImportService {
     private final InscriptionRepository inscriptionRepo;
     private final ScoreGMetrixRepository scoreRepo;
     private final EtablissementRepository etablissementRepo;
+    private final NotificationService notificationService;
 
     @Transactional
     public ImportGmetrixResult importExcel(MultipartFile file, Long etabId) throws Exception {
@@ -43,7 +44,6 @@ public class GmetrixImportService {
         int success = 0;
         int errors = 0;
 
-        // Pour détecter les doublons au sein même du fichier Excel (Candidat + Module)
         Map<String, Integer> countsInFile = new HashMap<>();
         for (int i = 1; i <= sheet.getLastRowNum(); i++) {
             Row row = sheet.getRow(i);
@@ -110,8 +110,7 @@ public class GmetrixImportService {
                     continue;
                 }
 
-                /*boolean belongsToEtab = candidat.getEtablissements().stream()
-                        .anyMatch(e -> e.getIdEtab().equals(etabId));*/
+
 
                 boolean belongsToEtab =
                         candidat.getEtablissement() != null &&
@@ -156,6 +155,21 @@ public class GmetrixImportService {
                 );
 
                 scoreRepo.save(entity);
+
+
+                try {
+                    Integer seuil = inscriptionCible.getModuleTenant().getSeuilScore();
+
+                    if (seuil != null && scoreVal >= seuil) {
+                        notificationService.notifyCandidatSimulateurSuccess(
+                                candidat,
+                                inscriptionCible.getModuleTenant().getModule().getNom(),
+                                (double) scoreVal
+                        );
+                    }
+                } catch (Exception e) {
+                    System.err.println("Erreur lors de l'envoi de la notification : " + e.getMessage());
+                }
 
                 success++;
 

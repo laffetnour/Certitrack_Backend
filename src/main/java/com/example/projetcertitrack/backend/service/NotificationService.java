@@ -73,4 +73,26 @@ public class NotificationService {
             notifRepo.deleteById(notificationId);
         }
     }
+
+    public void notifyCandidatSimulateurSuccess(Utilisateur candidat, String nomModule, Double score) {
+        String titre = "Félicitations ! Score simulateur atteint";
+        String msg = String.format(
+                "Votre score de simulateur pour le module '%s' est de %.2f. " +
+                        "Vous avez atteint le seuil requis ! Vous pourrez réserver votre place dès qu'une session d'examen sera ouverte.",
+                nomModule, score
+        );
+        saveNotif(candidat, titre, msg);
+    }
+
+
+    public void notifyCandidatResultatExamen(Utilisateur candidat, String nomModule, String resultat, Double score) {
+        String status = resultat.toUpperCase().equals("PASS") ? "réussi" : "échoué";
+        String titre = "Nouveau résultat d'examen disponible";
+        String msg = String.format(
+                "Le résultat de votre examen pour le module '%s' a été importé. " +
+                        "Score : %.2f | Résultat : %s.",
+                nomModule, score, status
+        );
+        saveNotif(candidat, titre, msg);
+    }
 }

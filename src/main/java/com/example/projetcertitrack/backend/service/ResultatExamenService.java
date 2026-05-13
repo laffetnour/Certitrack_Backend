@@ -31,6 +31,8 @@ public class ResultatExamenService {
     private ReservationExamenRepository reservationRepo;
     @Autowired private ResultatExamenRepository resultatRepo;
     @Autowired private SessionExamenRepository sessionRepo;
+    @Autowired
+    private  NotificationService notificationService;
 
     public byte[] generateTemplate(Long sessionId) {
         SessionExamen session = sessionRepo.findById(sessionId).orElseThrow();
@@ -52,33 +54,6 @@ public class ResultatExamenService {
         } catch (IOException e) { throw new RuntimeException("Erreur Excel"); }
     }
 
-    /*@Transactional
-    public void importResultats(MultipartFile file, Long sessionId) throws Exception {
-        Workbook workbook = new XSSFWorkbook(file.getInputStream());
-        Sheet sheet = workbook.getSheetAt(0);
-        SessionExamen session = sessionRepo.findById(sessionId).orElseThrow();
-
-        for (int i = 1; i <= sheet.getLastRowNum(); i++) {
-            Row row = sheet.getRow(i);
-            String username = row.getCell(0).getStringCellValue();
-
-            Optional<ReservationExamen> resOpt = session.getReservations().stream()
-                    .filter(r -> r.getUsernameCertiport().equalsIgnoreCase(username))
-                    .findFirst();
-
-            if (resOpt.isPresent()) {
-                ResultatExamen res = new ResultatExamen();
-                res.setReservation(resOpt.get());
-                res.setScore((int) row.getCell(3).getNumericCellValue());
-                res.setResultat(row.getCell(4).getStringCellValue());
-                res.setProctorName(row.getCell(5).getStringCellValue());
-                res.setDateExamen(LocalDateTime.now());
-                resultatRepo.save(res);
-            }
-        }
-    }*/
-
-    // Dans ResultatExamenService.java
 
     public List<String> importResultats(MultipartFile file, Long sessionId) throws Exception {
         List<String> errors = new ArrayList<>();
@@ -122,6 +97,16 @@ public class ResultatExamenService {
             res.setProctorName(row.getCell(5).getStringCellValue());
             res.setDateExamen(LocalDateTime.now());
             resultatRepo.save(res);
+
+            var candidat = reservation.getCandidat();
+            String nomModule = reservation.getInscription().getModuleTenant().getModule().getNom();
+
+            notificationService.notifyCandidatResultatExamen(
+                    candidat,
+                    nomModule,
+                    res.getResultat(),
+                    (double) res.getScore()
+            );
         }
         return errors;
     }
@@ -139,18 +124,6 @@ public class ResultatExamenService {
         )).collect(Collectors.toUnmodifiableList());
     }
 
-    /*public List<ResultatExamenDisplayDTO> getMyResults(Long candidatId) {
-        return resultatRepo.findByCandidatId(candidatId).stream().map(res -> new ResultatExamenDisplayDTO(
-                res.getId(),
-                null,
-                res.getReservation().getUsernameCertiport(),
-                res.getReservation().getSessionExamen().getModule().getNom(),
-                res.getScore(),
-                res.getResultat(),
-                res.getProctorName(),
-                res.getReservation().getSessionExamen().getDateHeureExamen()
-        )).collect(Collectors.toList());
-    }*/
 
     public List<ResultatExamenDisplayDTO> getAllCandidatResults(Long candidatId) {
         return resultatRepo.findAllResultsByCandidat(candidatId).stream()
