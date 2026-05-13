@@ -17,4 +17,9 @@ public interface ResultatExamenRepository extends JpaRepository<ResultatExamen, 
     boolean existsByReservationId(Long reservationId);
     @Query("SELECT r FROM ResultatExamen r WHERE r.reservation.sessionExamen.id = :sessionId")
     List<ResultatExamen> findBySessionId(@Param("sessionId") Long sessionId);
+
+    @Query("SELECT r FROM ResultatExamen r " +
+            "WHERE r.reservation.candidat.id = :candidatId " +
+            "ORDER BY r.reservation.sessionExamen.dateHeureExamen DESC")
+    List<ResultatExamen> findByCandidatId(@Param("candidatId") Long candidatId);
 }

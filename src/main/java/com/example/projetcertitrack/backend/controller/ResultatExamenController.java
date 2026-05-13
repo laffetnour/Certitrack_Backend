@@ -1,6 +1,8 @@
 package com.example.projetcertitrack.backend.controller;
 
 import com.example.projetcertitrack.backend.dto.ResultatExamenDisplayDTO;
+import com.example.projetcertitrack.backend.entity.Candidat;
+import com.example.projetcertitrack.backend.repository.CandidatRepository;
 import com.example.projetcertitrack.backend.service.ResultatExamenService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -11,6 +13,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -20,6 +23,8 @@ public class ResultatExamenController {
 
     @Autowired
     private ResultatExamenService resultatService;
+    @Autowired
+    private CandidatRepository candidatRepository;
 
     @GetMapping("/template/{sessionId}")
     public ResponseEntity<byte[]> downloadTemplate(@PathVariable Long sessionId) {
@@ -31,18 +36,6 @@ public class ResultatExamenController {
                 .body(excelContent);
     }
 
-    /*@PostMapping("/import/{sessionId}")
-    public ResponseEntity<String> importResultats(
-            @RequestParam("file") MultipartFile file,
-            @PathVariable Long sessionId) {
-        try {
-            resultatService.importResultats(file, sessionId);
-            return ResponseEntity.ok("Importation réussie et résultats vérifiés.");
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Erreur lors de l'importation : " + e.getMessage());
-        }
-    }*/
 
     @PostMapping("/import/{sessionId}")
     public ResponseEntity<?> importResultats(@RequestParam("file") MultipartFile file, @PathVariable Long sessionId) {
@@ -55,9 +48,16 @@ public class ResultatExamenController {
     }
 
     @GetMapping("/session/{sessionId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERADMIN')")
     public ResponseEntity<List<ResultatExamenDisplayDTO>> getResultatsBySession(@PathVariable Long sessionId) {
         List<ResultatExamenDisplayDTO> resultats = resultatService.getResultatsBySession(sessionId);
         return ResponseEntity.ok(resultats);
+    }
+
+    @GetMapping("/mes-resultats")
+    public ResponseEntity<List<ResultatExamenDisplayDTO>> getMyResults(Principal principal) {
+        Candidat candidat = candidatRepository.findByEmailProfessionnel(principal.getName())
+                .orElseThrow(() -> new RuntimeException("Candidat non trouvé"));
+
+        return ResponseEntity.ok(resultatService.getMyResults(candidat.getIdUtilisateur()));
     }
 }

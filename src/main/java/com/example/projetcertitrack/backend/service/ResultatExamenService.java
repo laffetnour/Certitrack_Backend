@@ -85,13 +85,19 @@ public class ResultatExamenService {
         Workbook workbook = new XSSFWorkbook(file.getInputStream());
         Sheet sheet = workbook.getSheetAt(0);
         SessionExamen session = sessionRepo.findById(sessionId).orElseThrow();
-
+        String nomModuleAttendu = session.getModule().getNom();
         for (int i = 1; i <= sheet.getLastRowNum(); i++) {
             Row row = sheet.getRow(i);
             if (row == null || row.getCell(0) == null) continue;
 
             String username = row.getCell(0).getStringCellValue();
+            String examName = (row.getCell(1) != null) ? row.getCell(1).getStringCellValue() : "";
             int ligneReelle = i ;
+
+            if (!examName.equalsIgnoreCase(nomModuleAttendu)) {
+                errors.add("Ligne " + ligneReelle + " : L'examen '" + examName + "' ne correspond pas au module de la session '" + nomModuleAttendu + "'.");
+                continue;
+            }
 
             Optional<ReservationExamen> resOpt = session.getReservations().stream()
                     .filter(r -> r.getUsernameCertiport().equalsIgnoreCase(username))
@@ -110,6 +116,7 @@ public class ResultatExamenService {
             }
             ResultatExamen res = new ResultatExamen();
             res.setReservation(reservation);
+            res.setNomExamen(examName);
             res.setScore((int) row.getCell(3).getNumericCellValue());
             res.setResultat(row.getCell(4).getStringCellValue());
             res.setProctorName(row.getCell(5).getStringCellValue());
@@ -130,5 +137,18 @@ public class ResultatExamenService {
                 res.getProctorName(),
                 res.getDateExamen()
         )).collect(Collectors.toUnmodifiableList());
+    }
+
+    public List<ResultatExamenDisplayDTO> getMyResults(Long candidatId) {
+        return resultatRepo.findByCandidatId(candidatId).stream().map(res -> new ResultatExamenDisplayDTO(
+                res.getId(),
+                null,
+                res.getReservation().getUsernameCertiport(),
+                res.getReservation().getSessionExamen().getModule().getNom(),
+                res.getScore(),
+                res.getResultat(),
+                res.getProctorName(),
+                res.getReservation().getSessionExamen().getDateHeureExamen()
+        )).collect(Collectors.toList());
     }
 }

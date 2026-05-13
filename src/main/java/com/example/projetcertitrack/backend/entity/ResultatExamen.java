@@ -13,6 +13,7 @@ public class ResultatExamen {
     private Long id;
 
     private Integer score;
+    private String nomExamen;
     private String resultat;
     private String proctorName;
     private LocalDateTime dateExamen;
