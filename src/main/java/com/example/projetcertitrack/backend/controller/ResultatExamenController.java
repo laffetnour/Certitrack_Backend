@@ -53,11 +53,17 @@ public class ResultatExamenController {
         return ResponseEntity.ok(resultats);
     }
 
-    @GetMapping("/mes-resultats")
+    /*@GetMapping("/mes-resultats")
     public ResponseEntity<List<ResultatExamenDisplayDTO>> getMyResults(Principal principal) {
         Candidat candidat = candidatRepository.findByEmailProfessionnel(principal.getName())
                 .orElseThrow(() -> new RuntimeException("Candidat non trouvé"));
 
         return ResponseEntity.ok(resultatService.getMyResults(candidat.getIdUtilisateur()));
+    }*/
+
+    @GetMapping("/mes-resultats/{candidatId}")
+    public ResponseEntity<List<ResultatExamenDisplayDTO>> getAllResults(@PathVariable Long candidatId) {
+        return ResponseEntity.ok(resultatService.getAllCandidatResults(candidatId));
     }
+
 }

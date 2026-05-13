@@ -22,4 +22,14 @@ public interface ResultatExamenRepository extends JpaRepository<ResultatExamen, 
             "WHERE r.reservation.candidat.id = :candidatId " +
             "ORDER BY r.reservation.sessionExamen.dateHeureExamen DESC")
     List<ResultatExamen> findByCandidatId(@Param("candidatId") Long candidatId);
+
+    @Query("SELECT r FROM ResultatExamen r " +
+            "JOIN r.reservation res " +
+            "JOIN res.inscription i " +
+            "JOIN i.moduleTenant mt " +
+            "JOIN mt.module m " +
+            "WHERE res.candidat.id = :candidatId " +
+            "ORDER BY r.dateExamen DESC")
+    List<ResultatExamen> findAllResultsByCandidat(@Param("candidatId") Long candidatId);
+
 }

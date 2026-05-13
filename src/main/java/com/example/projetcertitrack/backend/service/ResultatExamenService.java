@@ -139,7 +139,7 @@ public class ResultatExamenService {
         )).collect(Collectors.toUnmodifiableList());
     }
 
-    public List<ResultatExamenDisplayDTO> getMyResults(Long candidatId) {
+    /*public List<ResultatExamenDisplayDTO> getMyResults(Long candidatId) {
         return resultatRepo.findByCandidatId(candidatId).stream().map(res -> new ResultatExamenDisplayDTO(
                 res.getId(),
                 null,
@@ -150,5 +150,29 @@ public class ResultatExamenService {
                 res.getProctorName(),
                 res.getReservation().getSessionExamen().getDateHeureExamen()
         )).collect(Collectors.toList());
+    }*/
+
+    public List<ResultatExamenDisplayDTO> getAllCandidatResults(Long candidatId) {
+        return resultatRepo.findAllResultsByCandidat(candidatId).stream()
+                .map(res -> {
+                    String nomModule = "Inconnu";
+                    if (res.getReservation() != null &&
+                            res.getReservation().getInscription() != null &&
+                            res.getReservation().getInscription().getModuleTenant() != null &&
+                            res.getReservation().getInscription().getModuleTenant().getModule() != null) {
+                        nomModule = res.getReservation().getInscription().getModuleTenant().getModule().getNom();
+                    }
+
+                    return new ResultatExamenDisplayDTO(
+                            res.getId(),
+                            null,
+                            res.getReservation().getUsernameCertiport(),
+                            nomModule,
+                            res.getScore(),
+                            res.getResultat(),
+                            res.getProctorName(),
+                            res.getDateExamen()
+                    );
+                }).collect(Collectors.toList());
     }
 }
