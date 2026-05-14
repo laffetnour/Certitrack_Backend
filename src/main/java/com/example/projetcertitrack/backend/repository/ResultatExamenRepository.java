@@ -32,4 +32,6 @@ public interface ResultatExamenRepository extends JpaRepository<ResultatExamen, 
             "ORDER BY r.dateExamen DESC")
     List<ResultatExamen> findAllResultsByCandidat(@Param("candidatId") Long candidatId);
 
+    List<ResultatExamen> findByReservation_Candidat_EmailProfessionnel(String email);
+
 }
