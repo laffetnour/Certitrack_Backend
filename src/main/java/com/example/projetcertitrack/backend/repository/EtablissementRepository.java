@@ -18,4 +18,11 @@ public interface EtablissementRepository extends JpaRepository<Etablissement, Lo
     // Dans EtablissementRepository.java
     @Query("SELECT e FROM Etablissement e WHERE e.statut = true AND e.tenant.statut = true AND e.tenant.idTenant = :tenantId")
     List<Etablissement> findActiveByTenant(@Param("tenantId") Long tenantId);
-    boolean existsByIdEtabAndTenant_IdTenant(Long idEtab, Long idTenant);}
+    boolean existsByIdEtabAndTenant_IdTenant(Long idEtab, Long idTenant);
+
+    boolean existsByIdEtabAndUtilisateursIsNotEmpty(Long id);
+
+    boolean existsByIdEtabAndSessionsExamensIsNotEmpty(Long id);
+
+    boolean existsByIdEtabAndSpecialitesIsNotEmpty(Long id);
+}
