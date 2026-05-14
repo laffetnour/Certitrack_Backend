@@ -116,7 +116,7 @@ public class ResultatExamenService {
                 res.getId(),
                 res.getReservation().getCandidat().getNom() + " " + res.getReservation().getCandidat().getPrenom(),
                 res.getReservation().getUsernameCertiport(),
-                res.getReservation().getSessionExamen().getNomExamen(),
+                res.getNomExamen(),
                 res.getScore(),
                 res.getResultat(),
                 res.getProctorName(),

@@ -74,7 +74,7 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
 
 
     @Query("""
-    SELECT mt.module.nom AS nomModule, COUNT(i) AS totalInscriptions
+    SELECT new com.example.projetcertitrack.backend.dto.ModuleStatDTO(mt.module.nom AS nomModule, COUNT(i) AS totalInscriptions)
     FROM ModuleTenant mt
     LEFT JOIN Inscription i ON i.moduleTenant.id = mt.id
     WHERE mt.tenant.idTenant = :tenantId

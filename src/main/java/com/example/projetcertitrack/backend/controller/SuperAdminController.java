@@ -2,6 +2,7 @@ package com.example.projetcertitrack.backend.controller;
 
 
 
+import com.example.projetcertitrack.backend.dto.ModuleStatDTO;
 import com.example.projetcertitrack.backend.dto.UpdateUserRequest;
 import com.example.projetcertitrack.backend.dto.UserReponse;
 import com.example.projetcertitrack.backend.entity.*;
@@ -14,8 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
@@ -47,6 +47,8 @@ public class SuperAdminController {
 
     @Autowired
     private DashboardService dashboardService;
+    @Autowired
+    private  ReservationExamenRepository reservationRepository;
 
     @GetMapping("/bottom-modules")
     public ResponseEntity<List<Map<String, Object>>> getBottomModules() {
@@ -360,18 +362,71 @@ public class SuperAdminController {
 
     @PutMapping("/update-user")
     public ResponseEntity<?> updateUser(@RequestBody Utilisateur userDetails) {
-        // 1. Récupérer l'utilisateur existant par son ID
         Utilisateur user = utilisateurRepository.findById(userDetails.getIdUtilisateur())
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
-        // 2. Mettre à jour les champs (nom, prenom, et surtout la photo)
         user.setNom(userDetails.getNom());
         user.setPrenom(userDetails.getPrenom());
-        user.setPhoto(userDetails.getPhoto()); // Assure-toi que le champ 'photo' est en TEXT/LONGTEXT en BDD
+        user.setPhoto(userDetails.getPhoto());
 
-        // 3. Sauvegarder
         utilisateurRepository.save(user);
 
         return ResponseEntity.ok(user);
+    }
+
+    @GetMapping("/stats/top-flop")
+    public ResponseEntity<?> getTopFlop(@RequestParam int annee) {
+        List<Object[]> results = reservationRepository.getStatsByYear(annee);
+
+        // 1. Fusionner les données par nom (pour éviter les doublons de session)
+        Map<String, AggregatedStat> mergedData = new HashMap<>();
+        for (Object[] row : results) {
+            String nom = (String) row[0];
+            long total = ((Number) row[1]).longValue();
+            long reussis = (row[2] != null) ? ((Number) row[2]).longValue() : 0L;
+
+            mergedData.merge(nom, new AggregatedStat(total, reussis), (existing, newData) -> {
+                existing.total += newData.total;
+                existing.reussis += newData.reussis;
+                return existing;
+            });
+        }
+
+        // 2. Calculer les taux
+        List<ModuleStatDTO> allStats = mergedData.entrySet().stream()
+                .map(entry -> {
+                    double taux = (entry.getValue().total > 0)
+                            ? ((double) entry.getValue().reussis / entry.getValue().total) * 100
+                            : 0;
+                    return new ModuleStatDTO(entry.getKey(), Math.round(taux * 100.0) / 100.0);
+                })
+                .collect(Collectors.toList());
+
+        // 3. Trier
+        allStats.sort(Comparator.comparingDouble(ModuleStatDTO::getTaux));
+
+        // 4. Extraire Top et Flop SANS DOUBLONS
+        // Si on a moins de 5 modules, on les met tous dans une seule liste pour éviter l'effet "miroir"
+        Set<ModuleStatDTO> topSet = new LinkedHashSet<>();
+        Set<ModuleStatDTO> flopSet = new LinkedHashSet<>();
+
+        // Flop 5 (les plus bas)
+        allStats.stream().limit(5).forEach(flopSet::add);
+
+        // Top 5 (les plus hauts)
+        Collections.reverse(allStats);
+        allStats.stream().limit(5).forEach(topSet::add);
+
+        Map<String, Collection<ModuleStatDTO>> response = new HashMap<>();
+        response.put("flop", flopSet);
+        response.put("top", topSet);
+
+        return ResponseEntity.ok(response);
+    }
+
+    // Classe utilitaire
+    private static class AggregatedStat {
+        long total; long reussis;
+        AggregatedStat(long t, long r) { this.total = t; this.reussis = r; }
     }
 }

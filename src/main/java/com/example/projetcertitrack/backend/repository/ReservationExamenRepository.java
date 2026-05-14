@@ -28,7 +28,14 @@ public interface ReservationExamenRepository extends JpaRepository<ReservationEx
             "ORDER BY r.dateReservation DESC")
     List<ReservationExamen> findByEtablissementAndSession(Long etabId, Long sessionId);
 
-
+    @Query("SELECT r.inscription.moduleTenant.module.nom, " +
+            "COUNT(r), " +
+            "SUM(CASE WHEN res.resultat = 'Pass' THEN 1 ELSE 0 END) " +
+            "FROM ReservationExamen r " +
+            "LEFT JOIN r.resultat res " +
+            "WHERE YEAR(r.dateReservation) = :annee " +
+            "GROUP BY r.inscription.moduleTenant.module.nom")
+    List<Object[]> getStatsByYear(@Param("annee") int annee);
 
 
 

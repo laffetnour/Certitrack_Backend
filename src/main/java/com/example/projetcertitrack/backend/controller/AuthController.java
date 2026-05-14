@@ -46,6 +46,7 @@ public class AuthController {
 
     private final Map<String, RegisterRequest> pendingRegistrations = new HashMap<>();
     private final Map<String, String> verificationTokens = new HashMap<>();
+    private final Map<String, String> passwordResetTokens = new HashMap<>();
 
 
 
@@ -191,5 +192,68 @@ public class AuthController {
         return ResponseEntity.ok(user);
     }
 
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+        Utilisateur user = userRepository.findByEmailProfessionnel(email).orElse(null);
+
+        if (user == null) {
+            // Pour des raisons de sécurité, on peut répondre OK même si l'email n'existe pas
+            // ou retourner une erreur explicite selon ton choix.
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "EMAIL_NOT_FOUND"));
+        }
+
+        String token = java.util.UUID.randomUUID().toString();
+        passwordResetTokens.put(token, email);
+
+        emailService.sendForgotPasswordEmail(email, token);
+        return ResponseEntity.ok(Map.of("message", "EMAIL_SENT"));
+    }
+
+    @PostMapping("/verify-reset-identity")
+    public ResponseEntity<?> verifyResetIdentity(@RequestBody Map<String, String> request) {
+        String token = request.get("token");
+        String emailSaisi = request.get("email");
+
+        String emailAssocieAuToken = passwordResetTokens.get(token);
+
+        if (emailAssocieAuToken == null) {
+            return ResponseEntity.status(HttpStatus.GONE)
+                    .body(Map.of("message", "Le lien a expiré ou est invalide."));
+        }
+
+        if (emailAssocieAuToken.equalsIgnoreCase(emailSaisi)) {
+            return ResponseEntity.ok(Map.of("valid", true));
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("message", "L'email ne correspond pas au compte associé à ce lien."));
+        }
+    }
+
+    @PostMapping("/reset-password-final")
+    public ResponseEntity<?> resetPasswordFinal(@RequestBody Map<String, String> request) {
+        String token = request.get("token");
+        String newPassword = request.get("password");
+
+        if (newPassword == null || newPassword.length() < 6) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "PASSWORD_TOO_SHORT"));
+        }
+
+        String email = passwordResetTokens.get(token);
+        if (email == null) {
+            return ResponseEntity.status(HttpStatus.GONE).body(Map.of("message", "TOKEN_EXPIRED_OR_INVALID"));
+        }
+
+        Utilisateur user = userRepository.findByEmailProfessionnel(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setMotDePasse(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        emailService.sendPasswordChangedEmail(email);
+        passwordResetTokens.remove(token);
+
+        return ResponseEntity.ok(Map.of("message", "PASSWORD_CHANGED_SUCCESSFULLY"));
+    }
 }
 

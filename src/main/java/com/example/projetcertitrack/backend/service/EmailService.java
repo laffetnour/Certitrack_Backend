@@ -22,7 +22,6 @@ public class EmailService {
     }
 
     public void sendVerificationEmail(String to, String token) {
-        // L'URL vers laquelle l'utilisateur sera redirigé
         String link = "http://localhost:4200/login?token=" + token;
 
         SimpleMailMessage message = new SimpleMailMessage();
@@ -149,9 +148,6 @@ public class EmailService {
         mailSender.send(message);
     }
 
-    // =========================
-    // RAPPELS EXAMEN
-    // =========================
     public void sendReminderEmail(String to, SessionExamen session, String module, String type) {
 
         SimpleMailMessage message = new SimpleMailMessage();
@@ -174,4 +170,28 @@ public class EmailService {
 
         mailSender.send(message);
     }
+
+
+    public void sendForgotPasswordEmail(String to, String token) {
+        String link = "http://localhost:4200/reset-password?token=" + token;
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(to);
+        message.setSubject("Réinitialisation de votre mot de passe - CertiTrack");
+        message.setText("Vous avez demandé la réinitialisation de votre mot de passe.\n" +
+                "Veuillez cliquer sur le lien ci-dessous pour entrer un nouveau mot de passe :\n" + link);
+
+        mailSender.send(message);
+    }
+
+    public void sendPasswordChangedEmail(String to) {
+        String loginLink = "http://localhost:4200/login";
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(to);
+        message.setSubject("Mot de passe modifié avec succès");
+        message.setText("Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter ici : " + loginLink);
+        mailSender.send(message);
+    }
+
+
 }
