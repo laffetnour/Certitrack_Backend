@@ -10,18 +10,14 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 import java.util.Optional;
 
-public interface ModuleRepository extends JpaRepository<Module, Long> {
-
-
+public interface ModuleRepository extends JpaRepository<Module, Long>
+{
     Optional<Module> findByNom(String nom);
     List<Module> findByDisponibiliteTrue();
-
 
     @Modifying
     @Query("UPDATE Module m SET m.disponibilite = :status WHERE m.idModule IN :ids")
     void updateStatusForIds(@Param("status") boolean status, @Param("ids") List<Long> ids);
-
-
 
     List<Module> findByCategorieModuleId(Long id);
     @Query("SELECT m, COUNT(i) as countCandidats " +

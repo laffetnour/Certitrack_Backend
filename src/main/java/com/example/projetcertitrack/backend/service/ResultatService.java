@@ -35,10 +35,9 @@ public class ResultatService {
             LocalDateTime dateDebut,
             LocalDateTime dateFin,
             Long etabId
-    ) {
+    )
+    {
 
-        /*List<Inscription> inscriptions =
-                inscriptionRepository.findForAdmin(tenantId, sessionId, null, null);*/
         Date d1 = (dateDebut != null)
                 ? Date.from(dateDebut.atZone(ZoneId.systemDefault()).toInstant())
                 : null;
@@ -55,8 +54,6 @@ public class ResultatService {
 
                     Candidat candidat = (Candidat) Hibernate.unproxy(inscription.getCandidat());
 
-                    /*return candidat.getEtablissements().stream()
-                            .anyMatch(e -> e.getIdEtab().equals(etabId));*/
                     return candidat.getEtablissement() != null
                             && candidat.getEtablissement().getIdEtab().equals(etabId);
                 })
@@ -80,7 +77,6 @@ public class ResultatService {
                                             : "-"
                             )
 
-                            // ✔ SESSION DATES
                             .dateDebutSession(
                                     session.getDateDebut() != null
                                             ? new java.sql.Date(session.getDateDebut().getTime()).toLocalDate()
@@ -92,22 +88,20 @@ public class ResultatService {
                                             : null
                             )
 
-                            // ✔ INSCRIPTION DATE
                             .dateInscription(
                                     inscription.getDhCreation()
                             )
 
                             .build();
 
-                    // âge
                     if (candidat.getDateNais() != null) {
                         dto.setAge(
                                 Period.between(candidat.getDateNais(), LocalDate.now()).getYears()
                         );
                     }
 
-                    // ✔ ÉPREUVE (score + date passage)
-                    if (mt.isAvecTest()) {
+                    if (mt.isAvecTest())
+                    {
 
                         Optional<Epreuve> epreuveOpt =
                                 epreuveRepository.findEpreuve(
@@ -116,14 +110,13 @@ public class ResultatService {
                                         mt.getId()
                                 );
 
-                        if (epreuveOpt.isPresent()) {
+                        if (epreuveOpt.isPresent())
+                        {
                             Epreuve epreuve = epreuveOpt.get();
 
                             dto.setScore(epreuve.getScore());
                             dto.setDuree(epreuve.getDuree());
                             dto.setStatus(epreuve.getStatus().name());
-
-                            // ✔ DATE PASSAGE ÉPREUVE
                             dto.setDatePassageEpreuve(
                                     epreuve.getDhEpreuve() != null
                                             ? epreuve.getDhEpreuve().toInstant()
@@ -139,21 +132,20 @@ public class ResultatService {
                 .collect(Collectors.toList());
     }
 
-    // ===========================
-    // EXPORT EXCEL
-    // ===========================
     public ByteArrayResource exportResultatsExcel(
             Long tenantId,
             Long sessionId,
             LocalDateTime dateDebut,
             LocalDateTime dateFin,
             Long etabId
-    ) {
+            )
+    {
 
         List<ResultatSessionDTO> data =
                 getResultatsAdmin(tenantId, sessionId, dateDebut, dateFin, etabId);
 
-        try (Workbook workbook = new XSSFWorkbook()) {
+        try (Workbook workbook = new XSSFWorkbook())
+        {
 
             Sheet sheet = workbook.createSheet("Résultats");
 
@@ -169,13 +161,15 @@ public class ResultatService {
                     "Score", "Durée", "Status"
             };
 
-            for (int i = 0; i < columns.length; i++) {
+            for (int i = 0; i < columns.length; i++)
+            {
                 header.createCell(i).setCellValue(columns[i]);
             }
 
             int rowIdx = 1;
 
-            for (ResultatSessionDTO r : data) {
+            for (ResultatSessionDTO r : data)
+            {
                 Row row = sheet.createRow(rowIdx++);
 
                 row.createCell(0).setCellValue(r.getNom());
@@ -200,12 +194,10 @@ public class ResultatService {
                         r.getDateFinSession() != null ? r.getDateFinSession().toString() : ""
                 );
 
-                // ✔ INSCRIPTION
                 row.createCell(11).setCellValue(
                         r.getDateInscription() != null ? r.getDateInscription().toString() : ""
                 );
 
-                // ✔ ÉPREUVE
                 row.createCell(12).setCellValue(
                         r.getDatePassageEpreuve() != null ? r.getDatePassageEpreuve().toString() : ""
                 );

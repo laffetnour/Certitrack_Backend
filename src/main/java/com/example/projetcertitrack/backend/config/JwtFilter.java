@@ -29,12 +29,10 @@ public class JwtFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String path = request.getServletPath();
         if (path.startsWith("/api/auth/")) {
-            //System.out.println("Auth endpoint bypassed: " + path);
             filterChain.doFilter(request, response);
             return;
         }
         if (path.startsWith("/api/config")) {
-            //System.out.println("Auth endpoint bypassed: " + path);
             filterChain.doFilter(request, response);
             return;
         }
@@ -52,7 +50,6 @@ public class JwtFilter extends OncePerRequestFilter {
         try {
             username = jwtService.extractUsername(token);
         } catch (Exception e) {
-            // Token invalide ou expiré → ne pas authentifier
             filterChain.doFilter(request, response);
             return;
         }

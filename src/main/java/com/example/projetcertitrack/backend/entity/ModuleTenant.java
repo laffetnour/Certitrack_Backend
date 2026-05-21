@@ -52,9 +52,4 @@ public class ModuleTenant {
     @OneToMany(mappedBy = "moduleTenant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SpecialiteModule> specialiteModules;
 
-
-    //@ManyToMany(mappedBy = "modulesAutorises")
-    /*@ManyToMany(mappedBy = "moduleAutorise")
-    @JsonIgnore
-    private List<SessionExamen> sessionsExamens;*/
 }

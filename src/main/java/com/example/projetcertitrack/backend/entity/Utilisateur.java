@@ -48,23 +48,9 @@ public class Utilisateur {
     @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<Contact> contacts;
 
-    /*@ManyToMany (fetch = FetchType.EAGER)
-    @JoinTable(
-            name = "utilisateur_etablissement",
-            joinColumns = @JoinColumn(name = "utilisateur_id"),
-            inverseJoinColumns = @JoinColumn(name = "etablissement_id")
-    )
-    private List<Etablissement> etablissements;*/
-
     @ManyToOne
     @JoinColumn(name = "etablissement_id", nullable = true)
     private Etablissement etablissement;
-
-    /*@ManyToOne
-    @JoinColumn(name = "specialite_id")
-    private Specialite specialite;*/
-
-
 
     @ManyToOne
     @JoinColumn(name = "tenant_id")
@@ -77,9 +63,6 @@ public class Utilisateur {
     @OneToMany(mappedBy = "destinataire", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonIgnore
     private List<Notification> notifications;
-
-
-
 
 
 }

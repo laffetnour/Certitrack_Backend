@@ -35,12 +35,6 @@ public class SessionExamen {
     @Enumerated(EnumType.STRING)
     private EtatSessionExamen etat;
 
-
-   /* @ManyToOne
-    @JoinColumn(name = "module_tenant_id")
-    @JsonIgnoreProperties("sessionsExamens")
-    private ModuleTenant moduleAutorise;*/
-
     @ManyToOne
     @JoinColumn(name = "module_id")
     private Module module;
@@ -63,7 +57,5 @@ public class SessionExamen {
     public int getNbReservations() {
         return (reservations != null) ? reservations.size() : 0;
     }
-
-
 
 }

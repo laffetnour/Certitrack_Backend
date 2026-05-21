@@ -9,13 +9,11 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface EtablissementRepository extends JpaRepository<Etablissement, Long> {
+public interface EtablissementRepository extends JpaRepository<Etablissement, Long>
+{
     List<Etablissement> findByTenant_IdTenant(Long idTenant);
     long countByTenant_IdTenant(Long tenantId);
-    /*@Query("SELECT e FROM Etablissement e WHERE e.statut = true AND e.tenant.statut = true")
-    List<Etablissement> findActiveEtablissementsWithActiveTenant();*/
 
-    // Dans EtablissementRepository.java
     @Query("SELECT e FROM Etablissement e WHERE e.statut = true AND e.tenant.statut = true AND e.tenant.idTenant = :tenantId")
     List<Etablissement> findActiveByTenant(@Param("tenantId") Long tenantId);
     boolean existsByIdEtabAndTenant_IdTenant(Long idEtab, Long idTenant);

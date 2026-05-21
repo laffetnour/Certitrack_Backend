@@ -19,8 +19,6 @@ public interface EpreuveRepository extends JpaRepository<Epreuve, Long> {
     boolean existsByCandidatAndSessionAndModuleTenant(Candidat candidat, Session session, ModuleTenant moduleTenant);
     List<Epreuve> findByCandidat_IdUtilisateur(Long idCandidat);
 
-
-    //ajouter
     @Query("""
             SELECT e FROM Epreuve e
             WHERE e.candidat.idUtilisateur = :candidatId

@@ -13,17 +13,15 @@ import java.util.Random;
 
 @Service
 @RequiredArgsConstructor
-public class EmailService {
+public class EmailService
+{
 
     private final JavaMailSender mailSender;
 
-    public String generateVerificationToken() {
-        return java.util.UUID.randomUUID().toString();
-    }
 
-    public void sendVerificationEmail(String to, String token) {
+    public void sendVerificationEmail(String to, String token)
+    {
         String link = "http://localhost:4200/login?token=" + token;
-
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
         message.setSubject("Création du compte CertiTrack");
@@ -32,7 +30,8 @@ public class EmailService {
         mailSender.send(message);
     }
 
-    public void sendThankYouEmail(String to, String nom, String prenom) {
+    public void sendThankYouEmail(String to, String nom, String prenom)
+    {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
         message.setSubject("Bienvenue chez CertiTrack - Inscription enregistrée");
@@ -51,11 +50,13 @@ public class EmailService {
         mailSender.send(message);
     }
 
-    public void sendStatusUpdateEmail(String to, String nom, String prenom, boolean isActivated) {
+    public void sendStatusUpdateEmail(String to, String nom, String prenom, boolean isActivated)
+    {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
 
-        if (isActivated) {
+        if (isActivated)
+        {
             message.setSubject("Activation de votre compte CertiTrack");
             message.setText(String.format(
                     "Bonjour %s %s,\n\n" +
@@ -65,7 +66,9 @@ public class EmailService {
                             "L'équipe CertiTrack.",
                     prenom, nom
             ));
-        } else {
+        }
+        else
+        {
             message.setSubject("Désactivation de votre compte CertiTrack");
             message.setText(String.format(
                     "Bonjour %s %s,\n\n" +
@@ -80,11 +83,11 @@ public class EmailService {
     }
 
 
-    public void sendInscriptionEmailAvecTest(String to, String prenom, String nomModule, Date dateLimite) {
+    public void sendInscriptionEmailAvecTest(String to, String prenom, String nomModule, Date dateLimite)
+    {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
         message.setSubject("🚨 Action requise : Test d'admission pour " + nomModule);
-
 
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
         String dateAffichee = formatter.format(dateLimite);
@@ -106,7 +109,8 @@ public class EmailService {
         mailSender.send(message);
     }
 
-    public void sendInscriptionEmailSansTest(String to, String prenom, String nomModule, Integer scoreSeuil) {
+    public void sendInscriptionEmailSansTest(String to, String prenom, String nomModule, Integer scoreSeuil)
+    {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
         message.setSubject("Confirmation d'inscription au module " + nomModule);
@@ -125,12 +129,11 @@ public class EmailService {
     }
 
 
-    public void sendReservationEmail(String to, SessionExamen session, String module) {
-
+    public void sendReservationEmail(String to, SessionExamen session, String module)
+    {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
         message.setSubject("✅ Confirmation de réservation d'examen");
-
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
         String texte =
@@ -148,14 +151,13 @@ public class EmailService {
         mailSender.send(message);
     }
 
-    public void sendReminderEmail(String to, SessionExamen session, String module, String type) {
+    public void sendReminderEmail(String to, SessionExamen session, String module, String type)
+    {
 
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
         message.setSubject("🔔 " + type + " - Examen CertiTrack");
-
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-
         String texte =
                 "Bonjour,\n\n" +
                         "Rappel important pour votre examen.\n\n" +
@@ -172,9 +174,9 @@ public class EmailService {
     }
 
 
-    public void sendForgotPasswordEmail(String to, String token) {
+    public void sendForgotPasswordEmail(String to, String token)
+    {
         String link = "http://localhost:4200/reset-password?token=" + token;
-
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
         message.setSubject("Réinitialisation de votre mot de passe - CertiTrack");

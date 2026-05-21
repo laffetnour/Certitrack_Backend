@@ -57,7 +57,6 @@ public class SecurityConfig {
                         .requestMatchers("/api/candidat/modules/**").hasRole("Candidat")
                         .requestMatchers(HttpMethod.GET, "/api/super-admin/modules/**").hasAnyRole("superAdmin", "adminTenant")
                         .requestMatchers(HttpMethod.GET, "/api/super-admin/categories/**").hasAnyRole("superAdmin", "adminTenant")
-                       // .requestMatchers(HttpMethod.GET, "/api/super-admin/categories-questions/**").hasAnyRole("superAdmin", "adminTenant")
                         .requestMatchers(HttpMethod.GET,"/api/tenant-modules/**").hasAnyRole("adminTenant", "directeurEtab","Candidat","superAdmin")
                         .requestMatchers(HttpMethod.GET,"/api/session/my/**").hasAnyRole("adminTenant","Candidat","superAdmin")
 
@@ -66,9 +65,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/tenant-modules/**").hasAnyRole("adminTenant","directeurEtab","superAdmin")
                         .requestMatchers("/api/super-admin/**").hasRole("superAdmin")
                         .requestMatchers("/api/admin-tenant/**").hasAnyRole("adminTenant","superAdmin")
-                        //.requestMatchers("/api/directeur/**").hasRole("directeurEtab")
                         .requestMatchers("/api/directeur/**").hasAnyRole("directeurEtab","adminTenant","superAdmin")
-                        //.requestMatchers("/api/specialite-modules/**").hasRole("directeurEtab")
                         .requestMatchers("/api/specialite-modules/**").hasAnyRole("directeurEtab","adminTenant","superAdmin")
                         .requestMatchers("/api/sessions-inscription/**").hasRole("adminTenant")
                         .requestMatchers("/api/session/**").hasAnyRole("adminTenant","superAdmin")

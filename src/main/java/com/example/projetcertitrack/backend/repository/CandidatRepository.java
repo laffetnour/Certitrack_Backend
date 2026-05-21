@@ -16,21 +16,14 @@ public interface CandidatRepository extends JpaRepository<Candidat, Long> {
     @Query("SELECT new com.example.projetcertitrack.backend.dto.StatDTO(m.nom, COUNT(i)) " +
             "FROM Inscription i " +
             "JOIN i.moduleTenant mt " +
-            "JOIN mt.module m " +        // On rejoint l'entité Module pour avoir le nom
+            "JOIN mt.module m " +
             "JOIN i.candidat c " +
             //"JOIN c.etablissements e " +
             "JOIN c.etablissement e " +
             "WHERE e.idEtab = :idEtab " +
-            "GROUP BY m.nom")             // On groupe par le nom du module
+            "GROUP BY m.nom")
     List<StatDTO> countInscriptionsByModule(@Param("idEtab") Long idEtab);
 
-    /*@Query("SELECT new com.example.projetcertitrack.backend.dto.StatDTO(s.nom, COUNT(c)) " +
-            "FROM Specialite s " +
-            "JOIN s.etablissements e " +
-            "LEFT JOIN Utilisateur c ON c.specialite = s AND c.role = 'CANDIDAT' " +
-            "WHERE e.idEtab = :idEtab " +
-            "GROUP BY s.nom")
-    List<StatDTO> countInscriptionsBySpecialite(@Param("idEtab") Long idEtab);*/
 
         @Query("""
     SELECT new com.example.projetcertitrack.backend.dto.StatDTO(s.nom, COUNT(c))

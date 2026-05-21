@@ -27,9 +27,6 @@ public class Etablissement {
     private boolean statut;
     private String adresse;
 
-    /*@ManyToMany(mappedBy = "etablissements")
-    @JsonIgnore
-    private List<Utilisateur> utilisateurs;*/
     @OneToMany(mappedBy = "etablissement")
     @JsonIgnore
     private List<Utilisateur> utilisateurs;
@@ -44,7 +41,6 @@ public class Etablissement {
 
     @ManyToOne
     @JoinColumn(name = "tenant_id", nullable = true)
-    //@JsonBackReference
     @JsonIgnoreProperties({"etablissements", "utilisateurs", "moduleTenants"})
     private Tenant tenant;
 
@@ -64,6 +60,6 @@ public class Etablissement {
     }
 
     @OneToMany(mappedBy = "etablissement", cascade = CascadeType.ALL)
-    @JsonIgnore // Pour éviter les boucles infinies lors de la sérialisation JSON
+    @JsonIgnore
     private List<SessionExamen> sessionsExamens;
 }

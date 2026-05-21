@@ -10,10 +10,10 @@ import java.util.List;
 
 public class SessionInscDTO {
     private Long id;
-    private String nomSession; // Correspondra au 'titre' dans ton entité
+    private String nomSession;
     private Date dateDebutInsc;
     private Date dateFinInsc;
     private Integer dureeMax;
     private Integer nbreQuestionTechnique;
-    private List<Long> modulesTenantsIds; // On remplace moduleTenantId par une liste
+    private List<Long> modulesTenantsIds;
 }

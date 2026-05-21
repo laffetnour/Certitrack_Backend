@@ -53,29 +53,11 @@ public interface ScoreGMetrixRepository extends JpaRepository<ScoreGMetrix, Long
     """)
     List<ScoreGMetrix> findBySessionName(@Param("name") String name);
 
-    /*@Query("SELECT DISTINCT s.inscription.moduleTenant FROM ScoreGMetrix s " +
-            "WHERE s.dateImportation = (SELECT MAX(s2.dateImportation) FROM ScoreGMetrix s2)")
-    List<ModuleTenant> findModulesFromLastImport();*/
 
     @Query("SELECT DISTINCT s.inscription.moduleTenant FROM ScoreGMetrix s " +
             "WHERE CAST(s.dateImportation AS date) = (SELECT MAX(CAST(s2.dateImportation AS date)) FROM ScoreGMetrix s2)")
     List<ModuleTenant> findModulesFromLastImport();
 
-   /* @Query("""
-    SELECT s FROM ScoreGMetrix s
-    JOIN s.candidat c
-    JOIN c.etablissements e
-    WHERE LOWER(s.inscription.session.titre) LIKE LOWER(CONCAT('%', :name, '%'))
-    AND e.idEtab = :etabId
-""")
-    List<ScoreGMetrix> findBySessionNameAndEtab(
-            @Param("name") String name,
-            @Param("etabId") Long etabId
-    );*/
-
-
-
-    /*èèèèèèèè*/
 
     @Query("""
         SELECT DISTINCT s.inscription.moduleTenant FROM ScoreGMetrix s 
@@ -115,7 +97,6 @@ public interface ScoreGMetrixRepository extends JpaRepository<ScoreGMetrix, Long
     @Query("SELECT DISTINCT s.inscription.moduleTenant FROM ScoreGMetrix s " +
             "WHERE s.etablissement.idEtab = :etabId " +
             "AND s.dateImportation >= :since")
-        // Vérifiez bien que vous avez ces DEUX arguments ici :
     List<ModuleTenant> findModulesImportedSince(
             @Param("etabId") Long etabId,
             @Param("since") LocalDateTime since

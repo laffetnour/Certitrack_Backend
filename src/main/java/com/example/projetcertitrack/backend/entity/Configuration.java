@@ -19,12 +19,12 @@ public class Configuration {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String nomPlateforme; // Ex: "Smartfuture CertiTrack"
+    private String nomPlateforme;
     private String theme = "light";
 
     @Lob
     @Column(columnDefinition = "LONGTEXT")
-    private String logoSociete; // Le logo global en Base64
+    private String logoSociete;
 
 
 
@@ -45,7 +45,7 @@ public class Configuration {
     public void setUserById(Long idUtilisateur) {
         if (idUtilisateur != null) {
             this.user = new Utilisateur();
-            this.user.setIdUtilisateur(idUtilisateur); // Assure-toi que le nom du setter correspond à ton entité Utilisateur
+            this.user.setIdUtilisateur(idUtilisateur);
         }
     }
 }

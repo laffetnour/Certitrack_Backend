@@ -17,7 +17,6 @@ public interface SpecialiteModuleRepository extends JpaRepository<SpecialiteModu
     @Query("SELECT sm FROM SpecialiteModule sm WHERE sm.specialite.idSpecialite = :specId")
     List<SpecialiteModule> findBySpecialiteId(@Param("specId") Long specId);
 
-    // Utilise idSpecialite (pour Specialite) et id (pour ModuleTenant)
     @Query("SELECT COUNT(sm) > 0 FROM SpecialiteModule sm " +
             "WHERE sm.specialite.idSpecialite = :specId " +
             "AND sm.moduleTenant.id = :modId")

@@ -20,10 +20,9 @@ public class JwtService {
 
         return Jwts.builder()
                 .setSubject(username)
-                .claim("role", role) // ✅ IMPORTANT
+                .claim("role", role)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expirationMillis))
-                //.setExpiration(new Date(System.currentTimeMillis() + 90L * 24 * 60 * 60 * 1000))
                 .signWith(key)
                 .compact();
     }

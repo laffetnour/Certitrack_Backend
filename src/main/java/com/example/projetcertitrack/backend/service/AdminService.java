@@ -14,25 +14,25 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 @Service
 @RequiredArgsConstructor
-public class AdminService {
+public class AdminService
+{
     private final UserRepository userRepository;
     private final CandidatRepository candidatRepository;
 
-
-
-    public long countCandidatsByEtablissement(Long idEtablissement) {
-
+    public long countCandidatsByEtablissement(Long idEtablissement)
+    {
         List<Utilisateur> candidats = userRepository.findByRoleAndEtablissement_IdEtab(Role.Candidat, idEtablissement);
         return candidats.size();
     }
 
-    public List<StatDTO> getStatsModules(Long idEtab) {
+    public List<StatDTO> getStatsModules(Long idEtab)
+    {
         return candidatRepository.countInscriptionsByModule(idEtab);
     }
 
-    public List<StatDTO> getStatsSpecialites(Long idEtab) {
+    public List<StatDTO> getStatsSpecialites(Long idEtab)
+    {
         return candidatRepository.countInscriptionsBySpecialite(idEtab);
     }
-
 
 }

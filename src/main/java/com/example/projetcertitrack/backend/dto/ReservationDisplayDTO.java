@@ -7,7 +7,8 @@ import java.time.LocalDateTime;
 
 @Data
 @AllArgsConstructor
-public class ReservationDisplayDTO {
+public class ReservationDisplayDTO
+{
     private Long id;
     private String nomCandidat;
     private String prenomCandidat;

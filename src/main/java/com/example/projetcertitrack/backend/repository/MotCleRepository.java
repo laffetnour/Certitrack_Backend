@@ -8,6 +8,5 @@ import java.util.Optional;
 @Repository
 public interface MotCleRepository extends JpaRepository<MotCle, Long> {
 
-
     Optional<MotCle> findByDescription(String description);
 }

@@ -12,12 +12,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
-public class NotificationService {
+public class NotificationService
+{
     @Autowired
     private NotificationRepository notifRepo;
     @Autowired private UserRepository userRepo;
 
-    public void notifyAllAdminTenants(String titre, String msg) {
+    public void notifyAllAdminTenants(String titre, String msg)
+    {
         List<Utilisateur> admins = userRepo.findByRole(Role.adminTenant);
         admins.forEach(admin -> {
             Notification n = Notification.builder()
@@ -31,7 +33,8 @@ public class NotificationService {
         });
     }
 
-    public void notifyDirecteursByTenant(Long tenantId, String titre, String msg) {
+    public void notifyDirecteursByTenant(Long tenantId, String titre, String msg)
+    {
         List<Utilisateur> directeurs = userRepo.findByRoleAndTenant_IdTenant(Role.directeurEtab, tenantId);
 
         directeurs.forEach(dir -> {
@@ -46,7 +49,8 @@ public class NotificationService {
         });
     }
 
-    private void saveNotif(Utilisateur user, String titre, String msg) {
+    private void saveNotif(Utilisateur user, String titre, String msg)
+    {
         Notification n = Notification.builder()
                 .destinataire(user)
                 .titre(titre)
@@ -57,24 +61,28 @@ public class NotificationService {
         notifRepo.save(n);
     }
 
-    public List<Notification> getUserNotifications(Long userId) {
+    public List<Notification> getUserNotifications(Long userId)
+    {
         return notifRepo.findByDestinataire_IdUtilisateurOrderByDateCreationDesc(userId);
     }
 
-    public void markAsRead(Long notificationId) {
+    public void markAsRead(Long notificationId)
+    {
         notifRepo.findById(notificationId).ifPresent(n -> {
             n.setLu(true);
             notifRepo.save(n);
         });
     }
 
-    public void deleteNotification(Long notificationId) {
+    public void deleteNotification(Long notificationId)
+    {
         if (notifRepo.existsById(notificationId)) {
             notifRepo.deleteById(notificationId);
         }
     }
 
-    public void notifyCandidatSimulateurSuccess(Utilisateur candidat, String nomModule, Double score) {
+    public void notifyCandidatSimulateurSuccess(Utilisateur candidat, String nomModule, Double score)
+    {
         String titre = "Félicitations ! Score simulateur atteint";
         String msg = String.format(
                 "Votre score de simulateur pour le module '%s' est de %.2f. " +
@@ -85,7 +93,8 @@ public class NotificationService {
     }
 
 
-    public void notifyCandidatResultatExamen(Utilisateur candidat, String nomModule, String resultat, Double score) {
+    public void notifyCandidatResultatExamen(Utilisateur candidat, String nomModule, String resultat, Double score)
+    {
         String status = resultat.toUpperCase().equals("PASS") ? "réussi" : "échoué";
         String titre = "Nouveau résultat d'examen disponible";
         String msg = String.format(

@@ -20,16 +20,11 @@ public class ResultatSessionDTO {
     private String specialite;
     private LocalDate dateDebutSession;
     private LocalDate dateFinSession;
-
-    private String module; // 🔥 IMPORTANT
-
+    private String module;
     private Float score;
     private Integer duree;
     private String status;
-
-
     private LocalDateTime datePassageEpreuve;
     private LocalDateTime dateInscription;
-
-    private String session; // pour affichage
+    private String session;
 }

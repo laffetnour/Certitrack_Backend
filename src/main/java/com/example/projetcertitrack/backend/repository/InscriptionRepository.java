@@ -17,33 +17,14 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface InscriptionRepository extends JpaRepository<Inscription, Long> {
+public interface InscriptionRepository extends JpaRepository<Inscription, Long>
+{
     boolean existsByCandidatAndSession(Candidat candidat, Session session);
-    // Dans InscriptionRepository.java
     List<Inscription> findByCandidat_IdUtilisateur(Long userId);
     long countByCandidatIdUtilisateur(Long idCandidat);
 
     boolean existsByCandidatAndSessionAndModuleTenant(Candidat candidat, Session session, ModuleTenant moduleTenant);
 
-    //ajouter
-
-
-   /* @Query("""
-        SELECT i FROM Inscription i
-        JOIN i.session s
-        JOIN i.candidat c
-        WHERE c.tenant.idTenant = :tenantId
-        AND s.etat = com.example.projetcertitrack.backend.entity.EtatSession.cloturee
-        AND (:sessionId IS NULL OR s.id = :sessionId)
-        AND (:dateDebut IS NULL OR s.dateDebut >= :dateDebut)
-        AND (:dateFin IS NULL OR s.dateFin <= :dateFin)
-        """)
-    List<Inscription> findForAdmin(
-            @Param("tenantId") Long tenantId,
-            @Param("sessionId") Long sessionId,
-            @Param("dateDebut") Date dateDebut,
-            @Param("dateFin") Date dateFin
-    );*/
    @Query("""
     SELECT i FROM Inscription i
     JOIN i.session s
@@ -55,7 +36,7 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
 
     AND (:dateDebut IS NULL OR DATE(s.dateDebut) = DATE(:dateDebut))
     AND (:dateFin IS NULL OR DATE(s.dateFin) = DATE(:dateFin))
-""")
+    """)
    List<Inscription> findForAdmin(
            @Param("tenantId") Long tenantId,
            @Param("sessionId") Long sessionId,
@@ -63,8 +44,6 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
            @Param("dateFin") Date dateFin
    );
 
-
-   //ajoutergmetrix
    Optional<Inscription> findByCandidatAndSessionAndModuleTenant(
            Candidat candidat,
            Session session,
@@ -80,7 +59,7 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
     WHERE mt.tenant.idTenant = :tenantId
     GROUP BY mt.module.nom
     ORDER BY COUNT(i) ASC
-""")
+    """)
     List<ModuleStatDTO> findLeastUsedModulesByTenant(
             @Param("tenantId") Long tenantId,
             Pageable pageable

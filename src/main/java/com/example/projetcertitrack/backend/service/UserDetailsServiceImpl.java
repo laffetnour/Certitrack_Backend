@@ -9,42 +9,36 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class UserDetailsServiceImpl implements UserDetailsService {
+public class UserDetailsServiceImpl implements UserDetailsService
+{
 
     private final UserRepository repository;
 
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException
+    {
 
         var user = repository.findByEmailProfessionnel(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé avec : " + username));
 
 
-        if (!user.isStatut()) {
+        if (!user.isStatut())
+        {
             throw new DisabledException("USER_DISABLED");
         }
 
-
         boolean isSuperAdmin = user.getRole().name().equals("superAdmin");
 
-
-        if (!isSuperAdmin && user.getTenant() != null && !user.getTenant().isStatut()) {
+        if (!isSuperAdmin && user.getTenant() != null && !user.getTenant().isStatut())
+        {
             throw new DisabledException("TENANT_DISABLED");
         }
-
 
         boolean isHighLevelAdmin = user.getRole().name().equals("adminTenant") ||
                 user.getRole().name().equals("superAdmin");
 
-        if (!isHighLevelAdmin) {
-
-            /*boolean hasActiveEtab = user.getEtablissements().stream()
-                    .anyMatch(Etablissement::isStatut);
-
-            if (!hasActiveEtab) {
-
-                throw new DisabledException("ETABLISSEMENT_DISABLED");
-            }*/
+        if (!isHighLevelAdmin)
+        {
 
             Etablissement etablissement = user.getEtablissement();
 

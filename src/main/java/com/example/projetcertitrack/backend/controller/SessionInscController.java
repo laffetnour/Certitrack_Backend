@@ -15,52 +15,52 @@ import java.util.List;
 @RequestMapping("/api/session")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "http://localhost:4200")
-public class SessionInscController {
-
+public class SessionInscController
+{
     private final SessionInscService service;
 
     @GetMapping("/modules/{userId}")
-    public List<ModuleTenant> getModules(@PathVariable Long userId) {
+    public List<ModuleTenant> getModules(@PathVariable Long userId)
+    {
         return service.getModules(userId);
     }
 
     @GetMapping("/my/{userId}")
-    public List<Session> getMy(@PathVariable Long userId) {
+    public List<Session> getMy(@PathVariable Long userId)
+    {
         return service.getMySessions(userId);
     }
 
     @GetMapping("/module/{id}")
-    public List<Session> getByModule(@PathVariable Long id) {
+    public List<Session> getByModule(@PathVariable Long id)
+    {
         return service.getByModule(id);
     }
 
-    /*@PostMapping("/add/{moduleId}/{userId}")
-    public Session add(@PathVariable Long moduleId,
-                       @PathVariable Long userId,
-                       @RequestBody Session s) {
-        return service.addSession(moduleId, s, userId);
-    }*/
-
     @PostMapping("/add/{userId}")
-    public Session add(@RequestParam List<Long> moduleIds, // Liste passée en paramètres ou dans un DTO
+    public Session add(@RequestParam List<Long> moduleIds,
                        @PathVariable Long userId,
-                       @RequestBody Session s) {
+                       @RequestBody Session s)
+    {
         return service.addSession(moduleIds, s, userId);
     }
 
     @PutMapping("/update/{id}/{userId}")
     public ResponseEntity<?> update(@PathVariable Long id,
                                     @PathVariable Long userId,
-                                    @RequestBody SessionInscDTO dto) { // 🔥 Utilise le DTO ici
-        try {
-            // On passe le DTO au service au lieu de l'entité Session
+                                    @RequestBody SessionInscDTO dto)
+    {
+        try
+        {
             Session updatedSession = service.updateSession(id, dto, userId);
             return ResponseEntity.ok(updatedSession);
-        } catch (RuntimeException e) {
-            // Erreur métier (ex: session non trouvée, conflit de date)
+        }
+        catch (RuntimeException e)
+        {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-        } catch (Exception e) {
-            // Erreur technique imprévue
+        }
+        catch (Exception e)
+        {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
@@ -68,7 +68,8 @@ public class SessionInscController {
 
     @DeleteMapping("/{id}/{userId}")
     public void delete(@PathVariable Long id,
-                       @PathVariable Long userId) {
+                       @PathVariable Long userId)
+    {
         service.deleteSession(id, userId);
     }
 }

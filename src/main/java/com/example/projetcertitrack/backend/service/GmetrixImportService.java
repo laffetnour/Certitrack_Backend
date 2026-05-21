@@ -17,9 +17,9 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
-public class GmetrixImportService {
+public class GmetrixImportService
+{
 
-    private final CandidatRepository candidatRepo;
     private final UserRepository userRepository;
     private final InscriptionRepository inscriptionRepo;
     private final ScoreGMetrixRepository scoreRepo;
@@ -27,14 +27,14 @@ public class GmetrixImportService {
     private final NotificationService notificationService;
 
     @Transactional
-    public ImportGmetrixResult importExcel(MultipartFile file, Long etabId) throws Exception {
+    public ImportGmetrixResult importExcel(MultipartFile file, Long etabId) throws Exception
+    {
 
         Etablissement etab = etablissementRepo.findById(etabId)
                 .orElseThrow(() -> new RuntimeException("Établissement introuvable"));
 
         Workbook workbook = new XSSFWorkbook(file.getInputStream());
         Sheet sheet = workbook.getSheetAt(0);
-
 
         SimpleDateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss a");
 
@@ -45,25 +45,29 @@ public class GmetrixImportService {
         int errors = 0;
 
         Map<String, Integer> countsInFile = new HashMap<>();
-        for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+        for (int i = 1; i <= sheet.getLastRowNum(); i++)
+        {
             Row row = sheet.getRow(i);
             if (row == null) continue;
 
             String testName = getCell(row.getCell(1));
             String email = getCell(row.getCell(5)).toLowerCase();
 
-            if (!email.isEmpty() && !testName.isEmpty()) {
+            if (!email.isEmpty() && !testName.isEmpty())
+            {
                 String key = email + "|" + testName.toLowerCase();
                 countsInFile.put(key, countsInFile.getOrDefault(key, 0) + 1);
             }
         }
 
-        for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+        for (int i = 1; i <= sheet.getLastRowNum(); i++)
+        {
 
             Row row = sheet.getRow(i);
             if (row == null) continue;
 
-            try {
+            try
+            {
                 String testName = getCell(row.getCell(1));
                 String email = getCell(row.getCell(5));
                 String dateStr = getCell(row.getCell(6));
@@ -74,22 +78,23 @@ public class GmetrixImportService {
                 String code = getCell(row.getCell(11));
                 String duration = getCell(row.getCell(12));
 
-                // 1. VERIFICATION MODE TRAINING
-                if ("Training".equalsIgnoreCase(mode)) {
+                if ("Training".equalsIgnoreCase(mode))
+                {
                     errors++;
                     result.getErrorLines().add("Ligne " + (i) + " : est en mode training (Import refusé)");
                     continue;
                 }
 
-                // 2. VERIFICATION DOUBLON DANS LE FICHIER
                 String key = email.toLowerCase() + "|" + testName.toLowerCase();
-                if (countsInFile.getOrDefault(key, 0) > 1) {
+                if (countsInFile.getOrDefault(key, 0) > 1)
+                {
                     errors++;
                     result.getErrorLines().add("Ligne " + i + " : il y a doublon pour le candidat " + email + " dans le module " + testName + " (Présent plusieurs fois dans le fichier).");
                     continue;
                 }
 
-                if (email == null || email.trim().isEmpty()) {
+                if (email == null || email.trim().isEmpty())
+                {
                     errors++;
                     result.getErrorLines().add("Ligne " + i + " : email vide");
                     continue;
@@ -98,25 +103,26 @@ public class GmetrixImportService {
                 Utilisateur user = userRepository.findByEmailProfessionnel(email)
                         .orElse(null);
 
-                if (user == null) {
+                if (user == null)
+                {
                     errors++;
                     result.getErrorLines().add("Ligne " + i + " : utilisateur introuvable (" + email + ")");
                     continue;
                 }
 
-                if (!(user instanceof Candidat candidat)) {
+                if (!(user instanceof Candidat candidat))
+                {
                     errors++;
                     result.getErrorLines().add("Ligne " + i + " : cet utilisateur n'est pas un candidat (" + email + ")");
                     continue;
                 }
 
-
-
                 boolean belongsToEtab =
                         candidat.getEtablissement() != null &&
                                 candidat.getEtablissement().getIdEtab().equals(etabId);
 
-                if (!belongsToEtab) {
+                if (!belongsToEtab)
+                {
                     errors++;
                     result.getErrorLines().add("Ligne " + i + " : le candidat " + email + " n'appartient pas à cet établissement.");
                     continue;
@@ -129,7 +135,8 @@ public class GmetrixImportService {
                         .findFirst()
                         .orElse(null);
 
-                if (inscriptionCible == null) {
+                if (inscriptionCible == null)
+                {
                     errors++;
                     result.getErrorLines().add("Ligne " + (i + 1) + " : aucune inscription trouvée pour le candidat " + email + " au module " + testName);
                     continue;
@@ -157,23 +164,29 @@ public class GmetrixImportService {
                 scoreRepo.save(entity);
 
 
-                try {
+                try
+                {
                     Integer seuil = inscriptionCible.getModuleTenant().getSeuilScore();
 
-                    if (seuil != null && scoreVal >= seuil) {
+                    if (seuil != null && scoreVal >= seuil)
+                    {
                         notificationService.notifyCandidatSimulateurSuccess(
                                 candidat,
                                 inscriptionCible.getModuleTenant().getModule().getNom(),
                                 (double) scoreVal
                         );
                     }
-                } catch (Exception e) {
+                }
+                catch (Exception e)
+                {
                     System.err.println("Erreur lors de l'envoi de la notification : " + e.getMessage());
                 }
 
                 success++;
 
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 errors++;
                 result.getErrorLines().add("Ligne " + i + " : " + e.getMessage());
                 e.printStackTrace();
@@ -188,10 +201,12 @@ public class GmetrixImportService {
         return result;
     }
 
-    private String getCell(Cell cell) {
+    private String getCell(Cell cell)
+    {
         if (cell == null) return "";
 
-        if (cell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(cell)) {
+        if (cell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(cell))
+        {
             SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss a");
             return sdf.format(cell.getDateCellValue());
         }
@@ -200,26 +215,34 @@ public class GmetrixImportService {
         return cell.getStringCellValue().trim();
     }
 
-    private float parsePercent(Cell cell) {
+    private float parsePercent(Cell cell)
+    {
         if (cell == null) return 0f;
-        try {
+        try
+        {
             if (cell.getCellType() == CellType.NUMERIC)
                 return (float) cell.getNumericCellValue() * 100;
 
             return Float.parseFloat(cell.getStringCellValue().replace("%", ""));
-        } catch (Exception e) {
+        }
+        catch (Exception e)
+        {
             return 0f;
         }
     }
 
-    private float parseNumeric(Cell cell) {
+    private float parseNumeric(Cell cell)
+    {
         if (cell == null) return 0f;
-        try {
+        try
+        {
             if (cell.getCellType() == CellType.NUMERIC)
                 return (float) cell.getNumericCellValue();
 
             return Float.parseFloat(cell.getStringCellValue());
-        } catch (Exception e) {
+        }
+        catch (Exception e)
+        {
             return 0f;
         }
     }

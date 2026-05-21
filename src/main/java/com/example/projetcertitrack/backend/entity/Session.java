@@ -37,13 +37,11 @@ public class Session {
     @PrePersist
     @PreUpdate
     public void updateEtat() {
-        // Si les dates sont nulles à ce stade, on ne fait rien pour éviter le crash
         if (this.dateDebut == null || this.dateFin == null) {
             return;
         }
 
         Date today = new Date();
-        // On compare sans les millisecondes pour éviter les bugs de précision
         if (today.before(this.dateDebut)) {
             this.etat = EtatSession.planifiee;
         } else if (today.after(this.dateFin)) {

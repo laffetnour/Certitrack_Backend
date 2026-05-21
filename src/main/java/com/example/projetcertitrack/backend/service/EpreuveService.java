@@ -23,7 +23,7 @@ public class EpreuveService {
 
 
     @Transactional
-    public Epreuve genererEpreuve(Long sessionId, Long moduleTenantId, String email) { // 🔥 Ajout de moduleTenantId
+    public Epreuve genererEpreuve(Long sessionId, Long moduleTenantId, String email) {
 
         Candidat candidat = candidatRepository.findByEmailProfessionnel(email)
                 .orElseThrow(() -> new RuntimeException("Candidat introuvable"));
@@ -31,16 +31,14 @@ public class EpreuveService {
         Session session = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("Session introuvable"));
 
-        // 🔥 Récupération du ModuleTenant spécifique choisi pour le test
         ModuleTenant mt = moduleTenantRepository.findById(moduleTenantId)
                 .orElseThrow(() -> new RuntimeException("Module spécifique introuvable"));
 
-        // 🔥 Mise à jour de la vérification : On vérifie si l'épreuve existe pour ce module précis
-        if (epreuveRepository.existsByCandidatAndSessionAndModuleTenant(candidat, session, mt)) {
+        if (epreuveRepository.existsByCandidatAndSessionAndModuleTenant(candidat, session, mt))
+        {
             throw new RuntimeException("Vous avez déjà passé le test pour ce module");
         }
 
-        // On récupère le module métier
         Module module = mt.getModule();
 
         List<BdQuestion> techniques = questionRepository
@@ -52,11 +50,12 @@ public class EpreuveService {
         List<BdQuestion> comportementales =
                 questionRepository.findByNatureAndStatutTrue(NatureQuestion.comportementale);
 
-        // On utilise les quotas définis dans la session (ou mt si tu as des quotas par module)
-        if (techniques.size() < session.getNbreQuestionTechnique()) {
+        if (techniques.size() < session.getNbreQuestionTechnique())
+        {
             throw new RuntimeException("Pas assez de questions techniques pour le module : " + module.getNom());
         }
-        if (comportementales.size() < 9) {
+        if (comportementales.size() < 9)
+        {
             throw new RuntimeException("Pas assez de questions comportementales (9 requises)");
         }
 
@@ -72,10 +71,8 @@ public class EpreuveService {
         Epreuve epreuve = Epreuve.builder()
                 .candidat(candidat)
                 .session(session)
-                .moduleTenant(mt) // 🔥 On lie l'épreuve au module spécifique
+                .moduleTenant(mt)
                 .dhEpreuve(new Date())
-                //.duree(session.getDureeMax())
-                //.duree(session.getDureeMax())
                 .duree(session.getDureeMax())
                 .score(0f)
                 .questions(new ArrayList<>())
@@ -97,15 +94,16 @@ public class EpreuveService {
 
 
     @Transactional
-    public Epreuve validerEtCalculerScore(Long epreuveId, List<Long> reponseIds,@RequestParam int dureeSecondes) {
+    public Epreuve validerEtCalculerScore(Long epreuveId, List<Long> reponseIds,@RequestParam int dureeSecondes)
+    {
         Epreuve epreuve = epreuveRepository.findById(epreuveId)
                 .orElseThrow(() -> new RuntimeException("Épreuve introuvable"));
 
         epreuve.setDuree(dureeSecondes );
-
         epreuve.getChoix().clear();
 
-        for (Long rId : reponseIds) {
+        for (Long rId : reponseIds)
+        {
             BdReponse rep = reponseRepository.findById(rId)
                     .orElseThrow(() -> new RuntimeException("Réponse introuvable : " + rId));
 
@@ -117,10 +115,12 @@ public class EpreuveService {
         }
 
         float noteTechnique = 0f;
-        for (QuestionEpreuve qe : epreuve.getQuestions()) {
+        for (QuestionEpreuve qe : epreuve.getQuestions())
+        {
             BdQuestion question = qe.getQuestion();
 
-            if (question.getNature() == NatureQuestion.technique) {
+            if (question.getNature() == NatureQuestion.technique)
+            {
                 List<Long> bonnesReponses = question.getReponses().stream()
                         .filter(r -> r.getScore() > 0)
                         .map(BdReponse::getIdReponse)
@@ -131,7 +131,8 @@ public class EpreuveService {
                                 .anyMatch(r -> r.getIdReponse().equals(id)))
                         .sorted().toList();
 
-                if (!bonnesReponses.isEmpty() && bonnesReponses.equals(choisies)) {
+                if (!bonnesReponses.isEmpty() && bonnesReponses.equals(choisies))
+                {
                     noteTechnique += (question.getNote() != null) ? question.getNote() : 1.0f;
                 }
             }
@@ -144,38 +145,40 @@ public class EpreuveService {
 
         float se = (pointsEngagement / 9f) * 10f;
 
-
-
         int impact = 0;
 
-        if (se >= 8.0f) {
-            // 8 à 10
+        if (se >= 8.0f)
+        {
             impact = 5;
-        } else if (se >= 6.0f) {
-            // 6 à <8
+        }
+        else if (se >= 6.0f)
+        {
             impact = 3;
-        } else if (se >= 4.0f) {
-            // 4 à <6
+        }
+        else if (se >= 4.0f)
+        {
             impact = 1;
-        } else if (se >= 2.0f) {
-            // 2 à <4
+        }
+        else if (se >= 2.0f)
+        {
             impact = 0;
-        } else {
-            // < 2
+        }
+        else
+        {
             impact = -2;
         }
 
-        //epreuve.setScore(noteTechnique + impact);
         float scoreFinal = noteTechnique + impact;
         epreuve.setScore(scoreFinal);
 
-        // seuil = 7.5
-        if (scoreFinal >= 7.5f) {
+        if (scoreFinal >= 7.5f)
+        {
             epreuve.setStatus(StatusEpreuve.PASSED);
-        } else {
+        }
+        else
+        {
             epreuve.setStatus(StatusEpreuve.FAILED);
         }
-
 
         return epreuveRepository.save(epreuve);
     }

@@ -11,22 +11,15 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface ModuleTenantRepository extends JpaRepository<ModuleTenant, Long> {
+public interface ModuleTenantRepository extends JpaRepository<ModuleTenant, Long>
+{
 
-    // Vérifie si la liaison existe déjà en base
     @Query("SELECT COUNT(mt) > 0 FROM ModuleTenant mt WHERE mt.tenant.idTenant = :tId AND mt.module.idModule = :mId")
     boolean existsByTenantAndModule(@Param("tId") Long tenantId, @Param("mId") Long moduleId);
 
-    // Récupère tous les modules d'un tenant
     @Query("SELECT mt FROM ModuleTenant mt WHERE mt.tenant.idTenant = :tId")
     List<ModuleTenant> findByTenantId(@Param("tId") Long tenantId);
 
-   /* @Modifying
-    @Transactional
-    @Query("DELETE FROM ModuleTenant mt WHERE mt.id = :id")
-    void forceDeleteById(@Param("id") Long id);*/
-
-    //ajouter
     @Query("SELECT mt FROM ModuleTenant mt WHERE mt.tenant.idTenant = :tId AND mt.estActif = true")
     List<ModuleTenant> findActiveByTenantId(@Param("tId") Long tenantId);
 
@@ -34,13 +27,11 @@ public interface ModuleTenantRepository extends JpaRepository<ModuleTenant, Long
     @Query("SELECT mt FROM ModuleTenant mt WHERE mt.tenant.idTenant = :tId AND mt.estActif = true AND mt.avecTest = true")
     List<ModuleTenant> findActiveWithTest(@Param("tId") Long tenantId);
 
-    // Dans ModuleTenantRepository.java
     @Query("SELECT mt FROM ModuleTenant mt " +
-            "LEFT JOIN FETCH mt.specialiteModules sm " + // On force la récupération des liaisons
-            "LEFT JOIN FETCH sm.specialite " +           // On force la récupération du nom de la spécialité
+            "LEFT JOIN FETCH mt.specialiteModules sm " +
+            "LEFT JOIN FETCH sm.specialite " +
             "WHERE mt.tenant.idTenant = :tenantId")
     List<ModuleTenant> findByTenantIdWithSpecs(@Param("tenantId") Long tenantId);
-
 
     List<ModuleTenant> findByTenant(Tenant tenant);
 

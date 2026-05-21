@@ -21,18 +21,19 @@ public class AdminTenantService {
     private final EtablissementRepository etablissementRepository;
     private final PasswordEncoder passwordEncoder;
 
+    public Utilisateur createDirecteur(CreateUserRequest request, Tenant tenant)
+    {
 
-    public Utilisateur createDirecteur(CreateUserRequest request, Tenant tenant) {
-
-        if (userRepository.existsByEmailProfessionnel(request.getUsername())) {
+        if (userRepository.existsByEmailProfessionnel(request.getUsername()))
+        {
             throw new RuntimeException("Email déjà utilisé");
         }
 
         Etablissement etab = etablissementRepository.findById(request.getEtablissementId())
                 .orElseThrow(() -> new RuntimeException("Etablissement non trouvé"));
 
-
-        if (!etab.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
+        if (!etab.getTenant().getIdTenant().equals(tenant.getIdTenant()))
+        {
             throw new RuntimeException("Accès interdit à cet établissement");
         }
 
@@ -45,7 +46,6 @@ public class AdminTenantService {
                 .role(Role.directeurEtab)
                 .statut(true)
                 .tenant(tenant)
-                //.etablissements(List.of(etab))
                 .etablissement(etab)
                 .build();
 
@@ -53,7 +53,8 @@ public class AdminTenantService {
     }
 
 
-    public List<Utilisateur> getDirecteurs(Tenant tenant) {
+    public List<Utilisateur> getDirecteurs(Tenant tenant)
+    {
         return userRepository.findByRoleAndTenant_IdTenant(
                 Role.directeurEtab,
                 tenant.getIdTenant()
@@ -61,12 +62,14 @@ public class AdminTenantService {
     }
 
 
-    public Utilisateur updateDirecteur(Long id, UpdateUserRequest request, Tenant tenant) {
+    public Utilisateur updateDirecteur(Long id, UpdateUserRequest request, Tenant tenant)
+    {
 
         Utilisateur user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Directeur non trouvé"));
 
-        if (!user.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
+        if (!user.getTenant().getIdTenant().equals(tenant.getIdTenant()))
+        {
             throw new RuntimeException("Accès refusé");
         }
 
@@ -80,7 +83,8 @@ public class AdminTenantService {
 
 
 
-    public Utilisateur toggleStatus(Long id, Tenant tenant) {
+    public Utilisateur toggleStatus(Long id, Tenant tenant)
+    {
 
         Utilisateur user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Directeur non trouvé"));
@@ -92,13 +96,14 @@ public class AdminTenantService {
         boolean newStatus = !user.isStatut();
         user.setStatut(newStatus);
 
-        Utilisateur saved = userRepository.saveAndFlush(user); // 🔥 IMPORTANT
+        Utilisateur saved = userRepository.saveAndFlush(user);
 
         return saved;
     }
 
 
-    public void deleteDirecteur(Long id, Tenant tenant) {
+    public void deleteDirecteur(Long id, Tenant tenant)
+    {
 
         Utilisateur user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Directeur non trouvé"));
@@ -109,11 +114,13 @@ public class AdminTenantService {
 
         userRepository.delete(user);
     }
-    public void deleteMultiple(List<Long> ids, Tenant tenant) {
+    public void deleteMultiple(List<Long> ids, Tenant tenant)
+    {
         List<Utilisateur> users = userRepository.findAllById(ids);
 
         users.forEach(u -> {
-            if (!u.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
+            if (!u.getTenant().getIdTenant().equals(tenant.getIdTenant()))
+            {
                 throw new RuntimeException("Accès refusé");
             }
         });
@@ -121,9 +128,9 @@ public class AdminTenantService {
         userRepository.deleteAll(users);
     }
 
-    public void activateMultiple(List<Long> ids, Tenant tenant) {
+    public void activateMultiple(List<Long> ids, Tenant tenant)
+    {
         List<Utilisateur> users = userRepository.findAllById(ids);
-
         users.forEach(u -> {
             u.setStatut(true);
         });
@@ -131,9 +138,9 @@ public class AdminTenantService {
         userRepository.saveAllAndFlush(users);
     }
 
-    public void deactivateMultiple(List<Long> ids, Tenant tenant) {
+    public void deactivateMultiple(List<Long> ids, Tenant tenant)
+    {
         List<Utilisateur> users = userRepository.findAllById(ids);
-
         users.forEach(u -> {
             u.setStatut(false);
         });

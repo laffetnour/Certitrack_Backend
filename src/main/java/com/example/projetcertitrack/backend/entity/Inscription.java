@@ -16,7 +16,6 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(uniqueConstraints = {
-        // Un candidat s'inscrit à un module spécifique au sein d'une session
         @UniqueConstraint(columnNames = {"candidat_id", "session_id", "module_tenant_id"})
 })
 public class Inscription {
@@ -40,14 +39,10 @@ public class Inscription {
     @JoinColumn(name = "module_tenant_id")
     private ModuleTenant moduleTenant;;
 
-    //ajouter gmetrix
-    /*@OneToMany(mappedBy = "inscription", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ScoreGMetrix> scoresGmetrix;*/
     @OneToMany(mappedBy = "inscription")
     @JsonIgnore
     private List<ScoreGMetrix> scoresGmetrix;
 
-    // 🔥 AJOUT IMPORTANT
     @OneToOne(mappedBy = "inscription", cascade = CascadeType.ALL)
     private ReservationExamen reservationExamen;
 }

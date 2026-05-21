@@ -27,7 +27,8 @@ import java.util.List;
 @RequestMapping("/api/admin/gmetrix")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "http://localhost:4200")
-public class GmetrixController {
+public class GmetrixController
+{
 
     private final GmetrixImportService service;
     private final ScoreGMetrixRepository repo;
@@ -37,36 +38,42 @@ public class GmetrixController {
     private final EtablissementRepository etablissementRepository;
 
 
-    private Utilisateur getCurrentAuthenticatedUser() {
+    private Utilisateur getCurrentAuthenticatedUser()
+    {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmailProfessionnel(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
     }
-    private Long resolveEtabId(Long paramEtabId) {
+    private Long resolveEtabId(Long paramEtabId)
+    {
         Utilisateur currentUser = getCurrentAuthenticatedUser();
         boolean isAdminTenant = currentUser.getRole().equals(Role.adminTenant);
         boolean isDirecteur = currentUser.getRole().equals(Role.directeurEtab);
 
         boolean isSuperAdmin = currentUser.getRole().equals(Role.superAdmin);
 
-        if (paramEtabId != null) {
-            if (isSuperAdmin) {
-
+        if (paramEtabId != null)
+        {
+            if (isSuperAdmin)
+            {
                 return paramEtabId;
             }
-            if (isAdminTenant) {
+            if (isAdminTenant)
+            {
                 boolean belongsToTenant = etablissementRepository.existsByIdEtabAndTenant_IdTenant(
                         paramEtabId,
                         currentUser.getTenant().getIdTenant()
                 );
 
-                if (!belongsToTenant) {
+                if (!belongsToTenant)
+                {
                     throw new AccessDeniedException("Sécurité : Cet établissement ne fait pas partie de votre organisation.");
                 }
                 return paramEtabId;
             }
 
-            if (isDirecteur) {
+            if (isDirecteur)
+            {
 
                 return directeurService.getCurrentEtablissement().getIdEtab();
             }
@@ -75,33 +82,24 @@ public class GmetrixController {
         return directeurService.getCurrentEtablissement().getIdEtab();
     }
 
-
-
-    /*@PostMapping("/import")
-    public ResponseEntity<?> importFile(@RequestParam("file") MultipartFile file) {
-        try {
-            ImportGmetrixResult result = service.importExcel(file);
-            return ResponseEntity.ok(result);
-
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Erreur globale : " + e.getMessage());
-        }
-    }*/
-
     @PostMapping("/import")
     public ResponseEntity<?> importFile(
             @RequestParam("file") MultipartFile file,
-            @RequestParam(required = false) Long etabId) { // Ajout du paramètre etabId
-        try {
+            @RequestParam(required = false) Long etabId)
+    {
+        try
+        {
             Long idToUse = resolveEtabId(etabId);
-
             ImportGmetrixResult result = service.importExcel(file, idToUse);
-
             return ResponseEntity.ok(result);
 
-        } catch (AccessDeniedException e) {
+        }
+        catch (AccessDeniedException e)
+        {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
-        } catch (Exception e) {
+        }
+        catch (Exception e)
+        {
             return ResponseEntity.badRequest().body("Erreur globale lors de l'import : " + e.getMessage());
         }
     }
@@ -111,20 +109,14 @@ public class GmetrixController {
             @RequestParam(required = false) Long sessionId,
             @RequestParam(required = false) Long candidatId,
             @RequestParam(required = false) String classroom,
-            @RequestParam(required = false) Long etabId) {
-
+            @RequestParam(required = false) Long etabId)
+    {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
-
         Utilisateur admin = userRepository.findByEmailProfessionnel(email)
                 .orElseThrow(() -> new RuntimeException("Admin non trouvé"));
 
         Long idToUse = resolveEtabId(etabId);
         List<Long> etablissementIds = Collections.singletonList(idToUse);
-
-        /*List<Long> etablissementIds = admin.getEtablissements()
-                .stream()
-                .map(Etablissement::getIdEtab)
-                .toList();*/
 
         return ResponseEntity.ok(
                 repo.filterDTO(etablissementIds, sessionId, candidatId, classroom)
@@ -132,8 +124,10 @@ public class GmetrixController {
     }
 
     @GetMapping("/scores/by-session-name")
-    public ResponseEntity<?> getBySessionName(@RequestParam String sessionName,@RequestParam(required = false) Long etabId) {
-
+    public ResponseEntity<?> getBySessionName(
+            @RequestParam String sessionName,
+            @RequestParam(required = false) Long etabId)
+    {
         Long idToUse = resolveEtabId(etabId);
         Etablissement etab = etablissementRepository.findById(idToUse)
                 .orElseThrow(() -> new RuntimeException("Établissement introuvable"));
@@ -142,27 +136,13 @@ public class GmetrixController {
     }
 
     @GetMapping("/sessions")
-    public ResponseEntity<?> getSessionsForTenant(@RequestParam(required = false) Long etabId) {
-
-        String email = SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getName();
-
-        /*Utilisateur admin = userRepository.findByEmailProfessionnel(email)
-                .orElseThrow(() -> new RuntimeException("Admin non trouvé"));*/
-
+    public ResponseEntity<?> getSessionsForTenant(@RequestParam(required = false) Long etabId)
+    {
         Long idToUse = resolveEtabId(etabId);
         Etablissement etab = etablissementRepository.findById(idToUse)
                 .orElseThrow(() -> new RuntimeException("Établissement introuvable"));
-
-        //Etablissement etab = admin.getEtablissements().get(0);
-
         Long tenantId = etab.getTenant().getIdTenant();
 
-        /*return ResponseEntity.ok(
-                sessionRepository.findByTenantId(tenantId)
-        );*/
         return ResponseEntity.ok(
                 sessionRepository.findSessionsByTenantAndEtat(
                         tenantId,

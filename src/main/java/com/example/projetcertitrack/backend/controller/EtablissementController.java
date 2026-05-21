@@ -17,38 +17,32 @@ import java.util.List;
 @RequestMapping("/api/etablissements")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "http://localhost:4200")
-public class EtablissementController {
+public class EtablissementController
+{
 
     private final EtablissementRepository repository;
     private final SpecialiteRepository specialiteRepository;
-
-   /* @GetMapping
-
-    public List<Etablissement> getAll() {
-        return repository.findActiveEtablissementsWithActiveTenant();
-    }*/
-
-
-    private final UserRepository userRepository; // Ajoutez ceci
+    private final UserRepository userRepository;
 
     @GetMapping("/public/all")
-    public List<Etablissement> getAllPublic() {
+    public List<Etablissement> getAllPublic()
+    {
         return repository.findAll();
     }
 
     @GetMapping
-    public List<Etablissement> getAll() {
-        // Récupérer l'utilisateur connecté
+    public List<Etablissement> getAll()
+    {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         Utilisateur user = userRepository.findByEmailProfessionnel(auth.getName())
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
-        // Retourner uniquement les établissements du tenant de l'utilisateur
         return repository.findActiveByTenant(user.getTenant().getIdTenant());
     }
 
     @GetMapping("/{id}/specialites")
-    public List<Specialite> getSpecialitesByEtablissement(@PathVariable Long id) {
+    public List<Specialite> getSpecialitesByEtablissement(@PathVariable Long id)
+    {
 
         return specialiteRepository.findByEtablissements_IdEtab(id);
 

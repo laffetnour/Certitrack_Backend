@@ -21,14 +21,8 @@ public class EtablissementService {
 
     private final EtablissementRepository repository;
 
-
-
-    public List<Etablissement> getAll(Tenant tenant) {
-        return repository.findByTenant_IdTenant(tenant.getIdTenant());
-    }
-
-
-    public Etablissement create(Etablissement etab, Tenant tenant) {
+    public Etablissement create(Etablissement etab, Tenant tenant)
+    {
         etab.setIdEtab(null);
         etab.setTenant(tenant);
         etab.setStatut(true);
@@ -37,34 +31,25 @@ public class EtablissementService {
     }
 
 
-    public Etablissement update(Long id, Etablissement data, Tenant tenant) {
+    public Etablissement update(Long id, Etablissement data, Tenant tenant)
+    {
         Etablissement etab = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Etablissement non trouvé"));
 
-        if (!etab.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
+        if (!etab.getTenant().getIdTenant().equals(tenant.getIdTenant()))
+        {
             throw new RuntimeException("Accès refusé");
         }
 
         etab.setNom(data.getNom());
         etab.setAdresse(data.getAdresse());
 
-
         return repository.saveAndFlush(etab);
     }
 
 
-    /*public void delete(Long id, Tenant tenant) {
-        Etablissement etab = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Etablissement non trouvé"));
-
-        if (!etab.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
-            throw new RuntimeException("Accès refusé");
-        }
-
-        repository.delete(etab);
-    }*/
-
-    public void delete(Long id, Tenant tenant) {
+    public void delete(Long id, Tenant tenant)
+    {
 
         Etablissement etab = repository.findById(id)
                 .orElseThrow(() ->
@@ -74,7 +59,8 @@ public class EtablissementService {
                         )
                 );
 
-        if (!etab.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
+        if (!etab.getTenant().getIdTenant().equals(tenant.getIdTenant()))
+        {
 
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -91,21 +77,25 @@ public class EtablissementService {
         boolean hasSpecialites =
                 repository.existsByIdEtabAndSpecialitesIsNotEmpty(id);
 
-        if (hasUsers || hasSessions || hasSpecialites) {
+        if (hasUsers || hasSessions || hasSpecialites)
+        {
 
             StringBuilder message = new StringBuilder(
                     "Impossible de supprimer cet établissement car il contient : "
             );
 
-            if (hasUsers) {
+            if (hasUsers)
+            {
                 message.append("des utilisateurs, ");
             }
 
-            if (hasSessions) {
+            if (hasSessions)
+            {
                 message.append("des sessions d'examen, ");
             }
 
-            if (hasSpecialites) {
+            if (hasSpecialites)
+            {
                 message.append("des spécialités, ");
             }
 
@@ -120,25 +110,28 @@ public class EtablissementService {
 
 
     @Transactional
-    public Etablissement toggleStatus(Long id, Tenant tenant) {
+    public Etablissement toggleStatus(Long id, Tenant tenant)
+    {
         Etablissement etab = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Etablissement non trouvé"));
 
-        if (!etab.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
+        if (!etab.getTenant().getIdTenant().equals(tenant.getIdTenant()))
+        {
             throw new RuntimeException("Accès refusé : Cet établissement ne vous appartient pas");
         }
 
         etab.setStatut(!etab.isStatut());
-
-
         return repository.save(etab);
     }
 
     @Transactional
-    public void activateMultiple(List<Long> ids, Tenant tenant) {
+    public void activateMultiple(List<Long> ids, Tenant tenant)
+    {
         List<Etablissement> list = repository.findAllById(ids);
-        for (Etablissement e : list) {
-            if (e.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
+        for (Etablissement e : list)
+        {
+            if (e.getTenant().getIdTenant().equals(tenant.getIdTenant()))
+            {
                 e.setStatut(true);
             }
         }
@@ -146,10 +139,13 @@ public class EtablissementService {
     }
 
     @Transactional
-    public void deactivateMultiple(List<Long> ids, Tenant tenant) {
+    public void deactivateMultiple(List<Long> ids, Tenant tenant)
+    {
         List<Etablissement> list = repository.findAllById(ids);
-        for (Etablissement e : list) {
-            if (e.getTenant().getIdTenant().equals(tenant.getIdTenant())) {
+        for (Etablissement e : list)
+        {
+            if (e.getTenant().getIdTenant().equals(tenant.getIdTenant()))
+            {
                 e.setStatut(false);
 
             }

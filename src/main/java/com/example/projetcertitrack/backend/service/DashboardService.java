@@ -12,15 +12,18 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-public class DashboardService {
+public class DashboardService
+{
 
     @Autowired
     private ModuleRepository moduleRepository;
 
-    public List<Map<String, Object>> getLeastPopularModules() {
+    public List<Map<String, Object>> getLeastPopularModules()
+    {
         List<Object[]> results = moduleRepository.findBottom5Modules(PageRequest.of(0, 5));
 
-        return results.stream().map(result -> {
+        return results.stream().map(result ->
+        {
             Module module = (Module) result[0];
             Long count = (Long) result[1];
 
