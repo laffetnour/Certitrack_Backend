@@ -10,7 +10,7 @@ import java.util.List;
 @Entity
 @EqualsAndHashCode(callSuper = true)
 public class Candidat extends Utilisateur{
-    private Integer nbreEpreuve ;
+
     private String identifiantSpecifique;
 
     @OneToMany(mappedBy = "candidat", cascade = CascadeType.ALL)

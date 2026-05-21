@@ -127,7 +127,7 @@ public class AdminController {
         candidat.setEtablissement(etab);
         candidat.setTenant(etab.getTenant());
         candidat.setIdentifiantSpecifique(request.getIdentifiantSpecifique());
-        candidat.setNbreEpreuve(0);
+
 
         Candidat savedCandidat = candidatRepository.save(candidat);
 
@@ -146,7 +146,7 @@ public class AdminController {
                     candidat.setEmailProfessionnel(request.getUsername());
                     candidat.setDateNais(request.getDateNais());
                     candidat.setIdentifiantSpecifique(request.getIdentifiantSpecifique());
-                    candidat.setNbreEpreuve(request.getNbreEpreuve());
+
                     candidat.setStatut(true);
 
                     if (request.getSpecialiteId() != null) {

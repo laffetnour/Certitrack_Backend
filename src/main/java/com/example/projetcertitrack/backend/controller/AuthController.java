@@ -90,7 +90,7 @@ public class AuthController {
         candidat.setSpecialite(specialite);
         candidat.setTenant(etab.getTenant());
         candidat.setIdentifiantSpecifique(request.getIdentifiantSpecifique());
-        candidat.setNbreEpreuve(0);
+
         typeContact type = new typeContact();
         type.setNumTel(request.getNumTel());
         type.setEmailPersonnel(request.getEmailPersonnel());
