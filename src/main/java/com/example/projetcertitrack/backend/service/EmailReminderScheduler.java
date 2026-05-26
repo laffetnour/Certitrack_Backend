@@ -7,6 +7,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -17,34 +18,30 @@ public class EmailReminderScheduler
     private final ReservationExamenRepository reservationRepo;
     private final EmailService emailService;
 
-    @Scheduled(cron = "0 0 * * * *")
+    @Scheduled(cron = "0 * * * * *")
     public void sendReminders()
     {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
         List<ReservationExamen> reservations = reservationRepo.findAllReservations();
 
         for (ReservationExamen r : reservations)
         {
-            LocalDateTime exam = r.getSessionExamen().getDateHeureExamen();
+            LocalDateTime exam = r.getSessionExamen().getDateHeureExamen().truncatedTo(ChronoUnit.MINUTES);
             String email = r.getCandidat().getEmailProfessionnel();
             String module = r.getInscription().getModuleTenant().getModule().getNom();
 
-            if (exam.minusDays(1).getDayOfMonth() == now.getDayOfMonth()
-                    && exam.minusDays(1).getHour() == now.getHour())
-            {
+            if (now.plusDays(1).equals(exam)) {
                 emailService.sendReminderEmail(email, r.getSessionExamen(), module, "Rappel J-1");
             }
 
-            if (exam.getDayOfMonth() == now.getDayOfMonth()
-                    && exam.getHour() == now.getHour())
-            {
+
+            if (now.toLocalDate().equals(exam.toLocalDate()) && now.getHour() == 0 && now.getMinute() == 0) {
 
                 emailService.sendReminderEmail(email, r.getSessionExamen(), module, "Jour de l'examen");
             }
 
-            if (exam.minusHours(1).getDayOfMonth() == now.getDayOfMonth()
-                    && exam.minusHours(1).getHour() == now.getHour())
-            {
+            
+            if (now.plusHours(1).equals(exam)) {
                 emailService.sendReminderEmail(email, r.getSessionExamen(), module, "Dernière heure avant examen");
             }
         }
