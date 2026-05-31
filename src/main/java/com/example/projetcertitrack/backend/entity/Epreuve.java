@@ -41,12 +41,12 @@ public class Epreuve {
     @JoinColumn(name = "module_tenant_id", nullable = false)
     private ModuleTenant moduleTenant;
 
-    // 🔹 questions (table association)
+
     @OneToMany(mappedBy = "epreuve", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private List<QuestionEpreuve> questions = new ArrayList<>();
 
-    // 🔹 réponses choisies (table association)
+
     @OneToMany(mappedBy = "epreuve", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Choix> choix = new ArrayList<>();
 }
