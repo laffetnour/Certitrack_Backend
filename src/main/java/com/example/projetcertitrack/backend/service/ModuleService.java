@@ -189,7 +189,7 @@ public class ModuleService
         {
             notificationService.notifyAllAdminTenants(
                     "Nouveaux modules importés",
-                    response.getSuccessCount() + " nouveaux modules ont été ajoutés via import Excel."
+                    response.getSuccessCount() + " nouveaux modules ont été ajoutés ."
             );
         }
         return response;

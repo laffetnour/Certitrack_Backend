@@ -173,7 +173,7 @@ public class GmetrixImportService
                         notificationService.notifyCandidatSimulateurSuccess(
                                 candidat,
                                 inscriptionCible.getModuleTenant().getModule().getNom(),
-                                (double) scoreVal
+                                (double) percent
                         );
                     }
                 }
